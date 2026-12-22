@@ -5,7 +5,7 @@ PREFIX     ?= $(HOME)/.local
 LOCALEDIR  ?= $(PREFIX)/share/locale
 PKG_CONFIG ?= pkg-config
 CFLAGS     ?= -O2 -g
-VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo unknown)
+VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//' || echo unknown)
 PKGS       := ncursesw sqlite3 jansson
 MY_CFLAGS  := -std=gnu11 -Wall -Wextra $(shell $(PKG_CONFIG) --cflags $(PKGS)) -DLOCALEDIR='"$(LOCALEDIR)"' -DVERSION='"$(VERSION)"'
 MY_LIBS    := $(shell $(PKG_CONFIG) --libs $(PKGS))
