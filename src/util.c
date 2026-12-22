@@ -1,0 +1,389 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "llm-sessions.h"
+
+#include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <ftw.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#include <wctype.h>
+
+void *xmalloc(size_t n)
+{
+	void *p = malloc(n ? n : 1);
+	if (!p) { perror("malloc"); exit(1); }
+	return p;
+}
+
+void *xrealloc(void *p, size_t n)
+{
+	p = realloc(p, n ? n : 1);
+	if (!p) { perror("realloc"); exit(1); }
+	return p;
+}
+
+char *xstrdup(const char *s)
+{
+	return s ? strcpy(xmalloc(strlen(s) + 1), s) : NULL;
+}
+
+char *xasprintf(const char *f, ...)
+{
+	va_list ap;
+	char *s;
+	va_start(ap, f);
+	if (vasprintf(&s, f, ap) < 0) { perror("vasprintf"); exit(1); }
+	va_end(ap);
+	return s;
+}
+
+char *path_join(const char *a, const char *b) { return xasprintf("%s/%s", a, b); }
+
+const char *home(void)
+{
+	const char *h = getenv("HOME");
+	return h && *h ? h : "/";
+}
+
+/* $var if set, else ~/rel_home */
+char *env_path(const char *var, const char *rel_home)
+{
+	const char *v = getenv(var);
+	return v && *v ? xstrdup(v) : path_join(home(), rel_home);
+}
+
+int is_dir(const char *p) { struct stat st; return stat(p, &st) == 0 && S_ISDIR(st.st_mode); }
+int is_file(const char *p) { struct stat st; return stat(p, &st) == 0 && S_ISREG(st.st_mode); }
+
+int in_path(const char *prog)
+{
+	const char *path = getenv("PATH");
+	if (!path) return 0;
+	char *copy = xstrdup(path), *save = NULL;
+	int found = 0;
+	for (char *d = strtok_r(copy, ":", &save); d && !found; d = strtok_r(NULL, ":", &save)) {
+		char *f = path_join(*d ? d : ".", prog);
+		found = is_file(f) && access(f, X_OK) == 0;
+		free(f);
+	}
+	free(copy);
+	return found;
+}
+
+/* NULL for NULL or "", so empty strings count as missing */
+const char *nz(const char *s) { return s && *s ? s : NULL; }
+
+void set_str(char **dst, const char *src)
+{
+	char *n = xstrdup(src);
+	free(*dst);
+	*dst = n;
+}
+
+const char *json_str(json_t *o, const char *key)
+{
+	json_t *v = json_is_object(o) ? json_object_get(o, key) : NULL;
+	return json_is_string(v) ? json_string_value(v) : NULL;
+}
+
+/* message content: a string, or a list of blocks whose first text block wins (no "type" counts as text) */
+const char *text_of(json_t *c)
+{
+	if (json_is_string(c)) return json_string_value(c);
+	if (!json_is_array(c)) return NULL;
+	size_t i;
+	json_t *b;
+	json_array_foreach(c, i, b) {
+		if (!json_is_object(b) || !json_object_get(b, "text")) continue;
+		const char *t = json_str(b, "type");
+		if (!json_object_get(b, "type") || (t && !strcmp(t, "text"))) return json_str(b, "text");
+	}
+	return NULL;
+}
+
+static int rm_cb(const char *p, const struct stat *sb, int flag, struct FTW *f)
+{
+	(void)sb; (void)flag; (void)f;
+	return remove(p);
+}
+
+/* remove a file or a whole tree; a missing path is fine */
+int rm_rf(const char *p)
+{
+	struct stat st;
+	if (lstat(p, &st) != 0) return errno == ENOENT ? 0 : -1;
+	if (S_ISDIR(st.st_mode)) return nftw(p, rm_cb, 16, FTW_DEPTH | FTW_PHYS);
+	return unlink(p);
+}
+
+/* run argv with stdin from /dev/null; on failure, err gets the last line it printed */
+int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen)
+{
+	int pfd[2];
+	if (pipe(pfd)) { snprintf(err, errlen, "%s", strerror(errno)); return -1; }
+	pid_t pid = fork();
+	if (pid < 0) { snprintf(err, errlen, "%s", strerror(errno)); close(pfd[0]); close(pfd[1]); return -1; }
+	if (pid == 0) {
+		int dn = open("/dev/null", O_RDONLY);
+		close(pfd[0]);
+		dup2(dn, 0); dup2(pfd[1], 1); dup2(pfd[1], 2);
+		if (cwd && chdir(cwd)) { dprintf(2, "%s: %s\n", cwd, strerror(errno)); _exit(126); }
+		if (envset) putenv((char *)envset);
+		execvp(argv[0], argv);
+		dprintf(2, "%s: %s\n", argv[0], strerror(errno));
+		_exit(127);
+	}
+	close(pfd[1]);
+	char *out = NULL;
+	size_t len = 0;
+	char buf[4096];
+	ssize_t r;
+	while ((r = read(pfd[0], buf, sizeof buf)) > 0) {
+		out = xrealloc(out, len + r + 1);
+		memcpy(out + len, buf, r);
+		len += r;
+	}
+	close(pfd[0]);
+	int st;
+	while (waitpid(pid, &st, 0) < 0 && errno == EINTR) ;
+	int rc = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+	if (rc) {
+		snprintf(err, errlen, "%s failed (%d)", argv[0], rc);
+		if (out) {
+			out[len] = 0;
+			while (len && isspace((unsigned char)out[len - 1])) out[--len] = 0;
+			char *line = strrchr(out, '\n');
+			if (len) snprintf(err, errlen, "%s", line ? line + 1 : out);
+		}
+	}
+	free(out);
+	return rc;
+}
+
+char **argv_new(const char *first, ...)
+{
+	va_list ap;
+	size_t n = 0;
+	char **v = xmalloc(sizeof *v * 16);
+	va_start(ap, first);
+	for (const char *a = first; a && n < 15; a = va_arg(ap, const char *)) v[n++] = xstrdup(a);
+	va_end(ap);
+	v[n] = NULL;
+	return v;
+}
+
+/* whitespace runs become one space */
+char *oneline(const char *s)
+{
+	char *o = xmalloc(strlen(s ? s : "") + 1), *p = o;
+	int sp = 0;
+	for (; s && *s; s++) {
+		if (isspace((unsigned char)*s)) { sp = p != o; continue; }
+		if (sp) *p++ = ' ';
+		sp = 0;
+		*p++ = *s;
+	}
+	*p = 0;
+	return o;
+}
+
+void human(long long n, char *buf, size_t len)
+{
+	const char *u = "BKMG";
+	double v = n;
+	for (int i = 0; i < 4; i++, v /= 1024)
+		if (v < 1024) { snprintf(buf, len, "%.0f%c", v, u[i]); return; }
+	snprintf(buf, len, "%.0fT", v);
+}
+
+/* "{n} sessions" style templates, shared with the .po files: fmt(tmpl, "n", "3", ..., NULL) */
+char *fmt(const char *tmpl, ...)
+{
+	const char *keys[8], *vals[8];
+	size_t nk = 0;
+	va_list ap;
+	va_start(ap, tmpl);
+	for (const char *k; nk < 8 && (k = va_arg(ap, const char *)); nk++) {
+		keys[nk] = k;
+		vals[nk] = va_arg(ap, const char *);
+	}
+	va_end(ap);
+	size_t cap = strlen(tmpl) + 64, len = 0;
+	char *o = xmalloc(cap);
+	for (const char *p = tmpl; *p;) {
+		const char *add = p;
+		size_t alen = 1, skip = 1;
+		if (*p == '{') {
+			const char *e = strchr(p, '}');
+			size_t i = nk;
+			if (e)
+				for (i = 0; i < nk; i++)
+					if (strlen(keys[i]) == (size_t)(e - p - 1) && !strncmp(p + 1, keys[i], e - p - 1)) break;
+			if (i < nk) {
+				add = vals[i] ? vals[i] : "";
+				alen = strlen(add);
+				skip = e - p + 1;
+			}
+		}
+		if (len + alen + 1 > cap) o = xrealloc(o, cap = (len + alen + 1) * 2);
+		memcpy(o + len, add, alen);
+		len += alen;
+		p += skip;
+	}
+	o[len] = 0;
+	return o;
+}
+
+/* UTF-8 to wide; invalid bytes become U+FFFD */
+wchar_t *to_wide(const char *s)
+{
+	size_t n = strlen(s ? s : ""), i = 0;
+	wchar_t *w = xmalloc(sizeof *w * (n + 1));
+	mbstate_t st = {0};
+	while (s && *s) {
+		size_t r = mbrtowc(&w[i], s, n, &st);
+		if (r == (size_t)-1 || r == (size_t)-2) { w[i] = 0xFFFD; r = 1; memset(&st, 0, sizeof st); }
+		else if (r == 0) break;
+		i++; s += r; n -= r;
+	}
+	w[i] = 0;
+	return w;
+}
+
+static int wcell(wchar_t c) { int w = wcwidth(c); return w > 0 ? w : 0; }
+
+int cells(const char *s)
+{
+	wchar_t *w = to_wide(s);
+	int n = 0;
+	for (wchar_t *p = w; *p; p++) n += wcell(*p);
+	free(w);
+	return n;
+}
+
+/* cut or pad to exactly width screen cells */
+wchar_t *fit(const char *s, int width)
+{
+	wchar_t *w = to_wide(s);
+	size_t len = wcslen(w);
+	wchar_t *o = xmalloc(sizeof *o * (len + (width > 0 ? width : 0) + 1));
+	int n = 0;
+	size_t j = 0;
+	for (size_t i = 0; i < len; i++) {
+		int c = wcell(w[i]);
+		if (n + c > width) break;
+		o[j++] = w[i];
+		n += c;
+	}
+	while (n++ < width) o[j++] = L' ';
+	o[j] = 0;
+	free(w);
+	return o;
+}
+
+int contains_ci(const char *hay, const char *needle)
+{
+	wchar_t *h = to_wide(hay), *n = to_wide(needle);
+	for (wchar_t *p = h; *p; p++) *p = towlower(*p);
+	for (wchar_t *p = n; *p; p++) *p = towlower(*p);
+	int r = wcsstr(h, n) != NULL;
+	free(h); free(n);
+	return r;
+}
+
+session *session_new(const tool *t, const char *id, const char *path, const char *cwd, double mtime, long long size)
+{
+	session *s = calloc(1, sizeof *s);
+	if (!s) { perror("calloc"); exit(1); }
+	s->tool = t;
+	s->id = xstrdup(id);
+	s->path = xstrdup(path);
+	s->cwd = xstrdup(cwd);
+	s->mtime = mtime;
+	s->size = size;
+	return s;
+}
+
+void session_named(session *s)
+{
+	s->name = nz(s->title) ? s->title : nz(s->first) ? s->first : nz(s->last) ? s->last
+		: s->msgs ? _("(untitled)") : _("(empty)");
+}
+
+void session_free(session *s)
+{
+	if (!s) return;
+	free(s->id); free(s->path); free(s->cwd); free(s->title); free(s->first); free(s->last); free(s->proj);
+	free(s);
+}
+
+void sessions_push(sessions *ss, session *s)
+{
+	if (ss->n == ss->cap) {
+		ss->cap = ss->cap ? ss->cap * 2 : 64;
+		ss->v = xrealloc(ss->v, sizeof *ss->v * ss->cap);
+	}
+	ss->v[ss->n++] = s;
+}
+
+void sessions_clear(sessions *ss)
+{
+	for (size_t i = 0; i < ss->n; i++) session_free(ss->v[i]);
+	free(ss->v);
+	ss->v = NULL;
+	ss->n = ss->cap = 0;
+}
+
+/* argv as one shell-like line: words with spaces or quotes go in single quotes */
+char *quote_args(char **argv, int argc)
+{
+	size_t cap = 1;
+	for (int i = 0; i < argc; i++) cap += strlen(argv[i]) * 4 + 3;
+	char *o = xmalloc(cap), *p = o;
+	for (int i = 0; i < argc; i++) {
+		const char *a = argv[i];
+		int q = !*a || strpbrk(a, " \t'\"\\");
+		if (i) *p++ = ' ';
+		if (q) *p++ = '\'';
+		for (; *a; a++) {
+			if (q && *a == '\'') { memcpy(p, "'\\''", 4); p += 4; }
+			else *p++ = *a;
+		}
+		if (q) *p++ = '\'';
+	}
+	*p = 0;
+	return o;
+}
+
+/* split like the shell does for words: spaces separate, '…' and "…" group, \ escapes */
+char **split_args(const char *s)
+{
+	size_t n = 0, cap = 8;
+	char **v = xmalloc(sizeof *v * cap);
+	char *w = xmalloc(strlen(s) + 1);
+	while (*s) {
+		while (*s == ' ' || *s == '\t') s++;
+		if (!*s) break;
+		size_t l = 0;
+		char q = 0;
+		for (; *s && (q || (*s != ' ' && *s != '\t')); s++) {
+			if (q == '\'') { if (*s == '\'') q = 0; else w[l++] = *s; }
+			else if (*s == '\\' && s[1] && q != '\'') w[l++] = *++s;
+			else if (q == '"') { if (*s == '"') q = 0; else w[l++] = *s; }
+			else if (*s == '\'' || *s == '"') q = *s;
+			else w[l++] = *s;
+		}
+		w[l] = 0;
+		if (n + 2 > cap) v = xrealloc(v, sizeof *v * (cap *= 2));
+		v[n++] = xstrdup(w);
+	}
+	free(w);
+	v[n] = NULL;
+	return v;
+}

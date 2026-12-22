@@ -1,0 +1,5 @@
+llm-sessions
+src/**/*.o
+po/*.mo
+*.es.md
+dist/

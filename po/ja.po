@@ -1,0 +1,169 @@
+# Japanese translation for llm-sessions (machine-made, not reviewed by a native speaker).
+msgid ""
+msgstr ""
+"Project-Id-Version: llm-sessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"PO-Revision-Date: 2026-12-22 18:00+0200\n"
+"Last-Translator: \n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/main.c:23
+msgid ""
+"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"This is free software: you are free to change and redistribute it.\n"
+"There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""
+"ライセンス GPLv3+: GNU GPL バージョン 3 以降 <https://gnu.org/licenses/"
+"gpl.html>\n"
+"これはフリーソフトウェアです: 自由に変更および再配布できます。\n"
+"法律で認められる範囲で、一切の保証はありません。\n"
+
+#: src/main.c:60
+msgid ""
+"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"\n"
+"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
+"Codex,\n"
+"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"\n"
+"  -l, --list         print every session, tab-separated: tool, id, "
+"directory,\n"
+"                     messages, size, date, title\n"
+"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -h, --help         show this help\n"
+"  -V, --version      show the version and license\n"
+"\n"
+"ARGS are passed to the tool when resuming a session; press a in the list to "
+"change them.\n"
+msgstr ""
+"使い方: llm-sessions [-l | --list[=形式]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"\n"
+"見つかったターミナル用 LLM クライアント (Claude Code, Codex, Gemini CLI, Antigravity, opencode)\n"
+"のセッションをディレクトリ別に表示し、再開または削除します。\n"
+"\n"
+"  -l, --list         全セッションをタブ区切りで出力: ツール、id、ディレクトリ、\n"
+"                     メッセージ数、サイズ、日時、タイトル\n"
+"  --list=json        同じ内容を JSON 配列で出力 (最初と最後のメッセージ付き)\n"
+"  -h, --help         このヘルプを表示\n"
+"  -V, --version      バージョンとライセンスを表示\n"
+"\n"
+"ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できます。\n"
+
+#: src/main.c:81
+msgid ""
+"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
+"Antigravity: ~/.gemini)"
+msgstr ""
+"セッションが見つかりません (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
+"CLI と Antigravity: ~/.gemini)"
+
+#: src/main.c:88
+msgid "Unknown format: {f} (tsv or json)"
+msgstr "不明な形式: {f} (tsv または json)"
+
+#: src/main.c:127
+msgid "The session's directory no longer exists: {d}"
+msgstr "セッションのディレクトリはもう存在しません: {d}"
+
+#: src/ui.c:182 src/ui.c:202
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} セッション"
+
+#: src/ui.c:182
+msgid "{n} directory"
+msgid_plural "{n} directories"
+msgstr[0] "{n} ディレクトリ"
+
+#: src/ui.c:185
+msgid "tool: {t}"
+msgstr "ツール: {t}"
+
+#: src/ui.c:186
+msgid "order: A–Z"
+msgstr "並び順: 名前順"
+
+#: src/ui.c:186
+msgid "order: activity"
+msgstr "並び順: 最近の更新順"
+
+#: src/ui.c:187
+msgid "args: {a}"
+msgstr "引数: {a}"
+
+#: src/ui.c:188
+msgid "filter: {f}"
+msgstr "フィルター: {f}"
+
+#: src/ui.c:212
+msgid "msgs"
+msgstr "件"
+
+#: src/ui.c:222
+msgid "last"
+msgstr "最後"
+
+#: src/ui.c:226
+msgid ""
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
+"filter · t tool · s sort · a args · r reload · q quit"
+msgstr ""
+" ↑↓ 移動 · →/Enter 開く · ← 閉じる · セッションで Enter 再開 · d 削除 · / "
+"フィルター · t ツール · s 並べ替え · a 引数 · r 再読み込み · q 終了"
+
+#: src/ui.c:287
+msgid "Arguments for the tool: "
+msgstr "ツールに渡す引数: "
+
+#: src/ui.c:304
+msgid ", {n} ACTIVE"
+msgid_plural ", {n} ACTIVE"
+msgstr[0] ", 使用中 {n}"
+
+#: src/ui.c:306
+msgid "the {n} filtered session of {d}{w}"
+msgid_plural "the {n} filtered sessions of {d}{w}"
+msgstr[0] "{d} のフィルター済みセッション {n} 件{w}"
+
+#: src/ui.c:307
+msgid "the {n} session of {d}{w}"
+msgid_plural "the {n} sessions of {d}{w}"
+msgstr[0] "{d} のセッション {n} 件{w}"
+
+#: src/ui.c:316
+msgid " (ACTIVE <2 min ago)"
+msgstr " (使用中、2分以内)"
+
+#. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
+#: src/ui.c:320
+msgid " Delete {what} and its data? [y/N]"
+msgstr " {what} と関連データを削除しますか? [y/N]"
+
+#: src/ui.c:323
+msgid "yY"
+msgstr "yY"
+
+#: src/ui.c:332
+msgid " Error in {id}: {e}"
+msgstr " {id} でエラー: {e}"
+
+#: src/ui.c:337
+msgid " Deleted {n}"
+msgid_plural " Deleted {n}"
+msgstr[0] " {n} 件削除しました"
+
+#: src/util.c:316
+msgid "(untitled)"
+msgstr "(無題)"
+
+#: src/util.c:316
+msgid "(empty)"
+msgstr "(空)"

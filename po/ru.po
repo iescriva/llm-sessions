@@ -1,0 +1,183 @@
+# Russian translation for llm-sessions (machine-made, not reviewed by a native speaker).
+msgid ""
+msgstr ""
+"Project-Id-Version: llm-sessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"PO-Revision-Date: 2026-12-22 18:00+0200\n"
+"Last-Translator: \n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: src/main.c:23
+msgid ""
+"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"This is free software: you are free to change and redistribute it.\n"
+"There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""
+"Лицензия GPLv3+: GNU GPL версии 3 или новее <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"Это свободное ПО: вы можете изменять и распространять его.\n"
+"НЕТ НИКАКИХ ГАРАНТИЙ в пределах, допускаемых законом.\n"
+
+#: src/main.c:60
+msgid ""
+"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"\n"
+"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
+"Codex,\n"
+"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"\n"
+"  -l, --list         print every session, tab-separated: tool, id, "
+"directory,\n"
+"                     messages, size, date, title\n"
+"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -h, --help         show this help\n"
+"  -V, --version      show the version and license\n"
+"\n"
+"ARGS are passed to the tool when resuming a session; press a in the list to "
+"change them.\n"
+msgstr ""
+"Использование: llm-sessions [-l | --list[=ФОРМАТ]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"\n"
+"Показывает по каталогам сеансы найденных терминальных LLM-клиентов\n"
+"(Claude Code, Codex, Gemini CLI, Antigravity, opencode), чтобы продолжить или удалить их.\n"
+"\n"
+"  -l, --list         выводит все сеансы через табуляцию: инструмент, id, каталог,\n"
+"                     сообщения, размер, дата, заголовок\n"
+"  --list=json        то же в виде массива JSON, с первым и последним сообщением\n"
+"  -h, --help         показывает эту справку\n"
+"  -V, --version      показывает версию и лицензию\n"
+"\n"
+"ARGS передаются инструменту при продолжении сеанса; в списке их меняет a.\n"
+
+#: src/main.c:81
+msgid ""
+"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
+"Antigravity: ~/.gemini)"
+msgstr ""
+"Сеансы не найдены (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI и "
+"Antigravity: ~/.gemini)"
+
+#: src/main.c:88
+msgid "Unknown format: {f} (tsv or json)"
+msgstr "Неизвестный формат: {f} (tsv или json)"
+
+#: src/main.c:127
+msgid "The session's directory no longer exists: {d}"
+msgstr "Каталог сеанса больше не существует: {d}"
+
+#: src/ui.c:182 src/ui.c:202
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} сеанс"
+msgstr[1] "{n} сеанса"
+msgstr[2] "{n} сеансов"
+
+#: src/ui.c:182
+msgid "{n} directory"
+msgid_plural "{n} directories"
+msgstr[0] "{n} каталог"
+msgstr[1] "{n} каталога"
+msgstr[2] "{n} каталогов"
+
+#: src/ui.c:185
+msgid "tool: {t}"
+msgstr "инструмент: {t}"
+
+#: src/ui.c:186
+msgid "order: A–Z"
+msgstr "порядок: по алфавиту"
+
+#: src/ui.c:186
+msgid "order: activity"
+msgstr "порядок: по активности"
+
+#: src/ui.c:187
+msgid "args: {a}"
+msgstr "аргументы: {a}"
+
+#: src/ui.c:188
+msgid "filter: {f}"
+msgstr "фильтр: {f}"
+
+#: src/ui.c:212
+msgid "msgs"
+msgstr "сообщ"
+
+#: src/ui.c:222
+msgid "last"
+msgstr "последний"
+
+#: src/ui.c:226
+msgid ""
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
+"filter · t tool · s sort · a args · r reload · q quit"
+msgstr ""
+" ↑↓ перемещение · →/Enter открыть · ← закрыть · Enter на сеансе — продолжить "
+"· d удалить · / фильтр · t инструмент · s сортировка · a аргументы · r "
+"обновить · q выход"
+
+#: src/ui.c:287
+msgid "Arguments for the tool: "
+msgstr "Аргументы для инструмента: "
+
+#: src/ui.c:304
+msgid ", {n} ACTIVE"
+msgid_plural ", {n} ACTIVE"
+msgstr[0] ", {n} АКТИВНЫЙ"
+msgstr[1] ", {n} АКТИВНЫХ"
+msgstr[2] ", {n} АКТИВНЫХ"
+
+#: src/ui.c:306
+msgid "the {n} filtered session of {d}{w}"
+msgid_plural "the {n} filtered sessions of {d}{w}"
+msgstr[0] "{n} отфильтрованный сеанс в {d}{w}"
+msgstr[1] "{n} отфильтрованных сеанса в {d}{w}"
+msgstr[2] "{n} отфильтрованных сеансов в {d}{w}"
+
+#: src/ui.c:307
+msgid "the {n} session of {d}{w}"
+msgid_plural "the {n} sessions of {d}{w}"
+msgstr[0] "{n} сеанс в {d}{w}"
+msgstr[1] "{n} сеанса в {d}{w}"
+msgstr[2] "{n} сеансов в {d}{w}"
+
+#: src/ui.c:316
+msgid " (ACTIVE <2 min ago)"
+msgstr " (АКТИВЕН <2 мин назад)"
+
+#. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
+#: src/ui.c:320
+msgid " Delete {what} and its data? [y/N]"
+msgstr " Удалить {what} и связанные данные? [y/N]"
+
+#: src/ui.c:323
+msgid "yY"
+msgstr "yY"
+
+#: src/ui.c:332
+msgid " Error in {id}: {e}"
+msgstr " Ошибка в {id}: {e}"
+
+#: src/ui.c:337
+msgid " Deleted {n}"
+msgid_plural " Deleted {n}"
+msgstr[0] " Удалён {n}"
+msgstr[1] " Удалено {n}"
+msgstr[2] " Удалено {n}"
+
+#: src/util.c:316
+msgid "(untitled)"
+msgstr "(без названия)"
+
+#: src/util.c:316
+msgid "(empty)"
+msgstr "(пустой)"

@@ -1,0 +1,175 @@
+# Portuguese translation for llm-sessions (machine-made, not reviewed by a native speaker).
+msgid ""
+msgstr ""
+"Project-Id-Version: llm-sessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"PO-Revision-Date: 2026-12-22 18:00+0200\n"
+"Last-Translator: \n"
+"Language-Team: Portuguese\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.c:23
+msgid ""
+"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"This is free software: you are free to change and redistribute it.\n"
+"There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""
+"Licença GPLv3+: GNU GPL versão 3 ou posterior <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"Isto é software livre: é livre de o alterar e redistribuir.\n"
+"NÃO há QUALQUER GARANTIA, na medida permitida por lei.\n"
+
+#: src/main.c:60
+msgid ""
+"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"\n"
+"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
+"Codex,\n"
+"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"\n"
+"  -l, --list         print every session, tab-separated: tool, id, "
+"directory,\n"
+"                     messages, size, date, title\n"
+"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -h, --help         show this help\n"
+"  -V, --version      show the version and license\n"
+"\n"
+"ARGS are passed to the tool when resuming a session; press a in the list to "
+"change them.\n"
+msgstr ""
+"Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"\n"
+"Lista por diretório as sessões dos clientes de LLM de terminal que encontra\n"
+"(Claude Code, Codex, Gemini CLI, Antigravity, opencode) para retomá-las ou apagá-las.\n"
+"\n"
+"  -l, --list         mostra todas as sessões separadas por tabulações: ferramenta,\n"
+"                     id, diretório, mensagens, tamanho, data, título\n"
+"  --list=json        o mesmo como array JSON, com a primeira e a última mensagem\n"
+"  -h, --help         mostra esta ajuda\n"
+"  -V, --version      mostra a versão e a licença\n"
+"\n"
+"Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se com a.\n"
+
+#: src/main.c:81
+msgid ""
+"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
+"Antigravity: ~/.gemini)"
+msgstr ""
+"Nenhuma sessão encontrada (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
+"CLI e Antigravity: ~/.gemini)"
+
+#: src/main.c:88
+msgid "Unknown format: {f} (tsv or json)"
+msgstr "Formato desconhecido: {f} (tsv ou json)"
+
+#: src/main.c:127
+msgid "The session's directory no longer exists: {d}"
+msgstr "O diretório da sessão já não existe: {d}"
+
+#: src/ui.c:182 src/ui.c:202
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} sessão"
+msgstr[1] "{n} sessões"
+
+#: src/ui.c:182
+msgid "{n} directory"
+msgid_plural "{n} directories"
+msgstr[0] "{n} diretório"
+msgstr[1] "{n} diretórios"
+
+#: src/ui.c:185
+msgid "tool: {t}"
+msgstr "ferramenta: {t}"
+
+#: src/ui.c:186
+msgid "order: A–Z"
+msgstr "ordem: A–Z"
+
+#: src/ui.c:186
+msgid "order: activity"
+msgstr "ordem: atividade"
+
+#: src/ui.c:187
+msgid "args: {a}"
+msgstr "args: {a}"
+
+#: src/ui.c:188
+msgid "filter: {f}"
+msgstr "filtro: {f}"
+
+#: src/ui.c:212
+msgid "msgs"
+msgstr "msg"
+
+#: src/ui.c:222
+msgid "last"
+msgstr "último"
+
+#: src/ui.c:226
+msgid ""
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
+"filter · t tool · s sort · a args · r reload · q quit"
+msgstr ""
+" ↑↓ mover · →/Enter abrir · ← fechar · Enter na sessão retomar · d apagar "
+"· / filtrar · t ferramenta · s ordenar · a args · r recarregar · q sair"
+
+#: src/ui.c:287
+msgid "Arguments for the tool: "
+msgstr "Argumentos para a ferramenta: "
+
+#: src/ui.c:304
+msgid ", {n} ACTIVE"
+msgid_plural ", {n} ACTIVE"
+msgstr[0] ", {n} ATIVA"
+msgstr[1] ", {n} ATIVAS"
+
+#: src/ui.c:306
+msgid "the {n} filtered session of {d}{w}"
+msgid_plural "the {n} filtered sessions of {d}{w}"
+msgstr[0] "a {n} sessão filtrada de {d}{w}"
+msgstr[1] "as {n} sessões filtradas de {d}{w}"
+
+#: src/ui.c:307
+msgid "the {n} session of {d}{w}"
+msgid_plural "the {n} sessions of {d}{w}"
+msgstr[0] "a {n} sessão de {d}{w}"
+msgstr[1] "as {n} sessões de {d}{w}"
+
+#: src/ui.c:316
+msgid " (ACTIVE <2 min ago)"
+msgstr " (ATIVA há <2 min)"
+
+#. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
+#: src/ui.c:320
+msgid " Delete {what} and its data? [y/N]"
+msgstr " Apagar {what} e os seus dados? [s/N]"
+
+#: src/ui.c:323
+msgid "yY"
+msgstr "sS"
+
+#: src/ui.c:332
+msgid " Error in {id}: {e}"
+msgstr " Erro em {id}: {e}"
+
+#: src/ui.c:337
+msgid " Deleted {n}"
+msgid_plural " Deleted {n}"
+msgstr[0] " Apagada {n}"
+msgstr[1] " Apagadas {n}"
+
+#: src/util.c:316
+msgid "(untitled)"
+msgstr "(sem título)"
+
+#: src/util.c:316
+msgid "(empty)"
+msgstr "(vazia)"

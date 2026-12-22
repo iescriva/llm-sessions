@@ -1,0 +1,175 @@
+# Sinhala translation for llm-sessions (machine-made, not reviewed by a native speaker).
+msgid ""
+msgstr ""
+"Project-Id-Version: llm-sessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"PO-Revision-Date: 2026-12-22 18:00+0200\n"
+"Last-Translator: \n"
+"Language-Team: Sinhala\n"
+"Language: si\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.c:23
+msgid ""
+"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"This is free software: you are free to change and redistribute it.\n"
+"There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""
+"බලපත්‍රය GPLv3+: GNU GPL 3 වන අනුවාදය හෝ පසු <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"මෙය නිදහස් මෘදුකාංගයකි: ඔබට එය වෙනස් කිරීමට සහ නැවත බෙදා හැරීමට නිදහස ඇත.\n"
+"නීතියෙන් ඉඩ දෙන තරමට කිසිදු වගකීමක් නැත.\n"
+
+#: src/main.c:60
+msgid ""
+"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"\n"
+"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
+"Codex,\n"
+"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"\n"
+"  -l, --list         print every session, tab-separated: tool, id, "
+"directory,\n"
+"                     messages, size, date, title\n"
+"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -h, --help         show this help\n"
+"  -V, --version      show the version and license\n"
+"\n"
+"ARGS are passed to the tool when resuming a session; press a in the list to "
+"change them.\n"
+msgstr ""
+"භාවිතය: llm-sessions [-l | --list[=ආකෘතිය]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"\n"
+"හමු වූ ටර්මිනල් LLM සේවාලාභීන්ගේ (Claude Code, Codex, Gemini CLI, Antigravity, opencode)\n"
+"සැසි ෆෝල්ඩරය අනුව පෙන්වයි, නැවත ආරම්භ කිරීමට හෝ මකා දැමීමට.\n"
+"\n"
+"  -l, --list         සියලු සැසි ටැබ් මගින් වෙන් කර පෙන්වයි: මෙවලම, id, ෆෝල්ඩරය,\n"
+"                     පණිවිඩ, ප්‍රමාණය, දිනය, මාතෘකාව\n"
+"  --list=json        එයම JSON අරාවක් ලෙස, පළමු සහ අවසාන පණිවිඩය සමඟ\n"
+"  -h, --help         මෙම උදව්ව පෙන්වයි\n"
+"  -V, --version      අනුවාදය සහ බලපත්‍රය පෙන්වයි\n"
+"\n"
+"සැසියක් නැවත ආරම්භ කරන විට ARGS මෙවලමට ලබා දේ; ලැයිස්තුවේ a මගින් ඒවා වෙනස් කරන්න.\n"
+
+#: src/main.c:81
+msgid ""
+"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
+"Antigravity: ~/.gemini)"
+msgstr ""
+"සැසි හමු නොවීය (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI සහ "
+"Antigravity: ~/.gemini)"
+
+#: src/main.c:88
+msgid "Unknown format: {f} (tsv or json)"
+msgstr "නොදන්නා ආකෘතිය: {f} (tsv හෝ json)"
+
+#: src/main.c:127
+msgid "The session's directory no longer exists: {d}"
+msgstr "සැසි නාමාවලිය තවදුරටත් නොපවතී: {d}"
+
+#: src/ui.c:182 src/ui.c:202
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "සැසි {n}"
+msgstr[1] "සැසි {n}"
+
+#: src/ui.c:182
+msgid "{n} directory"
+msgid_plural "{n} directories"
+msgstr[0] "නාමාවලි {n}"
+msgstr[1] "නාමාවලි {n}"
+
+#: src/ui.c:185
+msgid "tool: {t}"
+msgstr "මෙවලම: {t}"
+
+#: src/ui.c:186
+msgid "order: A–Z"
+msgstr "පිළිවෙළ: අකාරාදී"
+
+#: src/ui.c:186
+msgid "order: activity"
+msgstr "පිළිවෙළ: මෑත ක්‍රියාකාරකම"
+
+#: src/ui.c:187
+msgid "args: {a}"
+msgstr "තර්ක: {a}"
+
+#: src/ui.c:188
+msgid "filter: {f}"
+msgstr "පෙරහන: {f}"
+
+#: src/ui.c:212
+msgid "msgs"
+msgstr "පණිවිඩ"
+
+#: src/ui.c:222
+msgid "last"
+msgstr "අවසන්"
+
+#: src/ui.c:226
+msgid ""
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
+"filter · t tool · s sort · a args · r reload · q quit"
+msgstr ""
+" ↑↓ ගමන් කරන්න · →/Enter විවෘත කරන්න · ← වසන්න · සැසියේ Enter නැවත අරඹන්න · d මකන්න "
+"· / පෙරන්න · t මෙවලම · s පෙළගැස්ම · a තර්ක · r නැවත පූරණය · q ඉවත් වන්න"
+
+#: src/ui.c:287
+msgid "Arguments for the tool: "
+msgstr "මෙවලම සඳහා තර්ක: "
+
+#: src/ui.c:304
+msgid ", {n} ACTIVE"
+msgid_plural ", {n} ACTIVE"
+msgstr[0] ", සක්‍රිය {n}"
+msgstr[1] ", සක්‍රිය {n}"
+
+#: src/ui.c:306
+msgid "the {n} filtered session of {d}{w}"
+msgid_plural "the {n} filtered sessions of {d}{w}"
+msgstr[0] "{d} හි පෙරූ සැසි {n}{w}"
+msgstr[1] "{d} හි පෙරූ සැසි {n}{w}"
+
+#: src/ui.c:307
+msgid "the {n} session of {d}{w}"
+msgid_plural "the {n} sessions of {d}{w}"
+msgstr[0] "{d} හි සැසි {n}{w}"
+msgstr[1] "{d} හි සැසි {n}{w}"
+
+#: src/ui.c:316
+msgid " (ACTIVE <2 min ago)"
+msgstr " (සක්‍රිය, මිනිත්තු 2කට අඩු)"
+
+#. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
+#: src/ui.c:320
+msgid " Delete {what} and its data? [y/N]"
+msgstr " {what} සහ එහි දත්ත මකන්නද? [y/N]"
+
+#: src/ui.c:323
+msgid "yY"
+msgstr "yY"
+
+#: src/ui.c:332
+msgid " Error in {id}: {e}"
+msgstr " {id} හි දෝෂය: {e}"
+
+#: src/ui.c:337
+msgid " Deleted {n}"
+msgid_plural " Deleted {n}"
+msgstr[0] " {n}ක් මකා දමන ලදී"
+msgstr[1] " {n}ක් මකා දමන ලදී"
+
+#: src/util.c:316
+msgid "(untitled)"
+msgstr "(මාතෘකාවක් නැත)"
+
+#: src/util.c:316
+msgid "(empty)"
+msgstr "(හිස්)"

@@ -1,0 +1,175 @@
+# Estonian translation for llm-sessions (machine-made, not reviewed by a native speaker).
+msgid ""
+msgstr ""
+"Project-Id-Version: llm-sessions\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"PO-Revision-Date: 2026-12-22 18:00+0200\n"
+"Last-Translator: \n"
+"Language-Team: Estonian\n"
+"Language: et\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/main.c:23
+msgid ""
+"License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"This is free software: you are free to change and redistribute it.\n"
+"There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""
+"Litsents GPLv3+: GNU GPL versioon 3 või uuem <https://gnu.org/licenses/"
+"gpl.html>.\n"
+"See on vaba tarkvara: võite seda muuta ja levitada.\n"
+"GARANTII PUUDUB seadusega lubatud ulatuses.\n"
+
+#: src/main.c:60
+msgid ""
+"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"\n"
+"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
+"Codex,\n"
+"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"\n"
+"  -l, --list         print every session, tab-separated: tool, id, "
+"directory,\n"
+"                     messages, size, date, title\n"
+"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -h, --help         show this help\n"
+"  -V, --version      show the version and license\n"
+"\n"
+"ARGS are passed to the tool when resuming a session; press a in the list to "
+"change them.\n"
+msgstr ""
+"Kasutus: llm-sessions [-l | --list[=VORMING]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"\n"
+"Loetleb kataloogide kaupa leitud terminali LLM-klientide seansid\n"
+"(Claude Code, Codex, Gemini CLI, Antigravity, opencode), et neid jätkata või kustutada.\n"
+"\n"
+"  -l, --list         näitab kõiki seansse tabeldusmärgiga eraldatult: tööriist,\n"
+"                     id, kataloog, sõnumid, suurus, kuupäev, pealkiri\n"
+"  --list=json        sama JSON-massiivina, koos esimese ja viimase sõnumiga\n"
+"  -h, --help         näitab seda abi\n"
+"  -V, --version      näitab versiooni ja litsentsi\n"
+"\n"
+"ARGS antakse seansi jätkamisel tööriistale edasi; loendis muudab neid a.\n"
+
+#: src/main.c:81
+msgid ""
+"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
+"Antigravity: ~/.gemini)"
+msgstr ""
+"Seansse ei leitud (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI ja "
+"Antigravity: ~/.gemini)"
+
+#: src/main.c:88
+msgid "Unknown format: {f} (tsv or json)"
+msgstr "Tundmatu vorming: {f} (tsv või json)"
+
+#: src/main.c:127
+msgid "The session's directory no longer exists: {d}"
+msgstr "Seansi kataloogi pole enam olemas: {d}"
+
+#: src/ui.c:182 src/ui.c:202
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} seanss"
+msgstr[1] "{n} seanssi"
+
+#: src/ui.c:182
+msgid "{n} directory"
+msgid_plural "{n} directories"
+msgstr[0] "{n} kataloog"
+msgstr[1] "{n} kataloogi"
+
+#: src/ui.c:185
+msgid "tool: {t}"
+msgstr "tööriist: {t}"
+
+#: src/ui.c:186
+msgid "order: A–Z"
+msgstr "järjestus: A–Z"
+
+#: src/ui.c:186
+msgid "order: activity"
+msgstr "järjestus: tegevus"
+
+#: src/ui.c:187
+msgid "args: {a}"
+msgstr "args: {a}"
+
+#: src/ui.c:188
+msgid "filter: {f}"
+msgstr "filter: {f}"
+
+#: src/ui.c:212
+msgid "msgs"
+msgstr "sõn"
+
+#: src/ui.c:222
+msgid "last"
+msgstr "viimane"
+
+#: src/ui.c:226
+msgid ""
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
+"filter · t tool · s sort · a args · r reload · q quit"
+msgstr ""
+" ↑↓ liigu · →/Enter ava · ← sulge · Enter seansil jätka · d kustuta · / "
+"filtreeri · t tööriist · s sorteeri · a args · r laadi uuesti · q välju"
+
+#: src/ui.c:287
+msgid "Arguments for the tool: "
+msgstr "Tööriista argumendid: "
+
+#: src/ui.c:304
+msgid ", {n} ACTIVE"
+msgid_plural ", {n} ACTIVE"
+msgstr[0] ", {n} AKTIIVNE"
+msgstr[1] ", {n} AKTIIVSET"
+
+#: src/ui.c:306
+msgid "the {n} filtered session of {d}{w}"
+msgid_plural "the {n} filtered sessions of {d}{w}"
+msgstr[0] "kataloogi {d} {n} filtreeritud seanss{w}"
+msgstr[1] "kataloogi {d} {n} filtreeritud seanssi{w}"
+
+#: src/ui.c:307
+msgid "the {n} session of {d}{w}"
+msgid_plural "the {n} sessions of {d}{w}"
+msgstr[0] "kataloogi {d} {n} seanss{w}"
+msgstr[1] "kataloogi {d} {n} seanssi{w}"
+
+#: src/ui.c:316
+msgid " (ACTIVE <2 min ago)"
+msgstr " (AKTIIVNE <2 min tagasi)"
+
+#. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
+#: src/ui.c:320
+msgid " Delete {what} and its data? [y/N]"
+msgstr " Kustutada {what} ja selle andmed? [j/E]"
+
+#: src/ui.c:323
+msgid "yY"
+msgstr "jJ"
+
+#: src/ui.c:332
+msgid " Error in {id}: {e}"
+msgstr " Viga {id}: {e}"
+
+#: src/ui.c:337
+msgid " Deleted {n}"
+msgid_plural " Deleted {n}"
+msgstr[0] " Kustutatud {n}"
+msgstr[1] " Kustutatud {n}"
+
+#: src/util.c:316
+msgid "(untitled)"
+msgstr "(pealkirjata)"
+
+#: src/util.c:316
+msgid "(empty)"
+msgstr "(tühi)"
