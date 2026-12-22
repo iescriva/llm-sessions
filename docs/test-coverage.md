@@ -20,4 +20,6 @@ Last run: 2026-12-22.
 | Resume arguments | fake `claude`: from the command line (`--model opus`, `--name "con espacio"`); `a` + Ctrl-U + `--x "hola mundo" 'a b'`; `a` + `c\ d "x'y"`; `a` + Esc; `a` with none given | arrive as separate words, quotes and `\` respected; Esc keeps them; header shows them |
 | `--` ends our options | fake `claude`: `-- --help`, `--`, `-- -l`, `--model x` | `[--help]`, nothing, `[-l]`, `[--model][x]`; `--` itself never passed |
 | `-V`, `--version`; license in `--help` | built from git (`6f39e65-dirty`); Russian via a scratch LOCALEDIR | version, copyright and GNU license text; translated |
+| Static build (`make static`) | Alpine/musl, 2026.12.22 tarball run in debian:stable-slim, ubuntu:latest, fedora:latest, archlinux:latest: `-l` with a test session, `-h` with `LANG=ko_KR.UTF-8`, UI under `timeout --foreground` | lists the session; Korean help from the tarball's `share/locale`; UI runs with no terminal errors |
+| Gentoo ebuild | `ebuild … install` as a user: `-9999` from the local repo, `2026.12.22` from the GitHub tag tarball | builds with Portage flags; installs binary, README and the `LINGUAS` translations; `-V` shows `2026.12.22` |
 | Memory | AddressSanitizer + UBSan: `--list` on real data and the UI key run above | no errors; no leaks in `--list` |
