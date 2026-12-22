@@ -30,7 +30,9 @@ po/%.mo: po/%.po
 	msgfmt -c -o $@ $<
 
 po/llm-sessions.pot: $(SRC)
-	xgettext -L C --from-code=UTF-8 -k_ -kngettext:1,2 -kncount:1,2 --add-comments=TRANSLATORS --package-name=llm-sessions -o $@ $^
+	xgettext -L C --from-code=UTF-8 -k_ -kngettext:1,2 -kncount:1,2 --add-comments=TRANSLATORS --package-name=llm-sessions \
+		--copyright-holder='Iván Vicente Escrivá Aparisi' --msgid-bugs-address=https://github.com/iescriva/llm-sessions/issues -o $@ $^
+	sed -i '1s/.*/# Messages of llm-sessions./; 2s/YEAR/2026/; 4s/.*/# Iván Vicente Escrivá Aparisi, 2026./' $@
 
 po: po/llm-sessions.pot
 	for l in $(LANGS); do msgmerge -q -U --backup=none po/$$l.po $<; done

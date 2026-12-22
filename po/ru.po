@@ -1,11 +1,13 @@
 # Russian translation for llm-sessions (machine-made, not reviewed by a native speaker).
+# Copyright (C) 2026 Iván Vicente Escrivá Aparisi
+# This file is distributed under the same license as the llm-sessions package.
 msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
-"Report-Msgid-Bugs-To: \n"
+"Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
 "POT-Creation-Date: 2026-12-22 23:44+0100\n"
-"PO-Revision-Date: 2026-12-22 18:00+0200\n"
-"Last-Translator: \n"
+"PO-Revision-Date: 2026-12-23 00:00+0100\n"
+"Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Russian\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
