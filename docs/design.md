@@ -20,6 +20,7 @@
 
 ## Details
 
+- **Detection:** a tool is used when its data directory exists and its program is in `PATH`; without the program its sessions are not listed, because they could not be resumed.
 - **Copilot CLI:** sessions without `events.jsonl` (opened and closed without a prompt) are not listed. `COPILOT_HOME` replaces `~/.copilot` if set.
 - **opencode and `/tmp` noexec:** opencode is run with `TMPDIR=~/.cache/opencode/tmp`, because Bun loads native libraries from `$TMPDIR`.
 - **opencode service:** with `opencode serve --service` running, `opencode session delete` goes through it, so it acts on the real database. To test on a copy, run opencode with `--standalone`.
