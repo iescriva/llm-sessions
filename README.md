@@ -12,6 +12,8 @@ Needs ncursesw, sqlite3, jansson and gettext. On macOS: `brew install ncurses sq
 
 Releases also carry ready-made binaries: a static one for x86_64 Linux, and one for macOS (Apple silicon) that needs the same Homebrew packages.
 
+Windows: not supported natively; use the Linux binary inside WSL (it sees the sessions of the clients installed in WSL).
+
 Keys: ↑↓ jk · PgUp/PgDn Home/End · →/Enter open · ← close · Enter on a session resumes it in its directory · d delete (a session, or every session of a directory) · / filter · Esc clear · t tool · s sort (activity or A–Z) · a edit the resume arguments · r reload · q quit.
 
 Options:
