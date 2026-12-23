@@ -5,6 +5,10 @@
 
 #define _GNU_SOURCE
 #define _XOPEN_SOURCE_EXTENDED 1
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE
+#define st_mtim st_mtimespec  /* macOS name of the same field */
+#endif
 
 #include <jansson.h>
 #include <libintl.h>

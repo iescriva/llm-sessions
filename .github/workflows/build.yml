@@ -1,0 +1,48 @@
+# Build and smoke-test on Linux and macOS; on a published release, attach the macOS binary.
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq libncurses-dev libsqlite3-dev libjansson-dev gettext pkg-config
+      - name: Dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ncurses sqlite jansson gettext pkgconf
+      - run: make
+      - run: ./llm-sessions -V && ./llm-sessions -h && LANG=es_ES.UTF-8 ./llm-sessions -h | head -1
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          D=llm-sessions-$(git describe --tags --always | sed 's/^v//')-$(uname -m)-macos
+          make install PREFIX="$PWD/$D"
+          cp README.md LICENSE "$D/"
+          tar czf "$D.tar.gz" "$D"
+          shasum -a 256 "$D.tar.gz" > "$D.tar.gz.sha256"
+          echo "PKG=$D" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'macOS'
+        with:
+          name: ${{ env.PKG }}
+          path: ${{ env.PKG }}.tar.gz*
+      - name: Attach to the release
+        if: runner.os == 'macOS' && github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "$PKG.tar.gz" "$PKG.tar.gz.sha256" --clobber

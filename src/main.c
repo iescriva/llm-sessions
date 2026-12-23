@@ -7,6 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#include <stdint.h>
+#endif
 
 #ifndef VERSION
 #define VERSION "unknown"
@@ -28,7 +32,12 @@ static void license(void)
 static char *locale_dir(void)
 {
 	char exe[4096];
+#ifdef __APPLE__
+	uint32_t sz = sizeof exe;
+	ssize_t n = _NSGetExecutablePath(exe, &sz) ? -1 : (ssize_t)strlen(exe);
+#else
 	ssize_t n = readlink("/proc/self/exe", exe, sizeof exe - 1);
+#endif
 	if (n > 0) {
 		exe[n] = 0;
 		char *slash = strrchr(exe, '/');
