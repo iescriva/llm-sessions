@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"POT-Creation-Date: 2026-12-23 14:37+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Chinese (simplified)\n"
@@ -34,7 +34,8 @@ msgid ""
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
-"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+"delete them.\n"
 "\n"
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -48,7 +49,7 @@ msgid ""
 msgstr ""
 "用法: llm-sessions [-l | --list[=格式]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 "\n"
-"按目录列出找到的终端 LLM 客户端 (Claude Code、Codex、Gemini CLI、Antigravity、opencode)\n"
+"按目录列出找到的终端 LLM 客户端 (Claude Code、Codex、Gemini CLI、Antigravity、opencode、Copilot CLI)\n"
 "的会话，可以恢复或删除。\n"
 "\n"
 "  -l, --list         以制表符分隔输出所有会话: 工具、id、目录、\n"
@@ -59,19 +60,18 @@ msgstr ""
 "\n"
 "恢复会话时，ARGS 会传给相应工具；在列表中按 a 可修改。\n"
 
-#: src/main.c:81
+#: src/main.c:82
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini)"
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"未找到会话 (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI 和 "
-"Antigravity: ~/.gemini)"
+"未找到会话 (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI 和 Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:88
+#: src/main.c:89
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "未知格式: {f} (tsv 或 json)"
 
-#: src/main.c:127
+#: src/main.c:128
 msgid "The session's directory no longer exists: {d}"
 msgstr "会话目录已不存在: {d}"
 

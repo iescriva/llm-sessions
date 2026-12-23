@@ -60,7 +60,8 @@ int main(int argc, char **argv)
 		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 			"\n"
 			"Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex,\n"
-			"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+			"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+			"delete them.\n"
 			"\n"
 			"  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
@@ -73,12 +74,12 @@ int main(int argc, char **argv)
 		license();
 		return 0;
 	}
-	const tool *all[] = { &tool_claude, &tool_codex, &tool_gemini, &tool_agy, &tool_opencode };
-	const tool *found[5];
+	const tool *all[] = { &tool_claude, &tool_codex, &tool_gemini, &tool_agy, &tool_opencode, &tool_copilot };
+	const tool *found[sizeof all / sizeof *all];
 	size_t n = 0;
-	for (size_t i = 0; i < 5; i++) if (all[i]->detect()) found[n++] = all[i];
+	for (size_t i = 0; i < sizeof all / sizeof *all; i++) if (all[i]->detect()) found[n++] = all[i];
 	if (!n) {
-		fprintf(stderr, "%s\n", _("No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and Antigravity: ~/.gemini)"));
+		fprintf(stderr, "%s\n", _("No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"));
 		return 1;
 	}
 	const char *format = !strcmp(opt, "-l") || !strcmp(opt, "--list") ? "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;

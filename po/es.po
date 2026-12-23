@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"POT-Creation-Date: 2026-12-23 14:37+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Spanish\n"
@@ -34,7 +34,8 @@ msgid ""
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
-"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+"delete them.\n"
 "\n"
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -49,7 +50,7 @@ msgstr ""
 "Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 "\n"
 "Lista por directorio las sesiones de los clientes de LLM de terminal que encuentra\n"
-"(Claude Code, Codex, Gemini CLI, Antigravity, opencode) para retomarlas o borrarlas.\n"
+"(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI) para retomarlas o borrarlas.\n"
 "\n"
 "  -l, --list         saca todas las sesiones separadas por tabuladores: herramienta,\n"
 "                     id, directorio, mensajes, tamaño, fecha, título\n"
@@ -59,19 +60,18 @@ msgstr ""
 "\n"
 "Los ARGS se pasan a la herramienta al retomar una sesión; en la lista se cambian con a.\n"
 
-#: src/main.c:81
+#: src/main.c:82
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini)"
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"No hay sesiones (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI y "
-"Antigravity: ~/.gemini)"
+"No hay sesiones (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI y Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:88
+#: src/main.c:89
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconocido: {f} (tsv o json)"
 
-#: src/main.c:127
+#: src/main.c:128
 msgid "The session's directory no longer exists: {d}"
 msgstr "El directorio de la sesión ya no existe: {d}"
 

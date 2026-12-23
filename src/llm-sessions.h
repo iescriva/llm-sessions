@@ -39,7 +39,7 @@ typedef struct tool {
 	char **(*resume)(const session *s);
 } tool;
 
-extern const tool tool_claude, tool_codex, tool_gemini, tool_agy, tool_opencode;
+extern const tool tool_claude, tool_codex, tool_gemini, tool_agy, tool_opencode, tool_copilot;
 
 /* util.c */
 void *xmalloc(size_t n);

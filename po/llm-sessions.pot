@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-23 00:04+0100\n"
+"POT-Creation-Date: 2026-12-23 14:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,7 +33,8 @@ msgid ""
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
-"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+"delete them.\n"
 "\n"
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -46,17 +47,17 @@ msgid ""
 "change them.\n"
 msgstr ""
 
-#: src/main.c:81
+#: src/main.c:82
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini)"
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
 
-#: src/main.c:88
+#: src/main.c:89
 msgid "Unknown format: {f} (tsv or json)"
 msgstr ""
 
-#: src/main.c:127
+#: src/main.c:128
 msgid "The session's directory no longer exists: {d}"
 msgstr ""
 

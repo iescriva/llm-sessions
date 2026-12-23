@@ -1,6 +1,6 @@
 # llm-sessions
 
-Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex, Gemini CLI, Antigravity `agy`, opencode), grouped by directory in a foldable list, and resumes or deletes them.
+Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex, Gemini CLI, Antigravity `agy`, opencode, Copilot CLI), grouped by directory in a foldable list, and resumes or deletes them.
 
 Build and install (to `~/.local` by default; `PREFIX=/usr` for a system install):
 

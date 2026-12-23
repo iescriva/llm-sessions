@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"POT-Creation-Date: 2026-12-23 14:37+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -34,7 +34,8 @@ msgid ""
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
-"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+"delete them.\n"
 "\n"
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -48,7 +49,7 @@ msgid ""
 msgstr ""
 "භාවිතය: llm-sessions [-l | --list[=ආකෘතිය]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 "\n"
-"හමු වූ ටර්මිනල් LLM සේවාලාභීන්ගේ (Claude Code, Codex, Gemini CLI, Antigravity, opencode)\n"
+"හමු වූ ටර්මිනල් LLM සේවාලාභීන්ගේ (Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI)\n"
 "සැසි ෆෝල්ඩරය අනුව පෙන්වයි, නැවත ආරම්භ කිරීමට හෝ මකා දැමීමට.\n"
 "\n"
 "  -l, --list         සියලු සැසි ටැබ් මගින් වෙන් කර පෙන්වයි: මෙවලම, id, ෆෝල්ඩරය,\n"
@@ -59,19 +60,18 @@ msgstr ""
 "\n"
 "සැසියක් නැවත ආරම්භ කරන විට ARGS මෙවලමට ලබා දේ; ලැයිස්තුවේ a මගින් ඒවා වෙනස් කරන්න.\n"
 
-#: src/main.c:81
+#: src/main.c:82
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini)"
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"සැසි හමු නොවීය (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI සහ "
-"Antigravity: ~/.gemini)"
+"සැසි හමු නොවීය (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI සහ Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:88
+#: src/main.c:89
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "නොදන්නා ආකෘතිය: {f} (tsv හෝ json)"
 
-#: src/main.c:127
+#: src/main.c:128
 msgid "The session's directory no longer exists: {d}"
 msgstr "සැසි නාමාවලිය තවදුරටත් නොපවතී: {d}"
 

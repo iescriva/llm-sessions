@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"POT-Creation-Date: 2026-12-23 14:37+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -34,7 +34,8 @@ msgid ""
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
-"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+"delete them.\n"
 "\n"
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -48,7 +49,7 @@ msgid ""
 msgstr ""
 "使い方: llm-sessions [-l | --list[=形式]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 "\n"
-"見つかったターミナル用 LLM クライアント (Claude Code, Codex, Gemini CLI, Antigravity, opencode)\n"
+"見つかったターミナル用 LLM クライアント (Claude Code, Codex, Gemini CLI, Antigravity, opencode、Copilot CLI)\n"
 "のセッションをディレクトリ別に表示し、再開または削除します。\n"
 "\n"
 "  -l, --list         全セッションをタブ区切りで出力: ツール、id、ディレクトリ、\n"
@@ -59,19 +60,18 @@ msgstr ""
 "\n"
 "ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できます。\n"
 
-#: src/main.c:81
+#: src/main.c:82
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini)"
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"セッションが見つかりません (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
-"CLI と Antigravity: ~/.gemini)"
+"セッションが見つかりません (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI と Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:88
+#: src/main.c:89
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "不明な形式: {f} (tsv または json)"
 
-#: src/main.c:127
+#: src/main.c:128
 msgid "The session's directory no longer exists: {d}"
 msgstr "セッションのディレクトリはもう存在しません: {d}"
 

@@ -16,9 +16,11 @@
 | Gemini CLI | `~/.gemini/tmp/<project>/chats/session-*.jsonl`; directory in `.project_root` | `gemini --resume <id>` | by hand (`gemini --delete-session` needs a login): chat, `logs/session-<id>.jsonl`, `tool-outputs/session-<id>`, `<id>/` |
 | Antigravity (`agy`) | `~/.gemini/antigravity-cli/`: index `conversation_summaries.db`, prompts `history.jsonl` | `agy --conversation <id>` | `agy conversations clean --yes <id>` (keeps `brain/<id>/`) |
 | opencode | `~/.local/share/opencode/opencode.db` | `opencode --session <id>` | `opencode session delete <id>` |
+| Copilot CLI | `~/.copilot/session-state/<id>/` (`workspace.yaml`, `events.jsonl`), indexed in `session-store.db` | `copilot --resume <id>` | by hand (the CLI has no delete): the session folder, its lock, its rows in every `session-store.db` table with a `session_id` column, and its id in `sidebar-sessions-state/*.json` |
 
 ## Details
 
+- **Copilot CLI:** sessions without `events.jsonl` (opened and closed without a prompt) are not listed. `COPILOT_HOME` replaces `~/.copilot` if set.
 - **opencode and `/tmp` noexec:** opencode is run with `TMPDIR=~/.cache/opencode/tmp`, because Bun loads native libraries from `$TMPDIR`.
 - **opencode service:** with `opencode serve --service` running, `opencode session delete` goes through it, so it acts on the real database. To test on a copy, run opencode with `--standalone`.
 - **Claude Code prefilter:** lines are matched on compact JSON (`"type":"user"`) before parsing, which is how Claude Code writes them; it keeps large sessions fast.

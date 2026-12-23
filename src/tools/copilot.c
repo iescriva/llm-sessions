@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/* GitHub Copilot CLI: ~/.copilot/session-state/<id>/{workspace.yaml,events.jsonl}, indexed in session-store.db */
+#include "../llm-sessions.h"
+
+#include <dirent.h>
+#include <sqlite3.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+static char *dir(const char *sub)
+{
+	char *h = env_path("COPILOT_HOME", ".copilot"), *d = sub ? path_join(h, sub) : xstrdup(h);
+	free(h);
+	return d;
+}
+
+static int detect(void)
+{
+	char *p = dir("session-state");
+	int r = is_dir(p) && in_path("copilot");
+	free(p);
+	return r;
+}
+
+/* value of a top-level "key: value" line of workspace.yaml */
+static char *yaml_get(const char *path, const char *key)
+{
+	FILE *f = fopen(path, "r");
+	char *line = NULL, *v = NULL;
+	size_t cap = 0, kl = strlen(key);
+	while (f && !v && getline(&line, &cap, f) > 0)
+		if (!strncmp(line, key, kl) && line[kl] == ':' && line[kl + 1] == ' ') {
+			char *a = line + kl + 2, *z = a + strlen(a);
+			while (z > a && (z[-1] == '\n' || z[-1] == '\r' || z[-1] == ' ')) *--z = 0;
+			if (*a == '"' || *a == '\'') { a++; if (z > a) z[-1] = 0; }
+			v = xstrdup(a);
+		}
+	if (f) fclose(f);
+	free(line);
+	return v;
+}
+
+static session *read_one(const char *sdir, const char *id)
+{
+	char *ws = path_join(sdir, "workspace.yaml"), *ev = path_join(sdir, "events.jsonl");
+	struct stat st;
+	session *s = NULL;
+	FILE *f;
+	if (!stat(ev, &st) && (f = fopen(ev, "r"))) {  /* no events: opened and left without a prompt */
+		char *cwd = yaml_get(ws, "cwd"), *name = yaml_get(ws, "name"), *line = NULL;
+		size_t cap = 0;
+		s = session_new(&tool_copilot, id, sdir, nz(cwd) ? cwd : "?", st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
+		set_str(&s->title, nz(name));
+		while (getline(&line, &cap, f) > 0) {
+			if (!strstr(line, "\"user.message\"")) continue;
+			json_t *d = json_loads(line, 0, NULL);
+			const char *t = json_str(d, "type"), *text = json_str(json_object_get(d, "data"), "content");
+			if (t && !strcmp(t, "user.message") && nz(text) && text[0] != '/') {
+				s->msgs++;
+				if (!nz(s->first)) set_str(&s->first, text);
+				set_str(&s->last, text);
+			}
+			json_decref(d);
+		}
+		fclose(f);
+		free(line); free(cwd); free(name);
+	}
+	free(ws); free(ev);
+	return s;
+}
+
+static void scan(sessions *out)
+{
+	char *sd = dir("session-state");
+	DIR *d = opendir(sd);
+	struct dirent *e;
+	while (d && (e = readdir(d))) {
+		if (e->d_name[0] == '.') continue;
+		char *p = path_join(sd, e->d_name);
+		session *s = is_dir(p) ? read_one(p, e->d_name) : NULL;
+		if (s) { session_named(s); sessions_push(out, s); }
+		free(p);
+	}
+	if (d) closedir(d);
+	free(sd);
+}
+
+/* the CLI has no delete command: drop its rows from session-store.db (every table with a session_id column) */
+static int db_forget(const char *id, char *err, size_t errlen)
+{
+	char *p = dir("session-store.db");
+	sqlite3 *db = NULL;
+	sqlite3_stmt *st = NULL;
+	int rc = 0;
+	if (!is_file(p)) { free(p); return 0; }
+	if (sqlite3_open_v2(p, &db, SQLITE_OPEN_READWRITE, NULL) != SQLITE_OK) goto fail;
+	sqlite3_busy_timeout(db, 5000);
+	if (sqlite3_exec(db, "begin immediate", NULL, NULL, NULL) != SQLITE_OK) goto fail;
+	char *tables[64];
+	size_t nt = 0;
+	if (sqlite3_prepare_v2(db, "select m.name from sqlite_master m, pragma_table_info(m.name) c "
+			       "where m.type = 'table' and c.name = 'session_id'", -1, &st, NULL) == SQLITE_OK)
+		while (nt < 64 && sqlite3_step(st) == SQLITE_ROW) tables[nt++] = xstrdup((const char *)sqlite3_column_text(st, 0));
+	sqlite3_finalize(st);
+	for (size_t i = 0; i <= nt && !rc; i++) {
+		char *q = i < nt ? sqlite3_mprintf("delete from \"%w\" where session_id = ?", tables[i])
+				 : sqlite3_mprintf("delete from sessions where id = ?");
+		rc = sqlite3_prepare_v2(db, q, -1, &st, NULL) != SQLITE_OK;
+		if (!rc) { sqlite3_bind_text(st, 1, id, -1, SQLITE_STATIC); rc = sqlite3_step(st) != SQLITE_DONE; }
+		sqlite3_finalize(st);
+		sqlite3_free(q);
+	}
+	for (size_t i = 0; i < nt; i++) free(tables[i]);
+	if (rc || sqlite3_exec(db, "commit", NULL, NULL, NULL) != SQLITE_OK) goto fail;
+	sqlite3_close(db);
+	free(p);
+	return 0;
+fail:
+	snprintf(err, errlen, "%s: %s", p, db ? sqlite3_errmsg(db) : "?");
+	sqlite3_exec(db, "rollback", NULL, NULL, NULL);
+	sqlite3_close(db);
+	free(p);
+	return -1;
+}
+
+/* drop the id from the per-directory sidebar lists */
+static void sidebar_forget(const char *id)
+{
+	char *sd = dir("sidebar-sessions-state");
+	DIR *d = opendir(sd);
+	struct dirent *e;
+	while (d && (e = readdir(d))) {
+		size_t n = strlen(e->d_name);
+		if (n < 5 || strcmp(e->d_name + n - 5, ".json")) continue;
+		char *p = path_join(sd, e->d_name);
+		json_t *j = json_load_file(p, 0, NULL), *ids = json_object_get(j, "sessionIds");
+		int changed = 0;
+		for (size_t i = json_array_size(ids); i-- > 0;) {
+			json_t *v = json_array_get(ids, i);
+			if (json_is_string(v) && !strcmp(json_string_value(v), id)) { json_array_remove(ids, i); changed = 1; }
+		}
+		if (changed) json_dump_file(j, p, JSON_INDENT(2) | JSON_PRESERVE_ORDER);
+		json_decref(j);
+		free(p);
+	}
+	if (d) closedir(d);
+	free(sd);
+}
+
+static int delete(const session *s, char *err, size_t errlen)
+{
+	if (db_forget(s->id, err, errlen)) return -1;
+	sidebar_forget(s->id);
+	char *name = xasprintf("session-state/.session-operation-locks/%s.lock", s->id), *lock = dir(name);
+	remove(lock);
+	free(lock); free(name);
+	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); return -1; }
+	return 0;
+}
+
+static char **resume(const session *s) { return argv_new("copilot", "--resume", s->id, NULL); }
+
+const tool tool_copilot = { "copilot", detect, scan, delete, resume };

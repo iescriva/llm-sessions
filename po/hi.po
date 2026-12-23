@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-22 23:44+0100\n"
+"POT-Creation-Date: 2026-12-23 14:37+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -34,7 +34,8 @@ msgid ""
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
-"Gemini CLI, Antigravity, opencode) by directory, to resume or delete them.\n"
+"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
+"delete them.\n"
 "\n"
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -48,7 +49,7 @@ msgid ""
 msgstr ""
 "उपयोग: llm-sessions [-l | --list[=प्रारूप]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 "\n"
-"मिले हुए टर्मिनल LLM क्लाइंट (Claude Code, Codex, Gemini CLI, Antigravity, opencode)\n"
+"मिले हुए टर्मिनल LLM क्लाइंट (Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI)\n"
 "के सत्र डायरेक्टरी के अनुसार दिखाता है, ताकि उन्हें फिर शुरू या हटाया जा सके।\n"
 "\n"
 "  -l, --list         सभी सत्र टैब से अलग करके दिखाता है: टूल, id, डायरेक्टरी,\n"
@@ -59,19 +60,18 @@ msgstr ""
 "\n"
 "सत्र फिर शुरू करते समय ARGS टूल को दिए जाते हैं; सूची में a से इन्हें बदलें।\n"
 
-#: src/main.c:81
+#: src/main.c:82
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini)"
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"कोई सत्र नहीं मिला (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI और "
-"Antigravity: ~/.gemini)"
+"कोई सत्र नहीं मिला (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI और Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:88
+#: src/main.c:89
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "अज्ञात प्रारूप: {f} (tsv या json)"
 
-#: src/main.c:127
+#: src/main.c:128
 msgid "The session's directory no longer exists: {d}"
 msgstr "सत्र की निर्देशिका अब मौजूद नहीं है: {d}"
 
