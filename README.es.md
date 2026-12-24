@@ -23,6 +23,8 @@ Teclas:
 - `Enter` sobre una sesión: retomarla en su directorio. Si parece que ya está abierta, pregunta antes; con Claude Code en Linux ofrece cerrar la otra y traerla aquí (se pierde lo que hubiera escrito sin enviar).
 - `n`: sesión nueva en el directorio bajo el cursor.
 - `N`: lo mismo, escribiendo antes el directorio.
+- `F2` o `e`: renombrar una sesión. El nombre lo guarda `llm-sessions` (`~/.local/share/llm-sessions/names.json`), así que el propio cliente no lo muestra; déjalo vacío para volver al original.
+- `i`: información de una sesión (nombres, id, actividad, estado, primer y último mensaje) o de un directorio (sesiones por cliente, abiertas, tamaño, fechas).
 - `d`: borrar una sesión, o todas las de un directorio. Con Claude Code en Linux, las abiertas se cierran antes.
 - `x`: cerrar una sesión abierta en otra ventana (Claude Code en Linux).
 - `/`: filtrar; `Esc`: quitar el filtro.
@@ -57,6 +59,7 @@ Opciones:
 
 - `-l`, `--list`: saca todas las sesiones separadas por tabuladores: herramienta, id, directorio, mensajes, tamaño, fecha y título.
 - `--list=json`: lo mismo como array JSON, con el primer y el último mensaje.
+- `--delete ID...`: borra sesiones por su id, o por cómo empieza si solo coincide una. Enseña cada una y pregunta; con `--yes` no pregunta, y necesita el id completo. Saca los ids borrados; sale con 1 si alguna no se borró.
 - `-h`, `--help`: ayuda.
 - `-V`, `--version`: versión y licencia.
 

@@ -23,6 +23,8 @@ Keys:
 - `Enter` on a session: resume it in its directory. If it seems to be open already, it asks first; with Claude Code on Linux, it offers to close the other one and bring it here (any text typed there and not sent is lost).
 - `n`: new session in the directory under the cursor.
 - `N`: the same, typing the directory first.
+- `F2` or `e`: rename a session. The name is kept by `llm-sessions` (`~/.local/share/llm-sessions/names.json`), so the client itself does not show it; leave it empty to go back to the original.
+- `i`: information about a session (names, id, activity, state, first and last prompt) or a directory (sessions per client, open ones, size, dates).
 - `d`: delete a session, or every session of a directory. With Claude Code on Linux, open ones are closed first.
 - `x`: close a session open in another window (Claude Code on Linux).
 - `/`: filter; `Esc`: clear the filter.
@@ -57,6 +59,7 @@ Options:
 
 - `-l`, `--list`: print every session, tab-separated: tool, id, directory, messages, size, date, title.
 - `--list=json`: the same as a JSON array, with the first and last prompt.
+- `--delete ID...`: delete sessions by id, or by the start of it if only one matches. Shows each one and asks; `--yes` does not ask, and needs the whole id. Prints the ids deleted; exits with 1 if any was not.
 - `-h`, `--help`: help.
 - `-V`, `--version`: version and license.
 

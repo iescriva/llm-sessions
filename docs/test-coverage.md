@@ -5,7 +5,7 @@ Last run: 2026-12-24.
 | Scenario | How | Result |
 |---|---|---|
 | Reading sessions | `--list` on real data: 19 Claude Code, 1 Codex, 1 Gemini CLI, 1 agy, 1 opencode | all listed with directory, title, messages, size and date |
-| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 67/67 in every language |
+| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 90/90 in every language |
 | Render, fold, filter (UTF-8 `ñ`, backspace), Esc, tool cycle `t` ×3, reload, PgUp/PgDn/Home/End | pty, real sessions, `LANG=es_ES.UTF-8`, 100 columns | ok |
 | Korean at 40 columns | pty, `LANGUAGE=ko` | ok |
 | Starting directory | started in two directories with sessions, through a symlink to one of them, and in a subdirectory without sessions | its group open with the cursor on it; without sessions, the newest group |
@@ -17,6 +17,11 @@ Last run: 2026-12-24.
 | Keys `?`, F1 (xterm and linux) and bottom row | 200, 100, 40 and 12 columns; 24 and 10 rows; all 10 languages at 100 (hi, si and ta checked in the raw output: pyte drops their combining vowels) | cut at whole keys, ends in `?/F1 keys`; list, or running text when it does not fit |
 | Delete an open session | real Claude Code, idle; simulated clients: idle (Enter = no, `y`), ignoring SIGTERM; directory with 3 sessions, one idle, one busy, one ignoring SIGTERM | closed, then deleted, and the real one does not come back; the ones ignoring SIGTERM are kept, with an error |
 | Six clients in the form | the 6 real ones: 100, 80 and 79 columns, first and last chosen | all shown with their numbers |
+| Rename (F2 `\033OQ`, `e`) | `Arreglar ñ "login"`, Esc, Enter unchanged, empty; `/` and `--list`, `--list=json` with the new name; two sessions with one renamed; broken `names.json`; read-only directory; deleting the renamed session; 30×6 | saved and shown; unchanged is not saved; empty restores the original; broken file untouched, errors shown; name gone with the session |
+| Forgetting old names | one name for an existing session, one for a gone one, and one of a tool without sessions; opened, `--list`, with `CLAUDE_CONFIG_DIR` set, without sessions, with the file unchanged | only the gone one is removed, and only when opened normally; an up-to-date file is not rewritten |
+| Session details in questions | delete, close, bring here, open again; 100×24, 80×12, 40×16, 30×6 | name, client, directory, id and activity; only the question when they do not fit |
+| Information `i` | session: renamed and not, idle, busy, not open, state unknown, prompts of 300 characters and with newlines; directory: 3 sessions of 2 clients with one open, one session, a directory that is gone; 100×30, 100×24, 40×16, 30×8, 30×6; the real data | rows as expected, unknown ones left out, long texts cut with "…"; any key closes it |
+| `--delete` | whole id, start of it, ambiguous, unknown, empty; answers `s`, `n`, Enter, end of input; `--yes` with whole and partial id; no ID, `--foo`; without a terminal; two ids, one unknown; open idle and ignoring SIGTERM; renamed session | deletes only after yes or `--yes`; exit 0, 1 or 2 as documented; open one closed first, or kept with an error; name forgotten |
 | Small screens | 40×16, 30×6, 20×5, 12×3; resized to 50×12 and 24×8 while open; Korean at 80 | box, or the bottom row when it does not fit; no errors |
 | Text editing | `a` and `/` with Left, Backspace, `ñ`, Ctrl-U | edits at the cursor |
 | Directory gone | `n` and Enter with the session's directory renamed | message, the list stays |

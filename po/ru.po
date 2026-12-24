@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 01:41+0100\n"
+"POT-Creation-Date: 2026-12-24 09:35+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Russian\n"
@@ -44,7 +44,45 @@ msgstr ""
 "Это свободное ПО: вы можете изменять и распространять его.\n"
 "НЕТ НИКАКИХ ГАРАНТИЙ в пределах, допускаемых законом.\n"
 
-#: src/main.c:69
+#: src/main.c:66
+msgid "Several sessions have an id starting with {id}"
+msgstr "Несколько сеансов имеют id, начинающийся с {id}"
+
+#: src/main.c:66
+msgid "No session with id {id}"
+msgstr "Нет сеанса с id {id}"
+
+#: src/main.c:82
+msgid "Not a terminal: add --yes to delete without asking"
+msgstr "Это не терминал: добавьте --yes, чтобы удалить без вопроса"
+
+#: src/main.c:88
+msgid "--yes needs the whole id: {id}"
+msgstr "Для --yes нужен полный id: {id}"
+
+#: src/main.c:100 src/ui.c:617
+msgid "Open in another window, will be closed: {n}"
+msgstr "Открыто в другом окне, будет закрыто: {n}"
+
+#. TRANSLATORS: the keys for yes, both cases
+#: src/main.c:104 src/ui.c:462
+msgid "yY"
+msgstr "yY"
+
+#. TRANSLATORS: the keys for no, both cases
+#: src/main.c:104 src/ui.c:477
+msgid "nN"
+msgstr "nN"
+
+#: src/main.c:105 src/ui.c:605
+msgid "Delete this session and its data?"
+msgstr "Удалить этот сеанс и связанные данные?"
+
+#: src/main.c:112 src/ui.c:629 src/ui.c:717
+msgid "It did not close"
+msgstr "Он не закрылся"
+
+#: src/main.c:139
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -81,7 +119,7 @@ msgstr ""
 "\n"
 "ARGS передаются инструменту при продолжении сеанса; в списке их меняет a.\n"
 
-#: src/main.c:82
+#: src/main.c:152
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -89,7 +127,15 @@ msgstr ""
 "В списке n начинает новый сеанс в каталоге под курсором, а N — в любом "
 "другом.\n"
 
-#: src/main.c:92
+#: src/main.c:153
+msgid ""
+"llm-sessions --delete ID... deletes sessions, asking first; with --yes it "
+"does not ask, and needs the whole id.\n"
+msgstr ""
+"llm-sessions --delete ID... удаляет сеансы, сначала спрашивая; с --yes не "
+"спрашивает и требует полный id.\n"
+
+#: src/main.c:163
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
@@ -97,257 +143,307 @@ msgstr ""
 "Сеансы не найдены (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI и "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:99
+#: src/main.c:178
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Неизвестный формат: {f} (tsv или json)"
 
-#: src/ui.c:183
+#: src/ui.c:184
 msgid ""
-"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
-"delete · x close session · / filter · t tool · s sort · a args · r reload · "
-"q quit"
+"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
+"rename · i info · d delete · x close session · / filter · t tool · s sort · "
+"a args · r reload · q quit"
 msgstr ""
 "↑↓ перемещение · →/Enter открыть · ← закрыть · Enter на сеансе — продолжить "
-"· n/N новый · d удалить · x закрыть сеанс · / фильтр · t инструмент · s "
-"сортировка · a аргументы · r обновить · q выход"
+"· n/N новый · F2/e переименовать · i сведения · d удалить · x закрыть сеанс "
+"· / фильтр · t инструмент · s сортировка · a аргументы · r обновить · q выход"
 
-#: src/ui.c:191 src/ui.c:193
+#: src/ui.c:192 src/ui.c:194
 msgid "?/F1 keys"
 msgstr "?/F1 клавиши"
 
-#: src/ui.c:207 src/ui.c:227
+#: src/ui.c:208 src/ui.c:228
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} сеанс"
 msgstr[1] "{n} сеанса"
 msgstr[2] "{n} сеансов"
 
-#: src/ui.c:207
+#: src/ui.c:208
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} каталог"
 msgstr[1] "{n} каталога"
 msgstr[2] "{n} каталогов"
 
-#: src/ui.c:210
+#: src/ui.c:211
 msgid "tool: {t}"
 msgstr "инструмент: {t}"
 
-#: src/ui.c:211
+#: src/ui.c:212
 msgid "order: A–Z"
 msgstr "порядок: по алфавиту"
 
-#: src/ui.c:211
+#: src/ui.c:212
 msgid "order: activity"
 msgstr "порядок: по активности"
 
-#: src/ui.c:212
+#: src/ui.c:213
 msgid "args: {a}"
 msgstr "аргументы: {a}"
 
-#: src/ui.c:213
+#: src/ui.c:214
 msgid "filter: {f}"
 msgstr "фильтр: {f}"
 
-#: src/ui.c:237
+#: src/ui.c:238 src/ui.c:526
 msgid "msgs"
 msgstr "сообщ"
 
-#: src/ui.c:247
+#: src/ui.c:248
 msgid "last"
 msgstr "последний"
 
-#: src/ui.c:389
+#: src/ui.c:390
 msgid "Arguments for the tool: "
 msgstr "Аргументы для инструмента: "
 
-#: src/ui.c:454
+#: src/ui.c:468
 msgid "Yes"
 msgstr "Да"
 
-#: src/ui.c:454
+#: src/ui.c:468
 msgid "No"
 msgstr "Нет"
 
-#. TRANSLATORS: the keys for yes, both cases
-#: src/ui.c:462
-msgid "yY"
-msgstr "yY"
+#: src/ui.c:521
+msgid "not open"
+msgstr "не открыт"
 
-#. TRANSLATORS: the keys for no, both cases
-#: src/ui.c:464
-msgid "nN"
-msgstr "nN"
+#: src/ui.c:521
+msgid "open, working"
+msgstr "открыт, работает"
 
-#: src/ui.c:492
+#: src/ui.c:521
+msgid "open"
+msgstr "открыт"
+
+#: src/ui.c:524 src/ui.c:735 src/ui.c:736
+msgid "Name:"
+msgstr "Имя:"
+
+#: src/ui.c:524
+msgid "Original:"
+msgstr "Исходное:"
+
+#: src/ui.c:524 src/ui.c:862
+msgid "Client:"
+msgstr "Клиент:"
+
+#: src/ui.c:524 src/ui.c:558 src/ui.c:862
+msgid "Directory:"
+msgstr "Каталог:"
+
+#: src/ui.c:524
+msgid "Id:"
+msgstr "Id:"
+
+#: src/ui.c:524 src/ui.c:558
+msgid "Activity:"
+msgstr "Активность:"
+
+#: src/ui.c:524
+msgid "State:"
+msgstr "Состояние:"
+
+#: src/ui.c:524
+msgid "First:"
+msgstr "Первое:"
+
+#: src/ui.c:524
+msgid "Last:"
+msgstr "Последнее:"
+
+#: src/ui.c:526
+msgid " (ACTIVE <2 min ago)"
+msgstr " (АКТИВЕН <2 мин назад)"
+
+#: src/ui.c:558
+msgid "Sessions:"
+msgstr "Сеансы:"
+
+#: src/ui.c:558
+msgid "Open:"
+msgstr "Открыто:"
+
+#: src/ui.c:558
+msgid "Size:"
+msgstr "Размер:"
+
+#: src/ui.c:559
+msgid " (no longer exists)"
+msgstr " (больше не существует)"
+
+#: src/ui.c:595
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} АКТИВНЫЙ"
 msgstr[1] ", {n} АКТИВНЫХ"
 msgstr[2] ", {n} АКТИВНЫХ"
 
-#: src/ui.c:494
+#: src/ui.c:597
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{n} отфильтрованный сеанс в {d}{w}"
 msgstr[1] "{n} отфильтрованных сеанса в {d}{w}"
 msgstr[2] "{n} отфильтрованных сеансов в {d}{w}"
 
-#: src/ui.c:495
+#: src/ui.c:598
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{n} сеанс в {d}{w}"
 msgstr[1] "{n} сеанса в {d}{w}"
 msgstr[2] "{n} сеансов в {d}{w}"
 
-#: src/ui.c:504
-msgid " (ACTIVE <2 min ago)"
-msgstr " (АКТИВЕН <2 мин назад)"
-
-#: src/ui.c:507
+#: src/ui.c:600
 msgid "Delete {what} and its data?"
 msgstr "Удалить {what} и связанные данные?"
 
-#: src/ui.c:518
+#: src/ui.c:617
 msgid "WORKING, will be cut off: {n}"
 msgstr "РАБОТАЕТ, будет прервано: {n}"
 
-#: src/ui.c:518
-msgid "Open in another window, will be closed: {n}"
-msgstr "Открыто в другом окне, будет закрыто: {n}"
-
-#: src/ui.c:523 src/ui.c:526
+#: src/ui.c:622 src/ui.c:625
 msgid "Delete"
 msgstr "Удаление"
 
-#: src/ui.c:526 src/ui.c:612
+#: src/ui.c:625 src/ui.c:716
 msgid "Closing it…"
 msgstr "Закрывается…"
 
-#: src/ui.c:530 src/ui.c:613
-msgid "It did not close"
-msgstr "Он не закрылся"
-
-#: src/ui.c:532
+#: src/ui.c:636
 msgid " Error in {id}: {e}"
 msgstr " Ошибка в {id}: {e}"
 
-#: src/ui.c:537
+#: src/ui.c:641
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " Удалён {n}"
 msgstr[1] " Удалено {n}"
 msgstr[2] " Удалено {n}"
 
-#: src/ui.c:574 src/ui.c:576 src/ui.c:583
+#: src/ui.c:678 src/ui.c:680 src/ui.c:687
 msgid "Session already open"
 msgstr "Сеанс уже открыт"
 
-#: src/ui.c:574
+#: src/ui.c:678
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "Сеанс РАБОТАЕТ и будет прерван. Закрыть его и перенести сюда?"
 
-#: src/ui.c:575
+#: src/ui.c:679
 msgid "This session is already open. Close it and bring it here?"
 msgstr "Этот сеанс уже открыт. Закрыть его и перенести сюда?"
 
-#: src/ui.c:576
+#: src/ui.c:680
 msgid "Closing the other one…"
 msgstr "Закрывается другой…"
 
-#: src/ui.c:577
+#: src/ui.c:681
 msgid "It did not close, so nothing was opened"
 msgstr "Он не закрылся, поэтому ничего не открыто"
 
-#: src/ui.c:583
+#: src/ui.c:687
 msgid "This session seems to be open already. Open it again?"
 msgstr "Похоже, этот сеанс уже открыт. Открыть ещё раз?"
 
-#: src/ui.c:589
+#: src/ui.c:693
 msgid "The session's directory no longer exists: {d}"
 msgstr "Каталог сеанса больше не существует: {d}"
 
-#: src/ui.c:596
+#: src/ui.c:700
 msgid "Could not open a window: {e}"
 msgstr "Не удалось открыть окно: {e}"
 
-#: src/ui.c:598
+#: src/ui.c:702
 msgid "Opened in a new window: {d}"
 msgstr "Открыто в новом окне: {d}"
 
-#: src/ui.c:609
+#: src/ui.c:713
 msgid "Only Claude Code sessions, and on Linux, can be closed from here"
 msgstr "Отсюда можно закрыть только сеансы Claude Code и только в Linux"
 
-#: src/ui.c:610
+#: src/ui.c:714
 msgid "This session is not open"
 msgstr "Этот сеанс не открыт"
 
-#: src/ui.c:611 src/ui.c:612
+#: src/ui.c:715 src/ui.c:716
 msgid "Close session"
 msgstr "Закрыть сеанс"
 
-#: src/ui.c:611
+#: src/ui.c:715
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "Сеанс РАБОТАЕТ и будет прерван. Закрыть?"
 
-#: src/ui.c:611
+#: src/ui.c:715
 msgid "Close this session, open in another window?"
 msgstr "Закрыть этот сеанс, открытый в другом окне?"
 
-#: src/ui.c:613
+#: src/ui.c:717
 msgid "Session closed"
 msgstr "Сеанс закрыт"
 
-#: src/ui.c:628
-msgid "Keys"
-msgstr "Клавиши"
+#: src/ui.c:732
+msgid "Rename session"
+msgstr "Переименовать сеанс"
 
-#: src/ui.c:680 src/ui.c:751
-msgid "no such directory"
-msgstr "такого каталога нет"
-
-#: src/ui.c:700
-msgid "Directory:"
-msgstr "Каталог:"
-
-#: src/ui.c:700
-msgid "Client:"
-msgstr "Клиент:"
-
-#: src/ui.c:700
-msgid "Arguments:"
-msgstr "Аргументы:"
-
-#: src/ui.c:700
-msgid "Open in:"
-msgstr "Открыть в:"
-
-#: src/ui.c:702
-msgid "Tab complete · Enter done · Esc undo"
-msgstr "Tab дополнить · Enter готово · Esc вернуть"
-
-#: src/ui.c:702
+#: src/ui.c:732 src/ui.c:864
 msgid "Enter done · Esc undo"
 msgstr "Enter готово · Esc вернуть"
 
-#: src/ui.c:703
+#: src/ui.c:751
+msgid "Could not save the name: {e}"
+msgstr "Не удалось сохранить имя: {e}"
+
+#: src/ui.c:774
+msgid "Keys"
+msgstr "Клавиши"
+
+#: src/ui.c:791
+msgid "Information"
+msgstr "Сведения"
+
+#: src/ui.c:842 src/ui.c:913
+msgid "no such directory"
+msgstr "такого каталога нет"
+
+#: src/ui.c:862
+msgid "Arguments:"
+msgstr "Аргументы:"
+
+#: src/ui.c:862
+msgid "Open in:"
+msgstr "Открыть в:"
+
+#: src/ui.c:864
+msgid "Tab complete · Enter done · Esc undo"
+msgstr "Tab дополнить · Enter готово · Esc вернуть"
+
+#: src/ui.c:865
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab переход · Enter изменить · Esc отмена"
 
-#: src/ui.c:704
+#: src/ui.c:866
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab переход · ←→ выбор · Enter открыть · Esc отмена"
 
-#: src/ui.c:708
+#: src/ui.c:870
 msgid "New session"
 msgstr "Новый сеанс"
 
-#: src/ui.c:752
+#: src/ui.c:914
 msgid "{d} does not exist. Create it?"
 msgstr "{d} не существует. Создать?"
 
-#: src/ui.c:753
+#: src/ui.c:915
 msgid "New directory"
 msgstr "Новый каталог"
 
