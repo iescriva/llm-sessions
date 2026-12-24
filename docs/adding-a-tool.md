@@ -1,6 +1,6 @@
 # Adding a tool
 
-A tool is one file, `src/tools/<id>.c`. It registers itself: there is no list to update, and `make` picks the file up. To remove one, delete its file and run `make clean`.
+A tool is one file, `src/tools/<id>.c`. It registers itself: there is no list to update, and `make` picks the file up. To remove one, delete its file; to build only some, `make TOOLS="claude codex"`.
 
 ## Before writing it
 
@@ -110,4 +110,4 @@ Helpers for strings, JSON and files are in `src/llm-sessions.h`. SQLite: open wi
 2. With `HOME` set to a copy, never your real sessions: resume, new session, and delete; then `grep -r <id>` finds nothing left.
 3. An empty file, a broken one and a session without prompts do not break the list.
 4. A build with `CFLAGS='-g -fsanitize=address,undefined' LDFLAGS='-fsanitize=address,undefined'` is clean.
-5. Add it to the tables in `docs/design.md` and `docs/test-coverage.md`, and to the README.
+5. Add it to the tables in `docs/design.md` and `docs/test-coverage.md`, and to the README. The Gentoo ebuild needs a USE flag for it; until then it is always built.

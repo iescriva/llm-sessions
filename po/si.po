@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:56+0100\n"
+"POT-Creation-Date: 2026-12-24 17:17+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -61,7 +61,7 @@ msgstr "nN"
 msgid "Delete this session and its data?"
 msgstr "මෙම සැසිය සහ එහි දත්ත මකන්නද?"
 
-#: src/main.c:75 src/ui.c:629 src/ui.c:721
+#: src/main.c:75 src/ui.c:629 src/ui.c:722
 msgid "It did not close"
 msgstr "එය වැසුණේ නැත"
 
@@ -230,7 +230,7 @@ msgstr "විවෘතයි, ක්‍රියා කරයි"
 msgid "open"
 msgstr "විවෘතයි"
 
-#: src/ui.c:524 src/ui.c:739 src/ui.c:740
+#: src/ui.c:524 src/ui.c:740 src/ui.c:741
 msgid "Name:"
 msgstr "නම:"
 
@@ -238,11 +238,11 @@ msgstr "නම:"
 msgid "Original:"
 msgstr "මුල් නම:"
 
-#: src/ui.c:524 src/ui.c:866
+#: src/ui.c:524 src/ui.c:867
 msgid "Client:"
 msgstr "සේවාලාභියා:"
 
-#: src/ui.c:524 src/ui.c:558 src/ui.c:866
+#: src/ui.c:524 src/ui.c:558 src/ui.c:867
 msgid "Directory:"
 msgstr "නාමාවලිය:"
 
@@ -316,7 +316,7 @@ msgstr "ක්‍රියා කරමින් පවතී, නතර වන�
 msgid "Delete"
 msgstr "මකන්න"
 
-#: src/ui.c:625 src/ui.c:720
+#: src/ui.c:625 src/ui.c:721
 msgid "Closing it…"
 msgstr "වසමින්…"
 
@@ -370,86 +370,90 @@ msgstr "නව කවුළුවක විවෘත කළා: {d}"
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "මෙතැනින් වැසිය හැක්කේ Linux හි {tools} සැසි පමණි"
 
-#: src/ui.c:718
+#: src/ui.c:715
+msgid "This client does not tell whether a session is open"
+msgstr "සැසියක් විවෘතදැයි මෙම සේවාලාභියා නොකියයි"
+
+#: src/ui.c:719
 msgid "This session is not open"
 msgstr "මෙම සැසිය විවෘතව නැත"
 
-#: src/ui.c:719 src/ui.c:720
+#: src/ui.c:720 src/ui.c:721
 msgid "Close session"
 msgstr "සැසිය වසන්න"
 
-#: src/ui.c:719
+#: src/ui.c:720
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "එය ක්‍රියා කරමින් පවතින අතර නතර වනු ඇත. වසන්නද?"
 
-#: src/ui.c:719
+#: src/ui.c:720
 msgid "Close this session, open in another window?"
 msgstr "වෙනත් කවුළුවක විවෘත මෙම සැසිය වසන්නද?"
 
-#: src/ui.c:721
+#: src/ui.c:722
 msgid "Session closed"
 msgstr "සැසිය වසන ලදී"
 
-#: src/ui.c:736
+#: src/ui.c:737
 msgid "Rename session"
 msgstr "සැසිය නැවත නම් කරන්න"
 
-#: src/ui.c:736 src/ui.c:868
+#: src/ui.c:737 src/ui.c:869
 msgid "Enter done · Esc undo"
 msgstr "Enter අවසන් · Esc අහෝසි"
 
-#: src/ui.c:755
+#: src/ui.c:756
 msgid "Could not save the name: {e}"
 msgstr "නම සුරැකිය නොහැකි විය: {e}"
 
-#: src/ui.c:778
+#: src/ui.c:779
 msgid "Keys"
 msgstr "යතුරු"
 
-#: src/ui.c:795
+#: src/ui.c:796
 msgid "Information"
 msgstr "තොරතුරු"
 
-#: src/ui.c:846 src/ui.c:917
+#: src/ui.c:847 src/ui.c:918
 msgid "no such directory"
 msgstr "එවැනි නාමාවලියක් නැත"
 
-#: src/ui.c:866
+#: src/ui.c:867
 msgid "Arguments:"
 msgstr "තර්ක:"
 
-#: src/ui.c:866
+#: src/ui.c:867
 msgid "Open in:"
 msgstr "විවෘත කරන තැන:"
 
-#: src/ui.c:868
+#: src/ui.c:869
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab සම්පූර්ණ කරන්න · Enter අවසන් · Esc අහෝසි"
 
-#: src/ui.c:869
+#: src/ui.c:870
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab ගමන් · Enter සංස්කරණය · Esc අවලංගු"
 
-#: src/ui.c:870
+#: src/ui.c:871
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab ගමන් · ←→ වෙනස් · Enter විවෘත · Esc අවලංගු"
 
-#: src/ui.c:874
+#: src/ui.c:875
 msgid "New session"
 msgstr "නව සැසිය"
 
-#: src/ui.c:918
+#: src/ui.c:919
 msgid "{d} does not exist. Create it?"
 msgstr "{d} නොපවතී. සාදන්නද?"
 
-#: src/ui.c:919
+#: src/ui.c:920
 msgid "New directory"
 msgstr "නව නාමාවලිය"
 
-#: src/util.c:354
+#: src/util.c:371
 msgid "(untitled)"
 msgstr "(මාතෘකාවක් නැත)"
 
-#: src/util.c:354
+#: src/util.c:371
 msgid "(empty)"
 msgstr "(හිස්)"

@@ -4,3 +4,4 @@ po/*.mo
 *.es.md
 !README.es.md
 dist/
+.tools

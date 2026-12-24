@@ -28,6 +28,12 @@ jobs:
         run: brew install ncurses sqlite jansson gettext pkgconf
       - run: make
       - run: ./llm-sessions -V && ./llm-sessions -h && LANG=es_ES.UTF-8 ./llm-sessions -h | head -1
+      - name: Only some tools, without SQLite
+        if: runner.os == 'Linux'
+        run: |
+          mkdir ../some && git archive HEAD | tar -x -C ../some && cd ../some
+          make TOOLS="claude codex gemini" VERSION=some
+          ./llm-sessions -V && ! ldd llm-sessions | grep sqlite
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |

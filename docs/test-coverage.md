@@ -5,7 +5,7 @@ Last run: 2026-12-24.
 | Scenario | How | Result |
 |---|---|---|
 | Reading sessions | `--list` on real data: 19 Claude Code, 1 Codex, 1 Gemini CLI, 1 agy, 1 opencode | all listed with directory, title, messages, size and date |
-| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 94/94 in every language |
+| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 95/95 in every language |
 | Render, fold, filter (UTF-8 `ñ`, backspace), Esc, tool cycle `t` ×3, reload, PgUp/PgDn/Home/End | pty, real sessions, `LANG=es_ES.UTF-8`, 100 columns | ok |
 | Korean at 40 columns | pty, `LANGUAGE=ko` | ok |
 | Starting directory | started in two directories with sessions, through a symlink to one of them, and in a subdirectory without sessions | its group open with the cursor on it; without sessions, the newest group |
@@ -22,6 +22,7 @@ Last run: 2026-12-24.
 | Registering tools | a made-up tool added as a file only; three with order 25, 30 (same as Gemini) and none, objects linked in both orders; static musl build | found with nothing else changed; same order both ways |
 | Delete a Copilot session, simulated | 70 tables with `session_id` and `sessions`; two sidebar lists, mode 640, one with the id; read-only sidebar directory | all rows of that session gone, the others kept; only that list rewritten, same mode, no temporary left; an unwritable list stays whole |
 | Percent-decoding of agy directories | `%41`, `%C3%B1`, ending in `%`, `%a`, and `%zz`, with ASan | the first two decoded, the rest left as they are |
+| `make TOOLS=…` | all, `gemini claude`, `codex`, one file removed, unknown `cursor`, empty; a change between them without `make clean` | links again with only those; no SQLite without `agy`, `opencode` and `copilot`; unknown or none stops with the list |
 | Example of `adding-a-tool.md` | taken from the document and built with ASan/UBSan: a session with 2 prompts, an empty file, a broken one, a `.txt`; list, resume, new and delete | no warnings; listed, resumed with the arguments, and only that session deleted |
 | Incomplete tool | a made-up one without each of `title`, `home`, `store`, `scan`, `delete`, `resume`; and without the three optional ones | does not compile without a function; `-V` exits with 1 and names the field; with only the optional ones missing it starts |
 | Texts that name the tools | help, no sessions and `x` on a Codex session; with the 6 tools and with a made-up seventh that has `find_open` | the seventh appears in all three; `x` names only those with `find_open` |

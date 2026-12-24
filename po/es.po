@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:56+0100\n"
+"POT-Creation-Date: 2026-12-24 17:17+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Spanish\n"
@@ -61,7 +61,7 @@ msgstr "nN"
 msgid "Delete this session and its data?"
 msgstr "¿Borrar esta sesión y sus datos asociados?"
 
-#: src/main.c:75 src/ui.c:629 src/ui.c:721
+#: src/main.c:75 src/ui.c:629 src/ui.c:722
 msgid "It did not close"
 msgstr "No se ha cerrado"
 
@@ -238,7 +238,7 @@ msgstr "abierta, trabajando"
 msgid "open"
 msgstr "abierta"
 
-#: src/ui.c:524 src/ui.c:739 src/ui.c:740
+#: src/ui.c:524 src/ui.c:740 src/ui.c:741
 msgid "Name:"
 msgstr "Nombre:"
 
@@ -246,11 +246,11 @@ msgstr "Nombre:"
 msgid "Original:"
 msgstr "Original:"
 
-#: src/ui.c:524 src/ui.c:866
+#: src/ui.c:524 src/ui.c:867
 msgid "Client:"
 msgstr "Cliente:"
 
-#: src/ui.c:524 src/ui.c:558 src/ui.c:866
+#: src/ui.c:524 src/ui.c:558 src/ui.c:867
 msgid "Directory:"
 msgstr "Directorio:"
 
@@ -324,7 +324,7 @@ msgstr "TRABAJANDO, se cortarán: {n}"
 msgid "Delete"
 msgstr "Borrar"
 
-#: src/ui.c:625 src/ui.c:720
+#: src/ui.c:625 src/ui.c:721
 msgid "Closing it…"
 msgstr "Cerrándola…"
 
@@ -378,86 +378,90 @@ msgstr "Abierta en una ventana nueva: {d}"
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "Desde aquí solo se pueden cerrar sesiones de {tools}, y en Linux"
 
-#: src/ui.c:718
+#: src/ui.c:715
+msgid "This client does not tell whether a session is open"
+msgstr "Este cliente no dice si una sesión está abierta"
+
+#: src/ui.c:719
 msgid "This session is not open"
 msgstr "Esta sesión no está abierta"
 
-#: src/ui.c:719 src/ui.c:720
+#: src/ui.c:720 src/ui.c:721
 msgid "Close session"
 msgstr "Cerrar sesión"
 
-#: src/ui.c:719
+#: src/ui.c:720
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "Está TRABAJANDO y se cortaría. ¿Cerrarla?"
 
-#: src/ui.c:719
+#: src/ui.c:720
 msgid "Close this session, open in another window?"
 msgstr "¿Cerrar esta sesión, abierta en otra ventana?"
 
-#: src/ui.c:721
+#: src/ui.c:722
 msgid "Session closed"
 msgstr "Sesión cerrada"
 
-#: src/ui.c:736
+#: src/ui.c:737
 msgid "Rename session"
 msgstr "Renombrar sesión"
 
-#: src/ui.c:736 src/ui.c:868
+#: src/ui.c:737 src/ui.c:869
 msgid "Enter done · Esc undo"
 msgstr "Enter terminar · Esc deshacer"
 
-#: src/ui.c:755
+#: src/ui.c:756
 msgid "Could not save the name: {e}"
 msgstr "No se ha podido guardar el nombre: {e}"
 
-#: src/ui.c:778
+#: src/ui.c:779
 msgid "Keys"
 msgstr "Teclas"
 
-#: src/ui.c:795
+#: src/ui.c:796
 msgid "Information"
 msgstr "Información"
 
-#: src/ui.c:846 src/ui.c:917
+#: src/ui.c:847 src/ui.c:918
 msgid "no such directory"
 msgstr "no existe ese directorio"
 
-#: src/ui.c:866
+#: src/ui.c:867
 msgid "Arguments:"
 msgstr "Argumentos:"
 
-#: src/ui.c:866
+#: src/ui.c:867
 msgid "Open in:"
 msgstr "Abrir en:"
 
-#: src/ui.c:868
+#: src/ui.c:869
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab autocompletar · Enter terminar · Esc deshacer"
 
-#: src/ui.c:869
+#: src/ui.c:870
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab mover · Enter editar · Esc cancelar"
 
-#: src/ui.c:870
+#: src/ui.c:871
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab mover · ←→ cambiar · Enter abrir · Esc cancelar"
 
-#: src/ui.c:874
+#: src/ui.c:875
 msgid "New session"
 msgstr "Sesión nueva"
 
-#: src/ui.c:918
+#: src/ui.c:919
 msgid "{d} does not exist. Create it?"
 msgstr "{d} no existe. ¿Crearlo?"
 
-#: src/ui.c:919
+#: src/ui.c:920
 msgid "New directory"
 msgstr "Directorio nuevo"
 
-#: src/util.c:354
+#: src/util.c:371
 msgid "(untitled)"
 msgstr "(sin título)"
 
-#: src/util.c:354
+#: src/util.c:371
 msgid "(empty)"
 msgstr "(vacía)"

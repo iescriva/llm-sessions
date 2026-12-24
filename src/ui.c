@@ -711,7 +711,8 @@ static void close_session(const session *s)
 	client c;
 	int open = find_open(s, &c);
 	if (open < 0) {
-		char *names = tool_titles(1), *m = fmt(_("Only sessions of {tools}, and on Linux, can be closed from here"), "tools", names, NULL);
+		char *names = tool_titles(1), *m = *names ? fmt(_("Only sessions of {tools}, and on Linux, can be closed from here"), "tools", names, NULL)
+			: xstrdup(_("This client does not tell whether a session is open"));
 		say("{d}", m, NULL);
 		free(names); free(m);
 	}
