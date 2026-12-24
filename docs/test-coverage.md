@@ -5,7 +5,7 @@ Last run: 2026-12-24.
 | Scenario | How | Result |
 |---|---|---|
 | Reading sessions | `--list` on real data: 19 Claude Code, 1 Codex, 1 Gemini CLI, 1 agy, 1 opencode | all listed with directory, title, messages, size and date |
-| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 65/65 in every language |
+| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 67/67 in every language |
 | Render, fold, filter (UTF-8 `ñ`, backspace), Esc, tool cycle `t` ×3, reload, PgUp/PgDn/Home/End | pty, real sessions, `LANG=es_ES.UTF-8`, 100 columns | ok |
 | Korean at 40 columns | pty, `LANGUAGE=ko` | ok |
 | Starting directory | started in two directories with sessions, through a symlink to one of them, and in a subdirectory without sessions | its group open with the cursor on it; without sessions, the newest group |
@@ -15,6 +15,7 @@ Last run: 2026-12-24.
 | Questions in the middle | delete, create, open again, close and bring: Enter, Tab ×2, Left, Esc, `n`, `s`, unknown key; Estonian `e` / `j` | start on No; only Yes acts |
 | Close with `x` | simulated clients: idle (Enter = no, `y`), busy, ignoring SIGTERM; not open; no `sessions/`; on a directory | only `y` closes; messages shown; nothing on a directory |
 | Keys `?`, F1 (xterm and linux) and bottom row | 200, 100, 40 and 12 columns; 24 and 10 rows; all 10 languages at 100 (hi, si and ta checked in the raw output: pyte drops their combining vowels) | cut at whole keys, ends in `?/F1 keys`; list, or running text when it does not fit |
+| Delete an open session | real Claude Code, idle; simulated clients: idle (Enter = no, `y`), ignoring SIGTERM; directory with 3 sessions, one idle, one busy, one ignoring SIGTERM | closed, then deleted, and the real one does not come back; the ones ignoring SIGTERM are kept, with an error |
 | Small screens | 40×16, 30×6, 20×5, 12×3; resized to 50×12 and 24×8 while open; Korean at 80 | box, or the bottom row when it does not fit; no errors |
 | Text editing | `a` and `/` with Left, Backspace, `ñ`, Ctrl-U | edits at the cursor |
 | Directory gone | `n` and Enter with the session's directory renamed | message, the list stays |

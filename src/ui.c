@@ -465,6 +465,16 @@ static int confirm(const char *title, const char *text)
 	}
 }
 
+static int find_open(const session *s, client *c) { return s->tool->find_open ? s->tool->find_open(s, c) : -1; }
+
+/* 0 once no known client has s open; a live one would write it back after deleting it */
+static int close_clients(const session *s)
+{
+	client c;
+	while (find_open(s, &c) == 1) if (client_close(&c)) return -1;
+	return 0;
+}
+
 static void ask_delete(void)
 {
 	if (pos >= nrows) return;
@@ -495,13 +505,30 @@ static void ask_delete(void)
 		free(nm); free(w);
 	}
 	char *q = fmt(_("Delete {what} and its data?"), "what", what, NULL);
+	size_t nopen = 0, busy = 0;
+	for (size_t i = 0; i < n; i++) {
+		client c;
+		if (find_open(ss[i], &c) == 1) { nopen++; busy += c.busy; }
+	}
+	for (int i = 0; i < 2; i++) {
+		size_t count = i ? busy : nopen;
+		if (!count) continue;
+		char nb[32];
+		snprintf(nb, sizeof nb, "%zu", count);
+		char *t = fmt(i ? _("WORKING, will be cut off: {n}") : _("Open in another window, will be closed: {n}"), "n", nb, NULL);
+		char *more = xasprintf("%s\n%s", q, t);
+		free(t); free(q);
+		q = more;
+	}
 	int ok = confirm(_("Delete"), q);
 	free(q); free(what);
 	if (!ok) { free(ss); return; }
+	if (nopen) draw_message(_("Delete"), _("Closing it…"), NULL, NULL, 0);
 	size_t done = 0;
 	for (size_t i = 0; i < n; i++) {
 		char err[256] = "";
-		if (ss[i]->tool->delete(ss[i], err, sizeof err) == 0) { done++; continue; }
+		if (close_clients(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
+		else if (ss[i]->tool->delete(ss[i], err, sizeof err) == 0) { done++; continue; }
 		char *m = fmt(_(" Error in {id}: {e}"), "id", ss[i]->id, "e", err, NULL);
 		snprintf(msg, sizeof msg, "%s", m);
 		free(m);
@@ -543,7 +570,7 @@ static int may_open(const session *s)
 {
 	client c;
 	int open, closed = 0;
-	while ((open = s->tool->find_open ? s->tool->find_open(s, &c) : -1) == 1) {
+	while ((open = find_open(s, &c)) == 1) {
 		if (!confirm(_("Session already open"), c.busy ? _("It is WORKING and would be cut off. Close it and bring it here?")
 							       : _("This session is already open. Close it and bring it here?"))) return 0;
 		draw_message(_("Session already open"), _("Closing the other one…"), NULL, NULL, 0);
@@ -578,7 +605,7 @@ static char **launch(const tool *t, const session *s, const char *cwd, const cha
 static void close_session(const session *s)
 {
 	client c;
-	int open = s->tool->find_open ? s->tool->find_open(s, &c) : -1;
+	int open = find_open(s, &c);
 	if (open < 0) say(_("Only Claude Code sessions, and on Linux, can be closed from here"), NULL, NULL);
 	else if (!open) say(_("This session is not open"), NULL, NULL);
 	else if (confirm(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"))) {
