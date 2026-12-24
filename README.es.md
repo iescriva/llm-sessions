@@ -65,4 +65,4 @@ Opciones:
 
 Cualquier otro argumento se pasa a la herramienta al retomar o empezar una sesión; detrás de `--`, también los que coinciden con los nuestros, como `--help` o `-l` (`llm-sessions -- --help`) (se ven en la cabecera; `a` los edita, con comillas como en la shell).
 
-Ver [docs/design.md](docs/design.md) y [docs/test-coverage.md](docs/test-coverage.md) (en inglés).
+Ver [docs/design.md](docs/design.md), [docs/adding-a-tool.md](docs/adding-a-tool.md) y [docs/test-coverage.md](docs/test-coverage.md) (en inglés).

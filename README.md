@@ -65,4 +65,4 @@ Options:
 
 Any other arguments are passed to the tool when resuming or starting a session; after `--`, even ones like `--help` or `-l` (`llm-sessions -- --help`) (shown in the header; `a` edits them, with shell-like quoting).
 
-See [docs/design.md](docs/design.md) and [docs/test-coverage.md](docs/test-coverage.md).
+See [docs/design.md](docs/design.md), [docs/adding-a-tool.md](docs/adding-a-tool.md) and [docs/test-coverage.md](docs/test-coverage.md).

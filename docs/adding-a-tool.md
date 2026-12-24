@@ -1,0 +1,113 @@
+# Adding a tool
+
+A tool is one file, `src/tools/<id>.c`. It registers itself: there is no list to update, and `make` picks the file up. To remove one, delete its file and run `make clean`.
+
+## Before writing it
+
+Find out from the CLI itself, with a throwaway session:
+
+- where it keeps its sessions, and what else mentions the id (`grep -r <id>` in its data directory);
+- the directory, title, prompts and date of each session;
+- how it resumes one by id, and whether it has a command to delete one.
+
+## Template
+
+A CLI with one `<id>.jsonl` per session in `~/.example/sessions`:
+
+```c
+// SPDX-License-Identifier: GPL-3.0-or-later
+/* Example: ~/.example/sessions/<id>.jsonl */
+#include "../llm-sessions.h"
+
+#include <dirent.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+static const tool tool_example;
+
+static session *read_one(const char *path, const char *id)
+{
+	struct stat st;
+	FILE *f;
+	if (stat(path, &st) || !(f = fopen(path, "r"))) return NULL;
+	session *s = session_new(&tool_example, id, path, "?", st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
+	char *line = NULL;
+	size_t cap = 0;
+	while (getline(&line, &cap, f) > 0) {
+		json_t *d = json_loads(line, 0, NULL);
+		const char *cwd = json_str(d, "cwd"), *title = json_str(d, "title"), *prompt = json_str(d, "prompt");
+		if (nz(cwd)) set_str(&s->cwd, cwd);
+		if (nz(title)) set_str(&s->title, title);
+		if (nz(prompt)) {
+			s->msgs++;
+			if (!s->first) set_str(&s->first, prompt);
+			set_str(&s->last, prompt);
+		}
+		json_decref(d);
+	}
+	free(line);
+	fclose(f);
+	session_named(s);
+	return s;
+}
+
+static void scan(sessions *out)
+{
+	char *dir = tool_path(&tool_example, tool_example.store);
+	DIR *d = opendir(dir);
+	for (struct dirent *e; d && (e = readdir(d));) {
+		size_t n = strlen(e->d_name);
+		if (n <= 6 || strcmp(e->d_name + n - 6, ".jsonl")) continue;
+		char *path = path_join(dir, e->d_name), *id = xasprintf("%.*s", (int)(n - 6), e->d_name);
+		session *s = read_one(path, id);
+		if (s) sessions_push(out, s);
+		free(path); free(id);
+	}
+	if (d) closedir(d);
+	free(dir);
+}
+
+static int delete(const session *s, char *err, size_t errlen)
+{
+	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); return -1; }
+	return 0;
+}
+
+static char **resume(const session *s) { return argv_new("example", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
+
+REGISTER_TOOL(example, .title = "Example", .order = 70,
+	.home_var = "EXAMPLE_HOME", .home = ".example", .store = "sessions")
+```
+
+## Fields
+
+| Field | What | If missing |
+|---|---|---|
+| id (first argument) | the program's name, as typed; also `tool_<id>`, so it must be a valid C name (no `-`) | does not compile |
+| `.title` | what people call it, for the help and messages | does not start |
+| `.home` | its data directory, relative to `~` | does not start |
+| `.store` | file or directory with its sessions, relative to `.home`; the tool is only used if it exists | does not start |
+| `.order` | place in menus: 10, 20… 60 are taken | 0, before all the others |
+| `.home_var` | variable that replaces `~/<home>` | none |
+| `.find_open` | see below | `x` and closing before deleting are not offered |
+
+## Functions
+
+All `static`, with these names. The first three are required: if the CLI cannot do something, write the function anyway and return an error.
+
+- **`scan(out)`**: add every session with `session_new()` and `sessions_push()`. Read only: never write, lock or create anything. Skip what cannot be read or understood, without messages. Call `session_named()` last, when title and prompts are set. The directory is `"?"` if unknown. It runs at every start and reload, so check for a string before parsing each JSON line if files are large.
+- **`delete(s, err, errlen)`**: 0, or -1 with the reason in `err`. Use the CLI's own command if it works without a login (`run()`); otherwise remove the session and everything else with its id, and nothing shared with other sessions.
+- **`resume(s)`**: the command, from `argv_new()`. With `s` NULL, the one for a new session. It runs in the session's directory; the user's arguments are added after it.
+- **`find_open(s, c)`**, optional: 1 and the client in `c` if one has `s` open, 0 if none, -1 if unknown. That process will be sent SIGTERM, so when in doubt return -1. Fill `c->start` and check it with `client_alive()`, as the pid may have been reused.
+
+Helpers for strings, JSON and files are in `src/llm-sessions.h`. SQLite: open with `mode=ro`, as in `opencode.c`. Several files per session: `copilot.c`.
+
+## Checking it
+
+1. `make` without warnings, and `./llm-sessions -l | grep ^<id>`.
+2. With `HOME` set to a copy, never your real sessions: resume, new session, and delete; then `grep -r <id>` finds nothing left.
+3. An empty file, a broken one and a session without prompts do not break the list.
+4. A build with `CFLAGS='-g -fsanitize=address,undefined' LDFLAGS='-fsanitize=address,undefined'` is clean.
+5. Add it to the tables in `docs/design.md` and `docs/test-coverage.md`, and to the README.
