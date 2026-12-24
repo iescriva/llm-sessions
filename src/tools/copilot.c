@@ -149,8 +149,5 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("copilot", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
-static const tool tool_copilot = {
-	.name = "copilot", .title = "Copilot CLI", .order = 60, .home_var = "COPILOT_HOME", .home = ".copilot", .store = "session-state",
-	.scan = scan, .delete = delete, .resume = resume,
-};
-REGISTER_TOOL(tool_copilot)
+REGISTER_TOOL(copilot, .title = "Copilot CLI", .order = 60,
+	.home_var = "COPILOT_HOME", .home = ".copilot", .store = "session-state")

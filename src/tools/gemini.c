@@ -103,8 +103,5 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("gemini", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
-static const tool tool_gemini = {
-	.name = "gemini", .title = "Gemini CLI", .order = 30, .home_var = "GEMINI_CLI_HOME", .home = "", .store = ".gemini/tmp",
-	.scan = scan, .delete = delete, .resume = resume,
-};
-REGISTER_TOOL(tool_gemini)
+REGISTER_TOOL(gemini, .title = "Gemini CLI", .order = 30,
+	.home_var = "GEMINI_CLI_HOME", .home = "", .store = ".gemini/tmp")

@@ -136,8 +136,5 @@ static int find_open(const session *s, client *c)
 	return r;
 }
 
-static const tool tool_claude = {
-	.name = "claude", .title = "Claude Code", .order = 10, .home_var = "CLAUDE_CONFIG_DIR", .home = ".claude", .store = "projects",
-	.scan = scan, .delete = delete, .resume = resume, .find_open = find_open,
-};
-REGISTER_TOOL(tool_claude)
+REGISTER_TOOL(claude, .title = "Claude Code", .order = 10,
+	.home_var = "CLAUDE_CONFIG_DIR", .home = ".claude", .store = "projects", .find_open = find_open)

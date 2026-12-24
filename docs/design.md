@@ -7,7 +7,7 @@
 - `src/launch.c`: opening the tool in a new window, and closing a running client.
 - `src/names.c`: the names given with F2.
 - `src/util.c`: strings, JSON, files, screen width.
-- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with its name and title (what the help and messages show), where its data is (`home_var`, `home`, `store`), `scan`, `delete` and `resume` (which starts a new session if given none), and optionally `find_open` (the running client that has a session open; only Claude Code). To support another CLI, add a file there: it registers itself (`REGISTER_TOOL`, a constructor that runs before `main()`), and `order` sets its place in menus. If it lacks anything but `order`, `home_var` or `find_open`, the program does not start and says what is missing.
+- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with its name and title (what the help and messages show), where its data is (`home_var`, `home`, `store`), `scan`, `delete` and `resume` (which starts a new session if given none), and optionally `find_open` (the running client that has a session open; only Claude Code). To support another CLI, add a file there: it registers itself (`REGISTER_TOOL`, a constructor that runs before `main()`), and `order` sets its place in menus. Without `scan`, `delete` or `resume` it does not compile; without `title`, `home` or `store` the program does not start and says what is missing. `order`, `home_var` and `find_open` are optional.
 - `src/tools.c`: the registered CLIs, their paths and `tool_detect()`.
 
 ## Where each tool keeps its sessions

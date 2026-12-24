@@ -10,13 +10,12 @@
 const tool **all_tools;
 size_t nall_tools;
 
-/* a mistake in the code of the tool: better at the first start than when the function is called */
+/* a mistake in the code of the tool; REGISTER_TOOL sees to its name and functions when compiling */
 static void check(const tool *t)
 {
-	const char *missing = !t->name ? "name" : !t->title ? "title" : !t->home ? "home" : !t->store ? "store"
-		: !t->scan ? "scan" : !t->delete ? "delete" : !t->resume ? "resume" : NULL;
+	const char *missing = !t->title ? "title" : !t->home ? "home" : !t->store ? "store" : NULL;
 	if (!missing) return;
-	fprintf(stderr, "llm-sessions: tool %s has no .%s\n", t->name ? t->name : "?", missing);
+	fprintf(stderr, "llm-sessions: tool %s has no .%s\n", t->name, missing);
 	exit(1);
 }
 

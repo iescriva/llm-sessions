@@ -73,7 +73,10 @@ void tool_register(const tool *t);
 char *tool_path(const tool *t, const char *sub);
 int tool_detect(const tool *t);
 char *tool_titles(int closable);
-#define REGISTER_TOOL(t) __attribute__((constructor)) static void register_##t(void) { tool_register(&t); }
+/* defines tool_<id>; its file must have scan, delete and resume, or it does not compile. The rest are fields: .title = "…", … */
+#define REGISTER_TOOL(id, ...) \
+	static const tool tool_##id = { .name = #id, .scan = scan, .delete = delete, .resume = resume, __VA_ARGS__ }; \
+	__attribute__((constructor)) static void register_tool_##id(void) { tool_register(&tool_##id); }
 
 /* util.c */
 void *xmalloc(size_t n);

@@ -119,8 +119,5 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("codex", s ? "resume" : NULL, s ? s->id : NULL, NULL); }
 
-static const tool tool_codex = {
-	.name = "codex", .title = "Codex", .order = 20, .home_var = "CODEX_HOME", .home = ".codex", .store = "sessions",
-	.scan = scan, .delete = delete, .resume = resume,
-};
-REGISTER_TOOL(tool_codex)
+REGISTER_TOOL(codex, .title = "Codex", .order = 20,
+	.home_var = "CODEX_HOME", .home = ".codex", .store = "sessions")

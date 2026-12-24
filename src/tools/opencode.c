@@ -87,8 +87,5 @@ static char **resume(const session *s)
 	return v;
 }
 
-static const tool tool_opencode = {
-	.name = "opencode", .title = "opencode", .order = 50, .home_var = "XDG_DATA_HOME", .home = ".local/share", .store = "opencode/opencode.db",
-	.scan = scan, .delete = delete, .resume = resume,
-};
-REGISTER_TOOL(tool_opencode)
+REGISTER_TOOL(opencode, .title = "opencode", .order = 50,
+	.home_var = "XDG_DATA_HOME", .home = ".local/share", .store = "opencode/opencode.db")
