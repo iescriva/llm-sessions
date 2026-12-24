@@ -109,8 +109,8 @@ msgid ""
 msgstr "↑↓ mover · →/Enter abrir · ← fechar · Enter na sessão retomar · n/N nova · d apagar · x fechar sessão · / filtrar · t ferramenta · s ordenar · a args · r recarregar · q sair"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? teclas"
+msgid "?/F1 keys"
+msgstr "?/F1 teclas"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"

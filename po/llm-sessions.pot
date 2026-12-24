@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 01:33+0100\n"
+"POT-Creation-Date: 2026-12-24 01:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -87,7 +87,7 @@ msgid ""
 msgstr ""
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
+msgid "?/F1 keys"
 msgstr ""
 
 #: src/ui.c:207 src/ui.c:227

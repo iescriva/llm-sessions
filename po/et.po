@@ -107,8 +107,8 @@ msgid ""
 msgstr "↑↓ liigu · →/Enter ava · ← sulge · Enter seansil jätka · n/N uus · d kustuta · x sulge seanss · / filtreeri · t tööriist · s sorteeri · a args · r laadi uuesti · q välju"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? klahvid"
+msgid "?/F1 keys"
+msgstr "?/F1 klahvid"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"

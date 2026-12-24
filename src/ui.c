@@ -188,9 +188,9 @@ static char *key_line(int width)
 {
 	char *line = xasprintf(" %s", all_keys());
 	if (cells(line) <= width) return line;
-	char *more = xasprintf(" · %s", _("? keys"));
+	char *more = xasprintf(" · %s", _("?/F1 keys"));
 	for (char *cut; cells(line) + cells(more) > width && (cut = strrchr(line, '\xc2')); ) cut[-1] = 0;  /* "·" is C2 B7 */
-	char *r = strstr(line, " · ") || cells(line) + cells(more) <= width ? xasprintf("%s%s", line, more) : xasprintf(" %s", _("? keys"));
+	char *r = strstr(line, " · ") || cells(line) + cells(more) <= width ? xasprintf("%s%s", line, more) : xasprintf(" %s", _("?/F1 keys"));
 	free(line); free(more);
 	return r;
 }
@@ -851,7 +851,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 			tool_filter = !tool_filter ? tools[0]->name : i + 1 < ntools ? tools[i + 1]->name : NULL;
 			reload();
 		}
-		else if (!fn && k == '?') show_keys();
+		else if ((!fn && k == '?') || (fn && k == KEY_F(1))) show_keys();
 		else if (!fn && (k == 'n' || k == 'N')) cmd = new_session(k == 'N', cwd);
 		else if (!cur) ;
 		else if (((fn && k == KEY_RIGHT) || (!fn && (k == 'l' || k == ' '))) && cur->dir) toggle(cur->g, !fn && k == ' ' ? -1 : 1);

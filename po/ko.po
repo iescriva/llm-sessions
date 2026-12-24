@@ -106,8 +106,8 @@ msgid ""
 msgstr "↑↓ 이동 · →/Enter 열기 · ← 닫기 · 세션에서 Enter 재개 · n/N 새 세션 · d 삭제 · x 세션 닫기 · / 필터 · t 도구 · s 정렬 · a 인수 · r 새로고침 · q 종료"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? 키 목록"
+msgid "?/F1 keys"
+msgstr "?/F1 키 목록"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"

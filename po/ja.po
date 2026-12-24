@@ -109,8 +109,8 @@ msgid ""
 msgstr "↑↓ 移動 · →/Enter 開く · ← 閉じる · セッションで Enter 再開 · n/N 新規 · d 削除 · x セッションを閉じる · / フィルター · t ツール · s 並べ替え · a 引数 · r 再読み込み · q 終了"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? キー一覧"
+msgid "?/F1 keys"
+msgstr "?/F1 キー一覧"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"
