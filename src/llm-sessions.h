@@ -15,6 +15,7 @@
 #include <jansson.h>
 #include <libintl.h>
 #include <stddef.h>
+#include <sys/types.h>
 #include <wchar.h>
 
 #define _(s) gettext(s)
@@ -36,13 +37,21 @@ typedef struct sessions {
 	size_t n, cap;
 } sessions;
 
-/* One per CLI. delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv. */
+/* a running client; its start time tells it from a later process with the same pid */
+typedef struct client {
+	pid_t pid;
+	unsigned long long start;
+	int busy;
+} client;
+
+/* One per CLI. delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
 typedef struct tool {
 	const char *name;
 	int (*detect)(void);
 	void (*scan)(sessions *out);
 	int (*delete)(const session *s, char *err, size_t errlen);
 	char **(*resume)(const session *s);
+	int (*find_open)(const session *s, client *c);  /* 1 open in c, 0 not open, -1 unknown; NULL if the CLI does not tell */
 } tool;
 
 extern const tool tool_claude, tool_codex, tool_gemini, tool_agy, tool_opencode, tool_copilot;
@@ -63,6 +72,7 @@ void set_str(char **dst, const char *src);
 const char *json_str(json_t *o, const char *key);
 const char *text_of(json_t *content);
 int rm_rf(const char *path);
+int mkdirs(const char *path);
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen);
 char **argv_new(const char *first, ...);
 char *oneline(const char *s);
@@ -81,7 +91,14 @@ void session_free(session *s);
 void sessions_push(sessions *ss, session *s);
 void sessions_clear(sessions *ss);
 
-/* ui.c */
-const session *ui_run(const tool **tools, size_t ntools, const char *start, char *args, size_t argslen);
+/* launch.c */
+void argv_free(char **v);
+char **launch_cmd(const tool *t, const session *s, const char *args);
+int client_alive(const client *c);
+int client_close(const client *c);
+int launch_window(const char *name, char **cmd, const char *cwd, char *err, size_t errlen);
+
+/* ui.c: returns the command to run in this terminal and its directory, or NULL to just quit */
+char **ui_run(const tool **tools, size_t ntools, const char *start, char *args, size_t argslen, char **cwd);
 
 #endif

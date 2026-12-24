@@ -122,6 +122,17 @@ int rm_rf(const char *p)
 	return unlink(p);
 }
 
+/* mkdir -p */
+int mkdirs(const char *path)
+{
+	char *p = xstrdup(path);
+	for (char *c = p + 1; *p && *c; c++)
+		if (*c == '/') { *c = 0; mkdir(p, 0777); *c = '/'; }
+	int r = mkdir(p, 0777) && !is_dir(p) ? -1 : 0;
+	free(p);
+	return r;
+}
+
 /* run argv with stdin from /dev/null; on failure, err gets the last line it printed */
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen)
 {

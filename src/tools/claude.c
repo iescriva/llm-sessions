@@ -120,6 +120,33 @@ static int delete(const session *s, char *err, size_t errlen)
 	return rc;
 }
 
-static char **resume(const session *s) { return argv_new("claude", "--resume", s->id, NULL); }
+static char **resume(const session *s) { return argv_new("claude", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_claude = { "claude", detect, scan, delete, resume };
+/* every running Claude Code keeps sessions/<pid>.json, with its session and start time (internal format: anything odd is "unknown") */
+static int find_open(const session *s, client *c)
+{
+	char *d = dir("sessions");
+	DIR *h = opendir(d);
+	int r = h ? 0 : -1;
+	for (struct dirent *e; h && r != 1 && (e = readdir(h));) {
+		size_t l = strlen(e->d_name);
+		if (l < 6 || strcmp(e->d_name + l - 5, ".json")) continue;
+		char *p = path_join(d, e->d_name);
+		json_t *o = json_load_file(p, 0, NULL);
+		free(p);
+		const char *id = json_str(o, "sessionId"), *start = json_str(o, "procStart"), *status = json_str(o, "status"), *kind = json_str(o, "kind");
+		if (!id) r = -1;
+		else if (!strcmp(id, s->id)) {
+			*c = (client){ (pid_t)json_integer_value(json_object_get(o, "pid")), start ? strtoull(start, NULL, 10) : 0, !status || strcmp(status, "idle") };
+			int alive = client_alive(c);
+			if (alive < 0 || (alive && (!kind || strcmp(kind, "interactive")))) r = -1;  /* only a window is ours to close */
+			else if (alive) r = 1;
+		}
+		json_decref(o);
+	}
+	if (h) closedir(h);
+	free(d);
+	return r;
+}
+
+const tool tool_claude = { "claude", detect, scan, delete, resume, find_open };

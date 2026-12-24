@@ -160,6 +160,6 @@ static int delete(const session *s, char *err, size_t errlen)
 	return 0;
 }
 
-static char **resume(const session *s) { return argv_new("copilot", "--resume", s->id, NULL); }
+static char **resume(const session *s) { return argv_new("copilot", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_copilot = { "copilot", detect, scan, delete, resume };
+const tool tool_copilot = { "copilot", detect, scan, delete, resume, NULL };

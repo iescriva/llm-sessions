@@ -3,6 +3,7 @@
 #include "llm-sessions.h"
 
 #include <curses.h>
+#include <errno.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,6 +12,7 @@
 
 #define ACTIVE_SECS 120  /* modified this recently = probably open in another terminal */
 #define KEY_ESC 27
+#define STARTUP_SECS 10   /* a client just launched may not have registered its session yet */
 
 typedef struct { char *cwd; session **v; size_t n; } group;
 typedef struct { int dir; size_t g; session *s; size_t nmatch; } row;
@@ -31,6 +33,9 @@ static size_t pos, top;
 static char msg[512];
 static char *args;   /* passed to the tool when resuming; edited with a */
 static size_t args_len;
+static const char *start_dir;
+static struct { char *id; time_t t; } *launched;  /* sessions opened in a window from here */
+static size_t nlaunched;
 
 static int by_mtime(const void *a, const void *b)
 {
@@ -55,7 +60,7 @@ static void scan_all(void)
 	free_groups();
 	for (size_t i = 0; i < ntools; i++)
 		if (!tool_filter || !strcmp(tool_filter, tools[i]->name)) tools[i]->scan(&all);
-	qsort(all.v, all.n, sizeof *all.v, by_mtime);
+	if (all.n) qsort(all.v, all.n, sizeof *all.v, by_mtime);
 	for (size_t i = 0; i < all.n; i++) {
 		session *s = all.v[i];
 		size_t g;
@@ -67,7 +72,7 @@ static void scan_all(void)
 		groups[g].v = xrealloc(groups[g].v, sizeof *groups[g].v * (groups[g].n + 1));
 		groups[g].v[groups[g].n++] = s;
 	}
-	if (sort_az) qsort(groups, ngroups, sizeof *groups, by_cwd);
+	if (sort_az && ngroups) qsort(groups, ngroups, sizeof *groups, by_cwd);
 }
 
 static int is_open(const char *cwd)
@@ -223,7 +228,7 @@ static void draw(void)
 		put(LINES - 2, 0, line, 0, 2);
 		free(last); free(line);
 	}
-	put(LINES - 1, 0, msg[0] ? msg : _(" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / filter · t tool · s sort · a args · r reload · q quit"),
+	put(LINES - 1, 0, msg[0] ? msg : _(" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d delete · / filter · t tool · s sort · a args · r reload · q quit"),
 	    A_REVERSE, 0);
 	msg[0] = 0;
 	refresh();
@@ -237,20 +242,24 @@ static wint_t prompt(const char *text)
 	return get_wch(&c) == ERR ? 0 : c;
 }
 
-/* one-line input on the bottom row; Esc cancels */
 /* one-line editor on the bottom row, starting from what out holds; Enter returns 1, Esc 0 (out untouched) */
 static int read_line(const char *label, char *out, size_t outlen)
 {
-	wchar_t buf[256];
-	size_t n = mbstowcs(buf, out, 255);
+	wchar_t buf[1024];
+	size_t n = mbstowcs(buf, out, 1023);
 	if (n == (size_t)-1) n = 0;
 	buf[n] = 0;
 	int ok = 0;
 	curs_set(1);
 	for (;;) {
-		char line[1200];
+		char line[4500];
 		int l = snprintf(line, sizeof line, "%s", label);
-		wcstombs(line + l, buf, sizeof line - l - 1);  /* stops before a char that doesn't fit */
+		/* a line wider than the screen shows its end */
+		for (wchar_t *from = buf;; from++) {
+			memset(line + l, 0, sizeof line - l);
+			wcstombs(line + l, from, sizeof line - l - 1);
+			if (!*from || cells(line) < COLS - 1) break;
+		}
 		put(LINES - 1, 0, line, 0, 0);
 		move(LINES - 1, cells(line) < COLS - 1 ? cells(line) : COLS - 1);
 		refresh();
@@ -261,7 +270,7 @@ static int read_line(const char *label, char *out, size_t outlen)
 		if (r == OK && c == KEY_ESC) break;
 		if ((r == KEY_CODE_YES && c == KEY_BACKSPACE) || (r == OK && (c == 127 || c == 8))) { if (n) buf[--n] = 0; continue; }
 		if (r == OK && c == 21) { n = 0; buf[0] = 0; continue; }  /* Ctrl-U clears */
-		if (r == OK && c >= 32 && n < 255) { buf[n++] = c; buf[n] = 0; }
+		if (r == OK && c >= 32 && n < 1023) { buf[n++] = c; buf[n] = 0; }
 	}
 	curs_set(0);
 	if (!ok) return 0;
@@ -285,6 +294,16 @@ static void ask_filter(void)
 static void ask_args(void)
 {
 	read_line(_("Arguments for the tool: "), args, args_len);
+}
+
+static int confirm(const char *q)
+{
+	wint_t c = prompt(q);
+	char *y = xasprintf("yY%s", _("yY"));
+	wchar_t *yes = to_wide(y);
+	int ok = c && wcschr(yes, c);
+	free(y); free(yes);
+	return ok;
 }
 
 static void ask_delete(void)
@@ -318,12 +337,8 @@ static void ask_delete(void)
 	}
 	/* TRANSLATORS: keep {what}; the letters in brackets must match "yY" below */
 	char *q = fmt(_(" Delete {what} and its data? [y/N]"), "what", what, NULL);
-	wint_t c = prompt(q);
+	int ok = confirm(q);
 	free(q); free(what);
-	char *y = xasprintf("yY%s", _("yY"));
-	wchar_t *yes = to_wide(y);
-	int ok = c && wcschr(yes, c);
-	free(y); free(yes);
 	if (!ok) { free(ss); return; }
 	size_t done = 0;
 	for (size_t i = 0; i < n; i++) {
@@ -338,6 +353,120 @@ static void ask_delete(void)
 	reload();
 }
 
+/* shows tmpl in the bottom row until the next key */
+static void say(const char *tmpl, const char *d, const char *e)
+{
+	char *m = fmt(tmpl, "d", d, "e", e, NULL);
+	snprintf(msg, sizeof msg, " %s", m);
+	free(m);
+}
+
+/* when s was last opened from here, 0 if never */
+static time_t launched_at(const session *s)
+{
+	for (size_t i = 0; i < nlaunched; i++)
+		if (!strcmp(launched[i].id, s->id)) return launched[i].t;
+	return 0;
+}
+
+static void set_launched(const session *s)
+{
+	size_t i = 0;
+	while (i < nlaunched && strcmp(launched[i].id, s->id)) i++;
+	if (i == nlaunched) {
+		launched = xrealloc(launched, sizeof *launched * ++nlaunched);
+		launched[i].id = xstrdup(s->id);
+	}
+	launched[i].t = time(NULL);
+}
+
+/* two clients on one session would write to the same history: close the other one, or at least ask; 1 to go on */
+static int may_open(const session *s)
+{
+	client c;
+	int open, closed = 0;
+	while ((open = s->tool->find_open ? s->tool->find_open(s, &c) : -1) == 1) {
+		/* TRANSLATORS: the letters in brackets must match "yY" below */
+		if (!confirm(c.busy ? _(" It is WORKING and would be cut off. Close it and bring it here? [y/N]")
+				    /* TRANSLATORS: the letters in brackets must match "yY" below */
+				    : _(" This session is already open. Close it and bring it here? [y/N]"))) return 0;
+		put(LINES - 1, 0, _(" Closing the other one…"), A_BOLD, 4);
+		refresh();
+		if (client_close(&c)) { say(_("It did not close, so nothing was opened"), NULL, NULL); return 0; }
+		closed = 1;
+	}
+	time_t now = time(NULL), last = launched_at(s);
+	if (closed || (open == 0 && now - last >= STARTUP_SECS)) return 1;
+	if (open < 0 && !last && now - s->mtime >= ACTIVE_SECS) return 1;
+	/* TRANSLATORS: the letters in brackets must match "yY" below */
+	return confirm(_(" This session seems to be open already. Open it again? [y/N]"));
+}
+
+/* open s, or a new session if NULL, in its own window; without one, returns the command to run here */
+static char **launch(const tool *t, const session *s, const char *cwd)
+{
+	if (!is_dir(cwd)) { say(_("The session's directory no longer exists: {d}"), cwd, NULL); return NULL; }
+	if (s && !may_open(s)) return NULL;
+	char err[256] = "", **cmd = launch_cmd(t, s, args);
+	int r = launch_window(t->name, cmd, cwd, err, sizeof err);
+	if (!r) return cmd;
+	argv_free(cmd);
+	if (r < 0) say(_("Could not open a window: {e}"), NULL, err);
+	else {
+		say(_("Opened in a new window: {d}"), cwd, NULL);
+		if (s) set_launched(s);
+	}
+	return NULL;
+}
+
+/* the tool for a new session: the filtered one, the only one, the one of the session under the cursor, or ask */
+static const tool *pick_tool(void)
+{
+	for (size_t i = 0; i < ntools; i++)
+		if (ntools == 1 || (tool_filter && !strcmp(tools[i]->name, tool_filter))) return tools[i];
+	if (pos < nrows && !rows[pos].dir) return rows[pos].s->tool;
+	char *q = xasprintf(" %s", _("New session with:"));
+	for (size_t i = 0; i < ntools; i++) {
+		char *more = xasprintf("%s%s %zu %s", q, i ? " ·" : "", i + 1, tools[i]->name);
+		free(q);
+		q = more;
+	}
+	wint_t c = prompt(q);
+	free(q);
+	return c >= '1' && c < '1' + ntools ? tools[c - '1'] : NULL;
+}
+
+/* asks for a directory, creating it if needed; NULL if cancelled */
+static char *ask_dir(void)
+{
+	char in[4096];
+	snprintf(in, sizeof in, "%s", start_dir);
+	if (!read_line(_("Directory: "), in, sizeof in) || !in[0]) return NULL;
+	char *d = in[0] == '~' && (!in[1] || in[1] == '/') ? xasprintf("%s%s", home(), in + 1)
+		: in[0] == '/' ? xstrdup(in) : path_join(start_dir, in);
+	for (size_t l = strlen(d); l > 1 && d[l - 1] == '/'; ) d[--l] = 0;
+	if (is_dir(d)) return d;
+	/* TRANSLATORS: the letters in brackets must match "yY" below */
+	char *q = fmt(_(" {d} does not exist. Create it? [y/N]"), "d", d, NULL);
+	int ok = confirm(q);
+	free(q);
+	if (ok && !mkdirs(d)) return d;
+	if (ok) say("{d}: {e}", d, strerror(errno));
+	free(d);
+	return NULL;
+}
+
+/* n: in the directory under the cursor; N, or an empty list: in one to be typed */
+static char **new_session(int ask, char **cwd)
+{
+	char *d = ask || pos >= nrows ? ask_dir() : xstrdup(groups[rows[pos].g].cwd);
+	const tool *t = d ? pick_tool() : NULL;
+	char **cmd = t ? launch(t, NULL, d) : NULL;
+	if (cmd) *cwd = d;
+	else free(d);
+	return cmd;
+}
+
 static void toggle(size_t g, int want)  /* want: 1 open, 0 close, -1 flip */
 {
 	const char *cwd = groups[g].cwd;
@@ -345,8 +474,9 @@ static void toggle(size_t g, int want)  /* want: 1 open, 0 close, -1 flip */
 	build((rowkey){ 1, xstrdup(cwd) });
 }
 
-const session *ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen)
+char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen, char **cwd)
 {
+	start_dir = start;
 	args = a;
 	args_len = alen;
 	tools = t;
@@ -378,8 +508,8 @@ const session *ui_run(const tool **t, size_t n, const char *start, char *a, size
 		init_pair(1, COLOR_CYAN, -1); init_pair(2, COLOR_YELLOW, -1);
 		init_pair(3, COLOR_GREEN, -1); init_pair(4, COLOR_RED, -1);
 	}
-	const session *chosen = NULL;
-	for (;;) {
+	char **cmd = NULL;
+	while (!cmd) {
 		draw();
 		wint_t k;
 		int r = get_wch(&k);
@@ -406,11 +536,12 @@ const session *ui_run(const tool **t, size_t n, const char *start, char *a, size
 			tool_filter = !tool_filter ? tools[0]->name : i + 1 < ntools ? tools[i + 1]->name : NULL;
 			reload();
 		}
+		else if (!fn && (k == 'n' || k == 'N')) cmd = new_session(k == 'N', cwd);
 		else if (!cur) ;
 		else if (((fn && k == KEY_RIGHT) || (!fn && (k == 'l' || k == ' '))) && cur->dir) toggle(cur->g, !fn && k == ' ' ? -1 : 1);
 		else if ((fn && k == KEY_ENTER) || (!fn && (k == '\n' || k == '\r'))) {
 			if (cur->dir) toggle(cur->g, -1);
-			else { chosen = cur->s; break; }
+			else if ((cmd = launch(cur->s->tool, cur->s, cur->s->cwd))) *cwd = xstrdup(cur->s->cwd);
 		}
 		else if ((fn && k == KEY_LEFT) || (!fn && k == 'h')) {
 			if (cur->dir) toggle(cur->g, 0);
@@ -419,5 +550,5 @@ const session *ui_run(const tool **t, size_t n, const char *start, char *a, size
 		else if (!fn && k == 'd') ask_delete();
 	}
 	endwin();
-	return chosen;
+	return cmd;
 }

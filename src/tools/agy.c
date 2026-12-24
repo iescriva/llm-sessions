@@ -124,6 +124,6 @@ static int delete(const session *s, char *err, size_t errlen)
 	return run(argv, NULL, NULL, err, errlen);
 }
 
-static char **resume(const session *s) { return argv_new("agy", "--conversation", s->id, NULL); }
+static char **resume(const session *s) { return argv_new("agy", s ? "--conversation" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_agy = { "agy", detect, scan, delete, resume };
+const tool tool_agy = { "agy", detect, scan, delete, resume, NULL };

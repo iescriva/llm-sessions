@@ -95,9 +95,9 @@ static int delete(const session *s, char *err, size_t errlen)
 static char **resume(const session *s)
 {
 	char *t = tmpdir(), *env = xasprintf("TMPDIR=%s", t);
-	char **v = argv_new("env", env, "opencode", "--session", s->id, NULL);
+	char **v = argv_new("env", env, "opencode", s ? "--session" : NULL, s ? s->id : NULL, NULL);
 	free(t); free(env);
 	return v;
 }
 
-const tool tool_opencode = { "opencode", detect, scan, delete, resume };
+const tool tool_opencode = { "opencode", detect, scan, delete, resume, NULL };

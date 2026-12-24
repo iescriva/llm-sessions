@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-23 14:37+0100\n"
+"POT-Creation-Date: 2026-12-24 01:14+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Chinese (simplified)\n"
@@ -15,7 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/main.c:23
+#: src/launch.c:113
+msgid "It ended with an error; press Enter to close"
+msgstr "出错退出；按 Enter 关闭"
+
+#: src/main.c:27
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -27,7 +31,7 @@ msgstr ""
 "本软件是自由软件: 您可以自由修改和重新发布。\n"
 "在法律允许的范围内，不提供任何担保。\n"
 
-#: src/main.c:60
+#: src/main.c:69
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -47,9 +51,11 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"用法: llm-sessions [-l | --list[=格式]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"用法: llm-sessions [-l | --list[=格式]] [-h | --help] [-V | --version] [--] "
+"[ARGS...]\n"
 "\n"
-"按目录列出找到的终端 LLM 客户端 (Claude Code、Codex、Gemini CLI、Antigravity、opencode、Copilot CLI)\n"
+"按目录列出找到的终端 LLM 客户端 (Claude Code、Codex、Gemini CLI、"
+"Antigravity、opencode、Copilot CLI)\n"
 "的会话，可以恢复或删除。\n"
 "\n"
 "  -l, --list         以制表符分隔输出所有会话: 工具、id、目录、\n"
@@ -62,110 +68,161 @@ msgstr ""
 
 #: src/main.c:82
 msgid ""
+"In the list, n starts a new session in the directory under the cursor and N "
+"in any other.\n"
+msgstr "在列表中，n 在光标所在目录新建会话，N 在其他目录新建会话。\n"
+
+#: src/main.c:92
+msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"未找到会话 (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI 和 Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"未找到会话 (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI 和 "
+"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:89
+#: src/main.c:99
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "未知格式: {f} (tsv 或 json)"
 
-#: src/main.c:128
-msgid "The session's directory no longer exists: {d}"
-msgstr "会话目录已不存在: {d}"
-
-#: src/ui.c:182 src/ui.c:202
+#: src/ui.c:187 src/ui.c:207
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} 个会话"
 
-#: src/ui.c:182
+#: src/ui.c:187
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} 个目录"
 
-#: src/ui.c:185
+#: src/ui.c:190
 msgid "tool: {t}"
 msgstr "工具: {t}"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: A–Z"
 msgstr "排序: 按名称"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: activity"
 msgstr "排序: 按最近活动"
 
-#: src/ui.c:187
+#: src/ui.c:192
 msgid "args: {a}"
 msgstr "参数: {a}"
 
-#: src/ui.c:188
+#: src/ui.c:193
 msgid "filter: {f}"
 msgstr "筛选: {f}"
 
-#: src/ui.c:212
+#: src/ui.c:217
 msgid "msgs"
 msgstr "条"
 
-#: src/ui.c:222
+#: src/ui.c:227
 msgid "last"
 msgstr "最后"
 
-#: src/ui.c:226
+#: src/ui.c:231
 msgid ""
-" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
-"filter · t tool · s sort · a args · r reload · q quit"
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
+"delete · / filter · t tool · s sort · a args · r reload · q quit"
 msgstr ""
-" ↑↓ 移动 · →/Enter 展开 · ← 收起 · 在会话上 Enter 恢复 · d 删除 · / 筛选 · t "
-"工具 · s 排序 · a 参数 · r 刷新 · q 退出"
+" ↑↓ 移动 · →/Enter 展开 · ← 收起 · 在会话上 Enter 恢复 · n/N 新建 · d 删除 "
+"· / 筛选 · t 工具 · s 排序 · a 参数 · r 刷新 · q 退出"
 
-#: src/ui.c:287
+#: src/ui.c:296
 msgid "Arguments for the tool: "
 msgstr "传给工具的参数: "
 
-#: src/ui.c:304
+#: src/ui.c:302
+msgid "yY"
+msgstr "yY"
+
+#: src/ui.c:323
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} 个活动中"
 
-#: src/ui.c:306
+#: src/ui.c:325
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d} 中筛选出的 {n} 个会话{w}"
 
-#: src/ui.c:307
+#: src/ui.c:326
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d} 中的 {n} 个会话{w}"
 
-#: src/ui.c:316
+#: src/ui.c:335
 msgid " (ACTIVE <2 min ago)"
 msgstr " (活动中，2 分钟内)"
 
 #. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
-#: src/ui.c:320
+#: src/ui.c:339
 msgid " Delete {what} and its data? [y/N]"
 msgstr " 删除{what}及其相关数据? [y/N]"
 
-#: src/ui.c:323
-msgid "yY"
-msgstr "yY"
-
-#: src/ui.c:332
+#: src/ui.c:347
 msgid " Error in {id}: {e}"
 msgstr " {id} 出错: {e}"
 
-#: src/ui.c:337
+#: src/ui.c:352
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " 已删除 {n} 个"
 
-#: src/util.c:316
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:390
+msgid " It is WORKING and would be cut off. Close it and bring it here? [y/N]"
+msgstr " 它正在工作，会被中断。关闭并移到这里吗? [y/N]"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:392
+msgid " This session is already open. Close it and bring it here? [y/N]"
+msgstr " 此会话已打开。关闭并移到这里吗? [y/N]"
+
+#: src/ui.c:393
+msgid " Closing the other one…"
+msgstr " 正在关闭另一个…"
+
+#: src/ui.c:395
+msgid "It did not close, so nothing was opened"
+msgstr "它没有关闭，因此未打开任何内容"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:402
+msgid " This session seems to be open already. Open it again? [y/N]"
+msgstr " 此会话似乎已经打开。要再次打开吗? [y/N]"
+
+#: src/ui.c:408
+msgid "The session's directory no longer exists: {d}"
+msgstr "会话目录已不存在: {d}"
+
+#: src/ui.c:414
+msgid "Could not open a window: {e}"
+msgstr "无法打开窗口: {e}"
+
+#: src/ui.c:416
+msgid "Opened in a new window: {d}"
+msgstr "已在新窗口中打开: {d}"
+
+#: src/ui.c:428
+msgid "New session with:"
+msgstr "新建会话，工具:"
+
+#: src/ui.c:444
+msgid "Directory: "
+msgstr "目录: "
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:450
+msgid " {d} does not exist. Create it? [y/N]"
+msgstr " {d} 不存在。要创建吗? [y/N]"
+
+#: src/util.c:327
 msgid "(untitled)"
 msgstr "(无标题)"
 
-#: src/util.c:316
+#: src/util.c:327
 msgid "(empty)"
 msgstr "(空)"

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-23 14:37+0100\n"
+"POT-Creation-Date: 2026-12-24 01:14+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -15,7 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/main.c:23
+#: src/launch.c:113
+msgid "It ended with an error; press Enter to close"
+msgstr "Terminou com um erro; prima Enter para fechar"
+
+#: src/main.c:27
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -27,7 +31,7 @@ msgstr ""
 "Isto é software livre: é livre de o alterar e redistribuir.\n"
 "NÃO há QUALQUER GARANTIA, na medida permitida por lei.\n"
 
-#: src/main.c:60
+#: src/main.c:69
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -47,131 +51,190 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
 "\n"
 "Lista por diretório as sessões dos clientes de LLM de terminal que encontra\n"
-"(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI) para retomá-las ou apagá-las.\n"
+"(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI) para "
+"retomá-las ou apagá-las.\n"
 "\n"
-"  -l, --list         mostra todas as sessões separadas por tabulações: ferramenta,\n"
+"  -l, --list         mostra todas as sessões separadas por tabulações: "
+"ferramenta,\n"
 "                     id, diretório, mensagens, tamanho, data, título\n"
-"  --list=json        o mesmo como array JSON, com a primeira e a última mensagem\n"
+"  --list=json        o mesmo como array JSON, com a primeira e a última "
+"mensagem\n"
 "  -h, --help         mostra esta ajuda\n"
 "  -V, --version      mostra a versão e a licença\n"
 "\n"
-"Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se com a.\n"
+"Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se "
+"com a.\n"
 
 #: src/main.c:82
+msgid ""
+"In the list, n starts a new session in the directory under the cursor and N "
+"in any other.\n"
+msgstr ""
+"Na lista, n inicia uma sessão nova no diretório do cursor e N em qualquer "
+"outro.\n"
+
+#: src/main.c:92
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"Nenhuma sessão encontrada (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI e Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"Nenhuma sessão encontrada (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
+"CLI e Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:89
+#: src/main.c:99
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 
-#: src/main.c:128
-msgid "The session's directory no longer exists: {d}"
-msgstr "O diretório da sessão já não existe: {d}"
-
-#: src/ui.c:182 src/ui.c:202
+#: src/ui.c:187 src/ui.c:207
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} sessão"
 msgstr[1] "{n} sessões"
 
-#: src/ui.c:182
+#: src/ui.c:187
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} diretório"
 msgstr[1] "{n} diretórios"
 
-#: src/ui.c:185
+#: src/ui.c:190
 msgid "tool: {t}"
 msgstr "ferramenta: {t}"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: A–Z"
 msgstr "ordem: A–Z"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: activity"
 msgstr "ordem: atividade"
 
-#: src/ui.c:187
+#: src/ui.c:192
 msgid "args: {a}"
 msgstr "args: {a}"
 
-#: src/ui.c:188
+#: src/ui.c:193
 msgid "filter: {f}"
 msgstr "filtro: {f}"
 
-#: src/ui.c:212
+#: src/ui.c:217
 msgid "msgs"
 msgstr "msg"
 
-#: src/ui.c:222
+#: src/ui.c:227
 msgid "last"
 msgstr "último"
 
-#: src/ui.c:226
+#: src/ui.c:231
 msgid ""
-" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
-"filter · t tool · s sort · a args · r reload · q quit"
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
+"delete · / filter · t tool · s sort · a args · r reload · q quit"
 msgstr ""
-" ↑↓ mover · →/Enter abrir · ← fechar · Enter na sessão retomar · d apagar "
-"· / filtrar · t ferramenta · s ordenar · a args · r recarregar · q sair"
+" ↑↓ mover · →/Enter abrir · ← fechar · Enter na sessão retomar · n/N nova · "
+"d apagar · / filtrar · t ferramenta · s ordenar · a args · r recarregar · q "
+"sair"
 
-#: src/ui.c:287
+#: src/ui.c:296
 msgid "Arguments for the tool: "
 msgstr "Argumentos para a ferramenta: "
 
-#: src/ui.c:304
+#: src/ui.c:302
+msgid "yY"
+msgstr "sS"
+
+#: src/ui.c:323
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} ATIVA"
 msgstr[1] ", {n} ATIVAS"
 
-#: src/ui.c:306
+#: src/ui.c:325
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "a {n} sessão filtrada de {d}{w}"
 msgstr[1] "as {n} sessões filtradas de {d}{w}"
 
-#: src/ui.c:307
+#: src/ui.c:326
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "a {n} sessão de {d}{w}"
 msgstr[1] "as {n} sessões de {d}{w}"
 
-#: src/ui.c:316
+#: src/ui.c:335
 msgid " (ACTIVE <2 min ago)"
 msgstr " (ATIVA há <2 min)"
 
 #. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
-#: src/ui.c:320
+#: src/ui.c:339
 msgid " Delete {what} and its data? [y/N]"
 msgstr " Apagar {what} e os seus dados? [s/N]"
 
-#: src/ui.c:323
-msgid "yY"
-msgstr "sS"
-
-#: src/ui.c:332
+#: src/ui.c:347
 msgid " Error in {id}: {e}"
 msgstr " Erro em {id}: {e}"
 
-#: src/ui.c:337
+#: src/ui.c:352
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " Apagada {n}"
 msgstr[1] " Apagadas {n}"
 
-#: src/util.c:316
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:390
+msgid " It is WORKING and would be cut off. Close it and bring it here? [y/N]"
+msgstr " Está a TRABALHAR e seria interrompida. Fechá-la e trazê-la para aqui? [s/N]"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:392
+msgid " This session is already open. Close it and bring it here? [y/N]"
+msgstr " Esta sessão já está aberta. Fechá-la e trazê-la para aqui? [s/N]"
+
+#: src/ui.c:393
+msgid " Closing the other one…"
+msgstr " A fechar a outra…"
+
+#: src/ui.c:395
+msgid "It did not close, so nothing was opened"
+msgstr "Não fechou, por isso nada foi aberto"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:402
+msgid " This session seems to be open already. Open it again? [y/N]"
+msgstr " Esta sessão parece já estar aberta. Abrir outra vez? [s/N]"
+
+#: src/ui.c:408
+msgid "The session's directory no longer exists: {d}"
+msgstr "O diretório da sessão já não existe: {d}"
+
+#: src/ui.c:414
+msgid "Could not open a window: {e}"
+msgstr "Não foi possível abrir uma janela: {e}"
+
+#: src/ui.c:416
+msgid "Opened in a new window: {d}"
+msgstr "Aberta numa janela nova: {d}"
+
+#: src/ui.c:428
+msgid "New session with:"
+msgstr "Sessão nova com:"
+
+#: src/ui.c:444
+msgid "Directory: "
+msgstr "Diretório: "
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:450
+msgid " {d} does not exist. Create it? [y/N]"
+msgstr " {d} não existe. Criar? [s/N]"
+
+#: src/util.c:327
 msgid "(untitled)"
 msgstr "(sem título)"
 
-#: src/util.c:316
+#: src/util.c:327
 msgid "(empty)"
 msgstr "(vazia)"
