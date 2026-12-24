@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 19:00+0100\n"
+"POT-Creation-Date: 2026-12-24 19:45+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -31,7 +31,7 @@ msgstr "screen, इसी टर्मिनल में"
 msgid "It ended with an error; press Enter to close"
 msgstr "त्रुटि के साथ समाप्त हुआ; बंद करने के लिए Enter दबाएँ"
 
-#: src/main.c:27
+#: src/main.c:28
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -43,57 +43,57 @@ msgstr ""
 "यह मुक्त सॉफ़्टवेयर है: आप इसे बदलने और पुनर्वितरित करने के लिए स्वतंत्र हैं।\n"
 "कानून द्वारा अनुमत सीमा तक कोई वारंटी नहीं है।\n"
 
-#: src/main.c:63 src/ui.c:622
+#: src/main.c:64 src/ui.c:622
 msgid "Open in another window, will be closed: {n}"
 msgstr "दूसरी विंडो में खुले, बंद किए जाएँगे: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:67 src/ui.c:467
+#: src/main.c:68 src/ui.c:467
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:67 src/ui.c:482
+#: src/main.c:68 src/ui.c:482
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:68 src/ui.c:610
+#: src/main.c:69 src/ui.c:610
 msgid "Delete this session and its data?"
 msgstr "यह सत्र और इसका डेटा हटाएँ?"
 
-#: src/main.c:75 src/ui.c:635 src/ui.c:732
+#: src/main.c:76 src/ui.c:635 src/ui.c:732
 msgid "It did not close"
 msgstr "यह बंद नहीं हुआ"
 
-#: src/main.c:129
+#: src/main.c:130
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "यह टर्मिनल नहीं है: बिना पूछे हटाने के लिए --yes जोड़ें"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No sessions in {id}"
 msgstr "{id} में कोई सत्र नहीं"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No session with id {id}"
 msgstr "id {id} वाला कोई सत्र नहीं"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Sessions in {id}"
 msgstr "{id} के सत्र"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Several sessions have an id starting with {id}"
 msgstr "कई सत्रों की id {id} से शुरू होती है"
 
-#: src/main.c:160
+#: src/main.c:161
 msgid "--yes does not work with a directory: give the ids"
 msgstr "--yes डायरेक्टरी के साथ काम नहीं करता: id दें"
 
-#: src/main.c:162
+#: src/main.c:163
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes के लिए पूरी id चाहिए: {id}"
 
-#: src/main.c:200
+#: src/main.c:201
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:202
+#: src/main.c:203
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "मिले हुए टर्मिनल LLM क्लाइंट ({tools}) के सत्र डायरेक्टरी के अनुसार दिखाता है, ताकि उन्हें "
 "फिर शुरू या हटाया जा सके।"
 
-#: src/main.c:207
+#: src/main.c:208
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -137,13 +137,13 @@ msgstr ""
 "\n"
 "सत्र फिर शुरू करते समय ARGS टूल को दिए जाते हैं; सूची में a से इन्हें बदलें।\n"
 
-#: src/main.c:216
+#: src/main.c:217
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "सूची में n कर्सर वाली निर्देशिका में और N किसी अन्य में नया सत्र शुरू करता है।\n"
 
-#: src/main.c:227
+#: src/main.c:228
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -151,7 +151,7 @@ msgstr ""
 "कोई सत्र नहीं मिला। क्लाइंट तभी दिखता है जब उसका प्रोग्राम PATH में हो और उसके सत्र यहाँ "
 "हों:"
 
-#: src/main.c:246
+#: src/main.c:247
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "अज्ञात प्रारूप: {f} (tsv या json)"
 
@@ -241,11 +241,11 @@ msgstr "नाम:"
 msgid "Original:"
 msgstr "मूल:"
 
-#: src/ui.c:529 src/ui.c:877
+#: src/ui.c:529 src/ui.c:901
 msgid "Client:"
 msgstr "क्लाइंट:"
 
-#: src/ui.c:529 src/ui.c:563 src/ui.c:877
+#: src/ui.c:529 src/ui.c:563 src/ui.c:901
 msgid "Directory:"
 msgstr "निर्देशिका:"
 
@@ -405,7 +405,7 @@ msgstr "सत्र बंद हुआ"
 msgid "Rename session"
 msgstr "सत्र का नाम बदलें"
 
-#: src/ui.c:747 src/ui.c:879
+#: src/ui.c:747 src/ui.c:903
 msgid "Enter done · Esc undo"
 msgstr "Enter हो गया · Esc पूर्ववत"
 
@@ -413,58 +413,58 @@ msgstr "Enter हो गया · Esc पूर्ववत"
 msgid "Could not save the name: {e}"
 msgstr "नाम सहेजा नहीं जा सका: {e}"
 
-#: src/ui.c:789
+#: src/ui.c:812 src/ui.c:813
 msgid "Keys"
 msgstr "कुंजियाँ"
 
-#: src/ui.c:806
+#: src/ui.c:830
 msgid "Information"
 msgstr "जानकारी"
 
-#: src/ui.c:857 src/ui.c:928
+#: src/ui.c:881 src/ui.c:952
 msgid "no such directory"
 msgstr "ऐसी कोई निर्देशिका नहीं"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Arguments:"
 msgstr "तर्क:"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Open in:"
 msgstr "यहाँ खोलें:"
 
-#: src/ui.c:879
+#: src/ui.c:903
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab पूरा करें · Enter हो गया · Esc पूर्ववत"
 
-#: src/ui.c:880
+#: src/ui.c:904
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab चलें · Enter संपादित करें · Esc रद्द"
 
-#: src/ui.c:881
+#: src/ui.c:905
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab चलें · ←→ बदलें · Enter खोलें · Esc रद्द"
 
-#: src/ui.c:885
+#: src/ui.c:909
 msgid "New session"
 msgstr "नया सत्र"
 
-#: src/ui.c:929
+#: src/ui.c:953
 msgid "{d} does not exist. Create it?"
 msgstr "{d} मौजूद नहीं है। बनाएँ?"
 
-#: src/ui.c:930
+#: src/ui.c:954
 msgid "New directory"
 msgstr "नई निर्देशिका"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(untitled)"
 msgstr "(शीर्षकहीन)"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(empty)"
 msgstr "(खाली)"
 
-#: src/util.c:402
+#: src/util.c:430
 msgid "Arguments too long: at most {n} bytes"
 msgstr "आर्ग्युमेंट बहुत लंबे हैं: अधिकतम {n} बाइट"

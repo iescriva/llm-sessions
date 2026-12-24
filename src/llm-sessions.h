@@ -138,6 +138,7 @@ void when(double t, char *buf, size_t len);
 char *session_about(const session *s, int more);
 int session_close(const session *s);
 /* returns the command to run in this terminal and its directory, or NULL to just quit */
+extern const char version[];
 #define ARGS_MAX 8192  /* bytes of the arguments for the tool, and of a line being edited */
 char **ui_run(const tool **tools, size_t ntools, const char *start, char *args, size_t argslen, char **cwd);
 

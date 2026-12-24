@@ -775,19 +775,43 @@ static void any_key(void)
 	while (get_wch(&k) == ERR) ;
 }
 
+/* The keys by use, as positions in all_keys(); -1 is a blank line.
+   Left: move, look for. Right: sessions, quit. In one column if two do not fit in room. */
+static char *key_list(int room)
+{
+	static const int left[] = { 0, 1, 2, -1, 9, 10, 11, 13 }, right[] = { 3, 4, 12, 5, 6, 8, 7, -1, 14 };
+	enum { NL = sizeof left / sizeof *left, NR = sizeof right / sizeof *right, NKEYS = 15 };
+	char *t = xstrdup(all_keys()), *k[NKEYS], *list = xstrdup("");
+	int n = 0, wl = 0, wr = 0;
+	for (char *p = t, *e; p; p = e) {
+		if ((e = strstr(p, " · "))) { *e = 0; e += strlen(" · "); }
+		if (n < NKEYS) k[n] = p;
+		n++;
+	}
+	for (int i = 0; n == NKEYS && i < NR; i++) {
+		if (i < NL && left[i] >= 0) wl = max(wl, cells(k[left[i]]));
+		if (right[i] >= 0) wr = max(wr, cells(k[right[i]]));
+	}
+	int two = wl + 4 + wr <= room, rows = two ? max(NL, NR) : NL + 1 + NR;
+	for (int i = 0; n == NKEYS && i < rows; i++) {
+		int a = i < NL ? left[i] : two || i == NL ? -1 : right[i - NL - 1], b = two && i < NR ? right[i] : -1;
+		const char *l = a < 0 ? "" : k[a], *r = b < 0 ? "" : k[b];
+		char *more = xasprintf("%s%s%s%*s%s", list, i ? "\n" : "", l, *r ? wl + 4 - cells(l) : 0, "", r);
+		free(list);
+		list = more;
+	}
+	free(t);
+	if (n == NKEYS && rows + 2 <= LINES) return list;
+	free(list);
+	return xstrdup(all_keys());
+}
+
 static void show_keys(void)
 {
-	char *t = xstrdup(all_keys()), *list = xstrdup("");
-	for (char *p = t, *e; p; p = e) {  /* one per line */
-		if ((e = strstr(p, " · "))) { *e = 0; e += strlen(" · "); }
-		char *l = xasprintf("%s%s%s", list, *list ? "\n" : "", p);
-		free(list);
-		list = l;
-	}
-	int n = 1;
-	for (char *p = list; *p; p++) n += *p == '\n';
-	draw_message(_("Keys"), n + 2 <= LINES ? list : all_keys(), NULL, NULL, 0);
-	free(t); free(list);
+	int room = COLS - 4 < 64 ? COLS - 4 : 64;
+	char *list = key_list(room), *title = xasprintf("%s · llm-sessions %s", _("Keys"), version);
+	draw_message(cells(title) + 2 <= room ? title : _("Keys"), list, NULL, NULL, 0);
+	free(list); free(title);
 	any_key();
 }
 

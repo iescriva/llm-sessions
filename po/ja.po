@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 19:00+0100\n"
+"POT-Creation-Date: 2026-12-24 19:45+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -31,7 +31,7 @@ msgstr "screen (この端末内)"
 msgid "It ended with an error; press Enter to close"
 msgstr "エラーで終了しました。Enter で閉じます"
 
-#: src/main.c:27
+#: src/main.c:28
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -43,57 +43,57 @@ msgstr ""
 "これはフリーソフトウェアです: 自由に変更および再配布できます。\n"
 "法律で認められる範囲で、一切の保証はありません。\n"
 
-#: src/main.c:63 src/ui.c:622
+#: src/main.c:64 src/ui.c:622
 msgid "Open in another window, will be closed: {n}"
 msgstr "別のウィンドウで使用中、閉じます: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:67 src/ui.c:467
+#: src/main.c:68 src/ui.c:467
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:67 src/ui.c:482
+#: src/main.c:68 src/ui.c:482
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:68 src/ui.c:610
+#: src/main.c:69 src/ui.c:610
 msgid "Delete this session and its data?"
 msgstr "このセッションと関連データを削除しますか?"
 
-#: src/main.c:75 src/ui.c:635 src/ui.c:732
+#: src/main.c:76 src/ui.c:635 src/ui.c:732
 msgid "It did not close"
 msgstr "閉じませんでした"
 
-#: src/main.c:129
+#: src/main.c:130
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "端末ではありません。確認なしで削除するには --yes を付けてください"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No sessions in {id}"
 msgstr "{id} にセッションはありません"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No session with id {id}"
 msgstr "ID {id} のセッションはありません"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Sessions in {id}"
 msgstr "{id} のセッション"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Several sessions have an id starting with {id}"
 msgstr "{id} で始まる ID のセッションが複数あります"
 
-#: src/main.c:160
+#: src/main.c:161
 msgid "--yes does not work with a directory: give the ids"
 msgstr "--yes はディレクトリには使えません。id を指定してください"
 
-#: src/main.c:162
+#: src/main.c:163
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes には完全な ID が必要です: {id}"
 
-#: src/main.c:200
+#: src/main.c:201
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:202
+#: src/main.c:203
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "見つかったターミナル用 LLM クライアント ({tools}) のセッションをディレクトリ"
 "別に表示し、再開または削除します。"
 
-#: src/main.c:207
+#: src/main.c:208
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -140,7 +140,7 @@ msgstr ""
 "ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できま"
 "す。\n"
 
-#: src/main.c:216
+#: src/main.c:217
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -148,7 +148,7 @@ msgstr ""
 "一覧では、n でカーソル位置のディレクトリに、N で別のディレクトリに新しいセッ"
 "ションを開始します。\n"
 
-#: src/main.c:227
+#: src/main.c:228
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -156,7 +156,7 @@ msgstr ""
 "セッションが見つかりません。プログラムが PATH にあり、次の場所にセッションが"
 "あるクライアントが表示されます:"
 
-#: src/main.c:246
+#: src/main.c:247
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "不明な形式: {f} (tsv または json)"
 
@@ -244,11 +244,11 @@ msgstr "名前:"
 msgid "Original:"
 msgstr "元の名前:"
 
-#: src/ui.c:529 src/ui.c:877
+#: src/ui.c:529 src/ui.c:901
 msgid "Client:"
 msgstr "クライアント:"
 
-#: src/ui.c:529 src/ui.c:563 src/ui.c:877
+#: src/ui.c:529 src/ui.c:563 src/ui.c:901
 msgid "Directory:"
 msgstr "ディレクトリ:"
 
@@ -404,7 +404,7 @@ msgstr "セッションを閉じました"
 msgid "Rename session"
 msgstr "セッション名の変更"
 
-#: src/ui.c:747 src/ui.c:879
+#: src/ui.c:747 src/ui.c:903
 msgid "Enter done · Esc undo"
 msgstr "Enter 完了 · Esc 元に戻す"
 
@@ -412,58 +412,58 @@ msgstr "Enter 完了 · Esc 元に戻す"
 msgid "Could not save the name: {e}"
 msgstr "名前を保存できませんでした: {e}"
 
-#: src/ui.c:789
+#: src/ui.c:812 src/ui.c:813
 msgid "Keys"
 msgstr "キー一覧"
 
-#: src/ui.c:806
+#: src/ui.c:830
 msgid "Information"
 msgstr "情報"
 
-#: src/ui.c:857 src/ui.c:928
+#: src/ui.c:881 src/ui.c:952
 msgid "no such directory"
 msgstr "そのディレクトリはありません"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Arguments:"
 msgstr "引数:"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Open in:"
 msgstr "開く場所:"
 
-#: src/ui.c:879
+#: src/ui.c:903
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab 補完 · Enter 完了 · Esc 元に戻す"
 
-#: src/ui.c:880
+#: src/ui.c:904
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab 移動 · Enter 編集 · Esc キャンセル"
 
-#: src/ui.c:881
+#: src/ui.c:905
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab 移動 · ←→ 変更 · Enter 開く · Esc キャンセル"
 
-#: src/ui.c:885
+#: src/ui.c:909
 msgid "New session"
 msgstr "新しいセッション"
 
-#: src/ui.c:929
+#: src/ui.c:953
 msgid "{d} does not exist. Create it?"
 msgstr "{d} は存在しません。作成しますか?"
 
-#: src/ui.c:930
+#: src/ui.c:954
 msgid "New directory"
 msgstr "新しいディレクトリ"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(untitled)"
 msgstr "(無題)"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(empty)"
 msgstr "(空)"
 
-#: src/util.c:402
+#: src/util.c:430
 msgid "Arguments too long: at most {n} bytes"
 msgstr "引数が長すぎます: 最大 {n} バイト"

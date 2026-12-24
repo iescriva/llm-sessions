@@ -34,7 +34,7 @@ Teclas:
 - `s`: ordenar por actividad o A–Z.
 - `a`: editar los argumentos para la herramienta.
 - `r`: recargar.
-- `?` o `F1`: todas las teclas.
+- `?` o `F1`: todas las teclas y la versión.
 - `q`: salir.
 
 Las sesiones se abren en una ventana nueva y la lista se queda: una ventana de tmux o screen si estás dentro de uno, y si no un terminal gráfico (el que estés usando, si lo conoce: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). En los demás casos (consola pura, SSH o macOS, fuera de tmux y screen) la herramienta sustituye a la lista en el mismo terminal.

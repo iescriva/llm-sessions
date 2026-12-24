@@ -34,7 +34,7 @@ Keys:
 - `s`: sort by activity or A–Z.
 - `a`: edit the arguments for the tool.
 - `r`: reload.
-- `?` or `F1`: all the keys.
+- `?` or `F1`: all the keys, and the version.
 - `q`: quit.
 
 Sessions open in a new window, and the list stays: a tmux or screen window when inside one, else a graphical terminal (the one in use if it is known: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). Otherwise (plain console, SSH or macOS, outside tmux and screen) the tool replaces the list in the same terminal.

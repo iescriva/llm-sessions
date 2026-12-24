@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 19:00+0100\n"
+"POT-Creation-Date: 2026-12-24 19:45+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -31,7 +31,7 @@ msgstr "screen, neste terminal"
 msgid "It ended with an error; press Enter to close"
 msgstr "Terminou com um erro; prima Enter para fechar"
 
-#: src/main.c:27
+#: src/main.c:28
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -43,57 +43,57 @@ msgstr ""
 "Isto é software livre: é livre de o alterar e redistribuir.\n"
 "NÃO há QUALQUER GARANTIA, na medida permitida por lei.\n"
 
-#: src/main.c:63 src/ui.c:622
+#: src/main.c:64 src/ui.c:622
 msgid "Open in another window, will be closed: {n}"
 msgstr "Abertas noutra janela, serão fechadas: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:67 src/ui.c:467
+#: src/main.c:68 src/ui.c:467
 msgid "yY"
 msgstr "sS"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:67 src/ui.c:482
+#: src/main.c:68 src/ui.c:482
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:68 src/ui.c:610
+#: src/main.c:69 src/ui.c:610
 msgid "Delete this session and its data?"
 msgstr "Apagar esta sessão e os seus dados?"
 
-#: src/main.c:75 src/ui.c:635 src/ui.c:732
+#: src/main.c:76 src/ui.c:635 src/ui.c:732
 msgid "It did not close"
 msgstr "Não fechou"
 
-#: src/main.c:129
+#: src/main.c:130
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "Não é um terminal: acrescente --yes para apagar sem perguntar"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No sessions in {id}"
 msgstr "Não há sessões em {id}"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No session with id {id}"
 msgstr "Não há nenhuma sessão com id {id}"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Sessions in {id}"
 msgstr "Sessões em {id}"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Several sessions have an id starting with {id}"
 msgstr "Há várias sessões cujo id começa por {id}"
 
-#: src/main.c:160
+#: src/main.c:161
 msgid "--yes does not work with a directory: give the ids"
 msgstr "--yes não serve com um diretório: indique os ids"
 
-#: src/main.c:162
+#: src/main.c:163
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes precisa do id completo: {id}"
 
-#: src/main.c:200
+#: src/main.c:201
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:202
+#: src/main.c:203
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "Lista por diretório as sessões dos clientes de LLM de terminal que encontra "
 "({tools}) para retomá-las ou apagá-las."
 
-#: src/main.c:207
+#: src/main.c:208
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -140,7 +140,7 @@ msgstr ""
 "Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se "
 "com a.\n"
 
-#: src/main.c:216
+#: src/main.c:217
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -148,7 +148,7 @@ msgstr ""
 "Na lista, n inicia uma sessão nova no diretório do cursor e N em qualquer "
 "outro.\n"
 
-#: src/main.c:227
+#: src/main.c:228
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -156,7 +156,7 @@ msgstr ""
 "Nenhuma sessão encontrada. Um cliente é listado se o seu programa estiver no "
 "PATH e tiver sessões em:"
 
-#: src/main.c:246
+#: src/main.c:247
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 
@@ -246,11 +246,11 @@ msgstr "Nome:"
 msgid "Original:"
 msgstr "Original:"
 
-#: src/ui.c:529 src/ui.c:877
+#: src/ui.c:529 src/ui.c:901
 msgid "Client:"
 msgstr "Cliente:"
 
-#: src/ui.c:529 src/ui.c:563 src/ui.c:877
+#: src/ui.c:529 src/ui.c:563 src/ui.c:901
 msgid "Directory:"
 msgstr "Diretório:"
 
@@ -410,7 +410,7 @@ msgstr "Sessão fechada"
 msgid "Rename session"
 msgstr "Renomear sessão"
 
-#: src/ui.c:747 src/ui.c:879
+#: src/ui.c:747 src/ui.c:903
 msgid "Enter done · Esc undo"
 msgstr "Enter terminar · Esc desfazer"
 
@@ -418,58 +418,58 @@ msgstr "Enter terminar · Esc desfazer"
 msgid "Could not save the name: {e}"
 msgstr "Não foi possível guardar o nome: {e}"
 
-#: src/ui.c:789
+#: src/ui.c:812 src/ui.c:813
 msgid "Keys"
 msgstr "Teclas"
 
-#: src/ui.c:806
+#: src/ui.c:830
 msgid "Information"
 msgstr "Informação"
 
-#: src/ui.c:857 src/ui.c:928
+#: src/ui.c:881 src/ui.c:952
 msgid "no such directory"
 msgstr "esse diretório não existe"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Arguments:"
 msgstr "Argumentos:"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Open in:"
 msgstr "Abrir em:"
 
-#: src/ui.c:879
+#: src/ui.c:903
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab completar · Enter terminar · Esc desfazer"
 
-#: src/ui.c:880
+#: src/ui.c:904
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab mover · Enter editar · Esc cancelar"
 
-#: src/ui.c:881
+#: src/ui.c:905
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab mover · ←→ mudar · Enter abrir · Esc cancelar"
 
-#: src/ui.c:885
+#: src/ui.c:909
 msgid "New session"
 msgstr "Sessão nova"
 
-#: src/ui.c:929
+#: src/ui.c:953
 msgid "{d} does not exist. Create it?"
 msgstr "{d} não existe. Criar?"
 
-#: src/ui.c:930
+#: src/ui.c:954
 msgid "New directory"
 msgstr "Diretório novo"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(untitled)"
 msgstr "(sem título)"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(empty)"
 msgstr "(vazia)"
 
-#: src/util.c:402
+#: src/util.c:430
 msgid "Arguments too long: at most {n} bytes"
 msgstr "Argumentos demasiado longos: no máximo {n} bytes"

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 19:00+0100\n"
+"POT-Creation-Date: 2026-12-24 19:45+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Korean\n"
@@ -31,7 +31,7 @@ msgstr "screen, 이 터미널에서"
 msgid "It ended with an error; press Enter to close"
 msgstr "오류로 종료되었습니다. Enter를 누르면 닫힙니다"
 
-#: src/main.c:27
+#: src/main.c:28
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -42,57 +42,57 @@ msgstr ""
 "이것은 자유 소프트웨어입니다: 자유롭게 수정하고 재배포할 수 있습니다.\n"
 "법이 허용하는 범위에서 어떠한 보증도 없습니다.\n"
 
-#: src/main.c:63 src/ui.c:622
+#: src/main.c:64 src/ui.c:622
 msgid "Open in another window, will be closed: {n}"
 msgstr "다른 창에 열려 있어 닫힙니다: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:67 src/ui.c:467
+#: src/main.c:68 src/ui.c:467
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:67 src/ui.c:482
+#: src/main.c:68 src/ui.c:482
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:68 src/ui.c:610
+#: src/main.c:69 src/ui.c:610
 msgid "Delete this session and its data?"
 msgstr "이 세션과 관련 데이터를 삭제할까요?"
 
-#: src/main.c:75 src/ui.c:635 src/ui.c:732
+#: src/main.c:76 src/ui.c:635 src/ui.c:732
 msgid "It did not close"
 msgstr "닫히지 않았습니다"
 
-#: src/main.c:129
+#: src/main.c:130
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "터미널이 아닙니다. 묻지 않고 삭제하려면 --yes를 추가하세요"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No sessions in {id}"
 msgstr "{id}에 세션이 없습니다"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "No session with id {id}"
 msgstr "id가 {id}인 세션이 없습니다"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Sessions in {id}"
 msgstr "{id}의 세션"
 
-#: src/main.c:148
+#: src/main.c:149
 msgid "Several sessions have an id starting with {id}"
 msgstr "id가 {id}(으)로 시작하는 세션이 여러 개 있습니다"
 
-#: src/main.c:160
+#: src/main.c:161
 msgid "--yes does not work with a directory: give the ids"
 msgstr "--yes는 디렉터리에 쓸 수 없습니다. id를 지정하세요"
 
-#: src/main.c:162
+#: src/main.c:163
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes에는 전체 id가 필요합니다: {id}"
 
-#: src/main.c:200
+#: src/main.c:201
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -102,7 +102,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:202
+#: src/main.c:203
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -110,7 +110,7 @@ msgstr ""
 "찾은 터미널 LLM 클라이언트({tools})의 세션을 디렉터리별로 보여 주고, 재개하거"
 "나 삭제할 수 있습니다."
 
-#: src/main.c:207
+#: src/main.c:208
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -137,7 +137,7 @@ msgstr ""
 "\n"
 "ARGS는 세션을 재개할 때 도구에 전달됩니다. 목록에서 a로 바꿀 수 있습니다.\n"
 
-#: src/main.c:216
+#: src/main.c:217
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -145,7 +145,7 @@ msgstr ""
 "목록에서 n은 커서가 있는 디렉터리에, N은 다른 디렉터리에 새 세션을 시작합니"
 "다.\n"
 
-#: src/main.c:227
+#: src/main.c:228
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -153,7 +153,7 @@ msgstr ""
 "세션이 없습니다. 프로그램이 PATH에 있고 다음 위치에 세션이 있는 클라이언트만 "
 "표시됩니다:"
 
-#: src/main.c:246
+#: src/main.c:247
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "알 수 없는 형식: {f} (tsv 또는 json)"
 
@@ -241,11 +241,11 @@ msgstr "이름:"
 msgid "Original:"
 msgstr "원래 이름:"
 
-#: src/ui.c:529 src/ui.c:877
+#: src/ui.c:529 src/ui.c:901
 msgid "Client:"
 msgstr "클라이언트:"
 
-#: src/ui.c:529 src/ui.c:563 src/ui.c:877
+#: src/ui.c:529 src/ui.c:563 src/ui.c:901
 msgid "Directory:"
 msgstr "디렉터리:"
 
@@ -401,7 +401,7 @@ msgstr "세션을 닫았습니다"
 msgid "Rename session"
 msgstr "세션 이름 바꾸기"
 
-#: src/ui.c:747 src/ui.c:879
+#: src/ui.c:747 src/ui.c:903
 msgid "Enter done · Esc undo"
 msgstr "Enter 완료 · Esc 되돌리기"
 
@@ -409,58 +409,58 @@ msgstr "Enter 완료 · Esc 되돌리기"
 msgid "Could not save the name: {e}"
 msgstr "이름을 저장할 수 없습니다: {e}"
 
-#: src/ui.c:789
+#: src/ui.c:812 src/ui.c:813
 msgid "Keys"
 msgstr "키 목록"
 
-#: src/ui.c:806
+#: src/ui.c:830
 msgid "Information"
 msgstr "정보"
 
-#: src/ui.c:857 src/ui.c:928
+#: src/ui.c:881 src/ui.c:952
 msgid "no such directory"
 msgstr "해당 디렉터리가 없습니다"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Arguments:"
 msgstr "인수:"
 
-#: src/ui.c:877
+#: src/ui.c:901
 msgid "Open in:"
 msgstr "여는 곳:"
 
-#: src/ui.c:879
+#: src/ui.c:903
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab 자동 완성 · Enter 완료 · Esc 되돌리기"
 
-#: src/ui.c:880
+#: src/ui.c:904
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab 이동 · Enter 편집 · Esc 취소"
 
-#: src/ui.c:881
+#: src/ui.c:905
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab 이동 · ←→ 변경 · Enter 열기 · Esc 취소"
 
-#: src/ui.c:885
+#: src/ui.c:909
 msgid "New session"
 msgstr "새 세션"
 
-#: src/ui.c:929
+#: src/ui.c:953
 msgid "{d} does not exist. Create it?"
 msgstr "{d} 디렉터리가 없습니다. 만들까요?"
 
-#: src/ui.c:930
+#: src/ui.c:954
 msgid "New directory"
 msgstr "새 디렉터리"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(untitled)"
 msgstr "(제목 없음)"
 
-#: src/util.c:371
+#: src/util.c:383
 msgid "(empty)"
 msgstr "(비어 있음)"
 
-#: src/util.c:402
+#: src/util.c:430
 msgid "Arguments too long: at most {n} bytes"
 msgstr "인수가 너무 깁니다: 최대 {n}바이트"

@@ -15,6 +15,7 @@
 #ifndef VERSION
 #define VERSION "unknown"
 #endif
+const char version[] = VERSION;
 
 #ifndef LOCALEDIR
 #define LOCALEDIR "/usr/share/locale"
@@ -192,7 +193,7 @@ int main(int argc, char **argv)
 
 	const char *opt = our_option(argc, argv);
 	if (is_opt(opt, "-V", "--version")) {
-		printf("llm-sessions %s\n", VERSION);
+		printf("llm-sessions %s\n", version);
 		license();
 		return 0;
 	}
