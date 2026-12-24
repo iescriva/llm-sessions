@@ -17,8 +17,11 @@ ifeq ($(TOOLS),)
 $(error No tools to build. There are: $(ALL_TOOLS))
 endif
 TOOL_SRC   := $(TOOLS:%=src/tools/%.c)
-# SQLite only if a chosen tool uses it
-PKGS       := ncursesw jansson $(if $(shell grep -l 'sqlite3\.h' $(TOOL_SRC)),sqlite3)
+# src/tools/<id>.mk, optional: the libraries that tool needs (PKGS += …)
+TOOL_MK    := $(wildcard $(TOOLS:%=src/tools/%.mk))
+PKGS       := ncursesw jansson
+include $(TOOL_MK)
+PKGS       := $(sort $(PKGS))
 MY_CFLAGS  := -std=gnu11 -Wall -Wextra $(shell $(PKG_CONFIG) --cflags $(PKGS)) -DLOCALEDIR='"$(LOCALEDIR)"' -DVERSION='"$(VERSION)"'
 # macOS: Homebrew's ncurses and gettext are keg-only, so point pkg-config and the compiler at them
 ifeq ($(shell uname -s),Darwin)
@@ -38,9 +41,9 @@ LANGS := $(filter $(LINGUAS),$(LANGS))
 endif
 MO    := $(LANGS:%=po/%.mo)
 
-# changes when the tools do, to link again
-ifneq ($(TOOLS),$(shell cat .tools 2>/dev/null))
-$(shell echo '$(TOOLS)' > .tools)
+# changes when the tools or their libraries do, to link again
+ifneq ($(TOOLS) / $(PKGS),$(shell cat .tools 2>/dev/null))
+$(shell echo '$(TOOLS) / $(PKGS)' > .tools)
 endif
 
 all: llm-sessions $(MO)
@@ -48,7 +51,7 @@ all: llm-sessions $(MO)
 llm-sessions: $(OBJ) .tools
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJ) $(MY_LIBS) $(LDLIBS)
 
-%.o: %.c src/llm-sessions.h Makefile
+%.o: %.c src/llm-sessions.h Makefile $(TOOL_MK)
 	$(CC) $(MY_CFLAGS) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
 
 po/%.mo: po/%.po

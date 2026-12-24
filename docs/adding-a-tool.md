@@ -104,6 +104,14 @@ All `static`, with these names. The first three are required: if the CLI cannot 
 
 Helpers for strings, JSON and files are in `src/llm-sessions.h`. SQLite: open with `mode=ro`, as in `opencode.c`. Several files per session: `copilot.c`.
 
+If it needs a library, name its pkg-config module in `src/tools/<id>.mk`. It is only used when the tool is built:
+
+```make
+PKGS += sqlite3
+```
+
+Portage does not read it: add the dependency to the ebuild too, or install the library first.
+
 ## Checking it
 
 1. `make` without warnings, and `./llm-sessions -l | grep ^<id>`.
