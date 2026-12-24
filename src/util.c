@@ -357,7 +357,7 @@ void session_named(session *s)
 void session_free(session *s)
 {
 	if (!s) return;
-	free(s->id); free(s->path); free(s->cwd); free(s->title); free(s->first); free(s->last); free(s->proj);
+	free(s->id); free(s->path); free(s->cwd); free(s->title); free(s->first); free(s->last); free(s->proj); free(s->orig);
 	free(s);
 }
 

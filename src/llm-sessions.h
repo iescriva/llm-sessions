@@ -26,6 +26,7 @@ typedef struct session {
 	const struct tool *tool;
 	char *id, *path, *cwd, *title, *first, *last;
 	char *proj;          /* only the Claude Code reader uses it: its project folder, to clean up after deleting */
+	char *orig;          /* the client's name for it, when ours replaces it */
 	const char *name;    /* what to show: title, first or last prompt */
 	long msgs;
 	double mtime;
@@ -99,6 +100,11 @@ void session_free(session *s);
 void sessions_push(sessions *ss, session *s);
 void sessions_clear(sessions *ss);
 
+/* names.c */
+void names_apply(sessions *ss);
+void names_prune(const sessions *ss);
+int name_set(const session *s, const char *name, char *err, size_t errlen);
+
 /* launch.c */
 void argv_free(char **v);
 char **launch_cmd(const tool *t, const session *s, const char *args);
@@ -108,7 +114,11 @@ size_t launch_places(const place **out);
 char **place_cmd(const place *p, const char *name, char **cmd);
 int launch_window(const place *p, const char *name, char **cmd, const char *cwd, char *err, size_t errlen);
 
-/* ui.c: returns the command to run in this terminal and its directory, or NULL to just quit */
+/* ui.c */
+int is_yes(wint_t c);
+char *session_about(const session *s, int more);
+int session_close(const session *s);
+/* returns the command to run in this terminal and its directory, or NULL to just quit */
 char **ui_run(const tool **tools, size_t ntools, const char *start, char *args, size_t argslen, char **cwd);
 
 #endif

@@ -61,6 +61,7 @@ static void scan_all(void)
 	free_groups();
 	for (size_t i = 0; i < ntools; i++)
 		if (!tool_filter || !strcmp(tool_filter, tools[i]->name)) tools[i]->scan(&all);
+	names_apply(&all);
 	if (all.n) qsort(all.v, all.n, sizeof *all.v, by_mtime);
 	for (size_t i = 0; i < all.n; i++) {
 		session *s = all.v[i];
@@ -180,7 +181,7 @@ static char *pad_right(const char *s, int width)
 /* every key, separated by " · " */
 static const char *all_keys(void)
 {
-	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d delete · x close session · / filter · t tool · s sort · a args · r reload · q quit");
+	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · q quit");
 }
 
 /* the keys that fit in width, and how to see the rest */
@@ -410,13 +411,21 @@ static int draw_box(const char *title, int w, int h, int *y, int *x)
 
 static int max(int a, int b) { return a > b ? a : b; }
 
-/* a text and, if yes is not NULL, the two buttons; on the bottom row if there is no room */
+/* a text and, if yes is not NULL, the two buttons; without room, only what is before a blank line, or on the bottom row */
 static void draw_message(const char *title, const char *text, const char *yes, const char *no, int sel)
 {
 	const char *opts[] = { yes, no };
 	int buttons = yes ? cells(yes) + cells(no) + 11 : 0, limit = COLS - 4 < 64 ? COLS - 4 : 64, w = max(cells(title) + 2, buttons), y, x, n = 0;
+	char *t = xstrdup(text), *rest = strstr(t, "\n\n");
 	draw_list();
-	char **lines = limit >= max(12, w) ? wrap(text, limit) : NULL;
+	char **lines = limit >= max(12, w) ? wrap(t, limit) : NULL;
+	while (lines && lines[n]) n++;
+	if (rest && (!lines || n + (yes ? 4 : 2) > LINES)) {
+		*rest = 0;
+		argv_free(lines);
+		lines = lines ? wrap(t, limit) : NULL;
+	}
+	n = 0;
 	for (; lines && lines[n]; n++) w = max(w, cells(lines[n]));
 	if (lines && draw_box(title, w, n + (yes ? 2 : 0), &y, &x)) {
 		for (int i = 0; i < n; i++) put_in(y + i, x, w, lines[i], 0, 0);
@@ -430,11 +439,13 @@ static void draw_message(const char *title, const char *text, const char *yes, c
 	} else {
 		char *b = yes ? xasprintf(sel ? "  %s  [%s]" : " [%s]  %s ", yes, no) : xstrdup("");
 		int l = COLS - 1 - cells(b);
-		put(LINES - 1, 0, text, A_BOLD, 4);
+		for (char *p = t; *p; p++) if (*p == '\n') *p = ' ';
+		put(LINES - 1, 0, t, A_BOLD, 4);
 		if (l > 0) put(LINES - 1, l, b, A_BOLD, 4);
 		free(b);
 	}
 	argv_free(lines);
+	free(t);
 	refresh();
 }
 
@@ -447,6 +458,9 @@ static int one_of(const char *base, const char *local, wint_t c)
 	return r;
 }
 
+/* TRANSLATORS: the keys for yes, both cases */
+int is_yes(wint_t c) { return one_of("yY", _("yY"), c); }
+
 /* starts on No, so a stray Enter does nothing */
 static int confirm(const char *title, const char *text)
 {
@@ -458,8 +472,7 @@ static int confirm(const char *title, const char *text)
 		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') return !no;
 		if (fn ? k == KEY_LEFT || k == KEY_RIGHT || k == KEY_UP || k == KEY_DOWN || k == KEY_BTAB : k == L'\t') no = !no;
 		if (fn) continue;
-		/* TRANSLATORS: the keys for yes, both cases */
-		if (one_of("yY", _("yY"), k)) return 1;
+		if (is_yes(k)) return 1;
 		/* TRANSLATORS: the keys for no, both cases */
 		if (k == KEY_ESC || k == L'q' || one_of("nN", _("nN"), k)) return 0;
 	}
@@ -467,8 +480,98 @@ static int confirm(const char *title, const char *text)
 
 static int find_open(const session *s, client *c) { return s->tool->find_open ? s->tool->find_open(s, c) : -1; }
 
+/* cut with "…" to at most width cells */
+static char *shorten(const char *s, int width)
+{
+	char *one = oneline(s);
+	wchar_t *w = to_wide(one);
+	size_t n = wcslen(w);
+	if (span(w, n) > width) {
+		while (n && span(w, n) > width - 1) n--;
+		w[n] = 0;
+		char *r = xasprintf("%ls…", w);
+		free(one);
+		one = r;
+	}
+	free(w);
+	return one;
+}
+
+/* lines of "label value", aligned; frees the values, and skips those that are NULL */
+static char *table(const char **labels, char **values, int n)
+{
+	int lw = 0;
+	for (int i = 0; i < n; i++) if (values[i]) lw = max(lw, cells(labels[i]) + 1);
+	char *t = xstrdup("");
+	for (int i = 0; i < n; i++) {
+		if (!values[i]) continue;
+		char *l = pad_right(labels[i], lw), *more = xasprintf("%s%s%s%s", t, *t ? "\n" : "", l, values[i]);
+		free(l); free(t); free(values[i]);
+		t = more;
+	}
+	return t;
+}
+
+/* what s is; with more, also its state and prompts */
+char *session_about(const session *s, int more)
+{
+	char w[32], size[16], *state = NULL;
+	client c;
+	int open = more ? find_open(s, &c) : -1;
+	if (open >= 0) state = xstrdup(!open ? _("not open") : c.busy ? _("open, working") : _("open"));
+	when(s->mtime, w, sizeof w);
+	human(s->size, size, sizeof size);
+	const char *labels[] = { _("Name:"), _("Original:"), _("Client:"), _("Directory:"), _("Id:"), _("Activity:"), _("State:"), _("First:"), _("Last:") };
+	char *values[] = { shorten(s->name, 100), more && s->orig ? shorten(s->orig, 100) : NULL, xstrdup(s->tool->name), xstrdup(s->cwd), xstrdup(s->id),
+		xasprintf("%s · %ld %s · %s%s", w, s->msgs, _("msgs"), size, time(NULL) - s->mtime < ACTIVE_SECS ? _(" (ACTIVE <2 min ago)") : ""),
+		state, more && nz(s->first) ? shorten(s->first, 100) : NULL, more && nz(s->last) ? shorten(s->last, 100) : NULL };
+	return table(labels, values, sizeof labels / sizeof *labels);
+}
+
+static char *about_dir(const group *g)
+{
+	char *by = xstrdup(""), from[32], to[32], size[16];
+	long long bytes = 0;
+	size_t nopen = 0;
+	int known = 0;
+	double first = g->v[0]->mtime, last = first;
+	for (size_t i = 0; i < ntools; i++) {
+		size_t n = 0;
+		for (size_t j = 0; j < g->n; j++) n += g->v[j]->tool == tools[i];
+		if (!n) continue;
+		char *more = xasprintf("%s%s%s %zu", by, *by ? ", " : "", tools[i]->name, n);
+		free(by);
+		by = more;
+	}
+	for (size_t j = 0; j < g->n; j++) {
+		client c;
+		int open = find_open(g->v[j], &c);
+		known |= open >= 0;
+		nopen += open == 1;
+		bytes += g->v[j]->size;
+		if (g->v[j]->mtime < first) first = g->v[j]->mtime;
+		if (g->v[j]->mtime > last) last = g->v[j]->mtime;
+	}
+	when(first, from, sizeof from);
+	when(last, to, sizeof to);
+	human(bytes, size, sizeof size);
+	const char *labels[] = { _("Directory:"), _("Sessions:"), _("Open:"), _("Size:"), _("Activity:") };
+	char *values[] = { xasprintf("%s%s", g->cwd, is_dir(g->cwd) ? "" : _(" (no longer exists)")), xasprintf("%zu (%s)", g->n, by),
+		known ? xasprintf("%zu", nopen) : NULL, xstrdup(size), g->n > 1 ? xasprintf("%s – %s", from, to) : xstrdup(to) };
+	free(by);
+	return table(labels, values, sizeof labels / sizeof *labels);
+}
+
+static int confirm_session(const char *title, const char *question, const session *s)
+{
+	char *what = session_about(s, 0), *t = xasprintf("%s\n\n%s", question, what);
+	int r = confirm(title, t);
+	free(t); free(what);
+	return r;
+}
+
 /* 0 once no known client has s open; a live one would write it back after deleting it */
-static int close_clients(const session *s)
+int session_close(const session *s)
 {
 	client c;
 	while (find_open(s, &c) == 1) if (client_close(&c)) return -1;
@@ -482,7 +585,7 @@ static void ask_delete(void)
 	double now = time(NULL);
 	session **ss;
 	size_t n = 0;
-	char *what;
+	char *q;
 	if (r->dir) {
 		group *g = &groups[r->g];
 		ss = xmalloc(sizeof *ss * g->n);
@@ -491,20 +594,16 @@ static void ask_delete(void)
 			if (matches(g->v[i])) { ss[n++] = g->v[i]; act += now - g->v[i]->mtime < ACTIVE_SECS; }
 		char nb[32], *warn = act ? ncount(", {n} ACTIVE", ", {n} ACTIVE", act) : xstrdup("");
 		snprintf(nb, sizeof nb, "%zu", n);
-		what = fmt(query[0] ? ngettext("the {n} filtered session of {d}{w}", "the {n} filtered sessions of {d}{w}", n)
+		char *what = fmt(query[0] ? ngettext("the {n} filtered session of {d}{w}", "the {n} filtered sessions of {d}{w}", n)
 				     : ngettext("the {n} session of {d}{w}", "the {n} sessions of {d}{w}", n),
 			   "n", nb, "d", g->cwd, "w", warn, NULL);
-		free(warn);
+		q = fmt(_("Delete {what} and its data?"), "what", what, NULL);
+		free(warn); free(what);
 	} else {
 		ss = xmalloc(sizeof *ss);
 		ss[n++] = r->s;
-		char *nm = oneline(r->s->name);
-		wchar_t *w = to_wide(nm);
-		if (wcslen(w) > 50) w[50] = 0;
-		what = xasprintf("«%ls»%s", w, now - r->s->mtime < ACTIVE_SECS ? _(" (ACTIVE <2 min ago)") : "");
-		free(nm); free(w);
+		q = xstrdup(_("Delete this session and its data?"));
 	}
-	char *q = fmt(_("Delete {what} and its data?"), "what", what, NULL);
 	size_t nopen = 0, busy = 0;
 	for (size_t i = 0; i < n; i++) {
 		client c;
@@ -520,15 +619,20 @@ static void ask_delete(void)
 		free(t); free(q);
 		q = more;
 	}
-	int ok = confirm(_("Delete"), q);
-	free(q); free(what);
+	int ok = r->dir ? confirm(_("Delete"), q) : confirm_session(_("Delete"), q, r->s);
+	free(q);
 	if (!ok) { free(ss); return; }
 	if (nopen) draw_message(_("Delete"), _("Closing it…"), NULL, NULL, 0);
 	size_t done = 0;
 	for (size_t i = 0; i < n; i++) {
 		char err[256] = "";
-		if (close_clients(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
-		else if (ss[i]->tool->delete(ss[i], err, sizeof err) == 0) { done++; continue; }
+		if (session_close(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
+		else if (ss[i]->tool->delete(ss[i], err, sizeof err) == 0) {
+			char ignored[256];
+			name_set(ss[i], NULL, ignored, sizeof ignored);
+			done++;
+			continue;
+		}
 		char *m = fmt(_(" Error in {id}: {e}"), "id", ss[i]->id, "e", err, NULL);
 		snprintf(msg, sizeof msg, "%s", m);
 		free(m);
@@ -571,8 +675,8 @@ static int may_open(const session *s)
 	client c;
 	int open, closed = 0;
 	while ((open = find_open(s, &c)) == 1) {
-		if (!confirm(_("Session already open"), c.busy ? _("It is WORKING and would be cut off. Close it and bring it here?")
-							       : _("This session is already open. Close it and bring it here?"))) return 0;
+		if (!confirm_session(_("Session already open"), c.busy ? _("It is WORKING and would be cut off. Close it and bring it here?")
+							       : _("This session is already open. Close it and bring it here?"), s)) return 0;
 		draw_message(_("Session already open"), _("Closing the other one…"), NULL, NULL, 0);
 		if (client_close(&c)) { say(_("It did not close, so nothing was opened"), NULL, NULL); return 0; }
 		closed = 1;
@@ -580,7 +684,7 @@ static int may_open(const session *s)
 	time_t now = time(NULL), last = launched_at(s);
 	if (closed || (open == 0 && now - last >= STARTUP_SECS)) return 1;
 	if (open < 0 && !last && now - s->mtime >= ACTIVE_SECS) return 1;
-	return confirm(_("Session already open"), _("This session seems to be open already. Open it again?"));
+	return confirm_session(_("Session already open"), _("This session seems to be open already. Open it again?"), s);
 }
 
 /* open s, or a new session if NULL, in p (NULL: the default place); returns the command if it is to run in this terminal */
@@ -608,10 +712,52 @@ static void close_session(const session *s)
 	int open = find_open(s, &c);
 	if (open < 0) say(_("Only Claude Code sessions, and on Linux, can be closed from here"), NULL, NULL);
 	else if (!open) say(_("This session is not open"), NULL, NULL);
-	else if (confirm(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"))) {
+	else if (confirm_session(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"), s)) {
 		draw_message(_("Close session"), _("Closing it…"), NULL, NULL, 0);
 		say(client_close(&c) ? _("It did not close") : _("Session closed"), NULL, NULL);
 	}
+}
+
+/* F2: our own name for the session; empty goes back to the client's */
+static void rename_session(const session *s)
+{
+	edit e;
+	char *shown = oneline(s->name), *new = NULL;
+	edit_set(&e, shown);
+	char *old = edit_text(&e);  /* as it fits, to see if it changes */
+	free(shown);
+	while (!new) {
+		int w = COLS - 4 < 76 ? COLS - 4 : 76, y, x, l = 0;
+		draw_list();
+		if (w >= 16 && draw_box(_("Rename session"), w, 3, &y, &x)) put_in(y + 2, x, w, _("Enter done · Esc undo"), 0, 2);
+		else {
+			y = LINES - 1; x = 0; w = COLS - 1;
+			put(y, 0, _("Name:"), A_BOLD, 0);
+			l = cells(_("Name:")) + 1 < w - 4 ? cells(_("Name:")) + 1 : 0;
+		}
+		move(y, put_edit(y, x + l, w - l, &e, A_UNDERLINE));
+		curs_set(1);
+		refresh();
+		wint_t k;
+		int r = get_wch(&k), fn = r == KEY_CODE_YES;
+		if (r == ERR) continue;
+		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') new = edit_text(&e);
+		else if (!fn && k == KEY_ESC) break;
+		else edit_key(&e, fn, k);
+	}
+	curs_set(0);
+	if (new && strcmp(new, old)) {
+		char err[256] = "";
+		if (name_set(s, new, err, sizeof err)) say(_("Could not save the name: {e}"), NULL, err);
+		else reload();
+	}
+	free(old); free(new);
+}
+
+static void any_key(void)
+{
+	wint_t k;
+	while (get_wch(&k) == ERR) ;
 }
 
 static void show_keys(void)
@@ -627,8 +773,24 @@ static void show_keys(void)
 	for (char *p = list; *p; p++) n += *p == '\n';
 	draw_message(_("Keys"), n + 2 <= LINES ? list : all_keys(), NULL, NULL, 0);
 	free(t); free(list);
-	wint_t k;
-	while (get_wch(&k) == ERR) ;
+	any_key();
+}
+
+/* i: what the session or the directory under the cursor is */
+static void show_info(const row *r)
+{
+	char *t = r->dir ? about_dir(&groups[r->g]) : session_about(r->s, 1);
+	/* the last lines go until the rest fits */
+	for (char *cut; COLS >= 16 && LINES > 4 && (cut = strrchr(t, '\n')); *cut = 0) {
+		char **l = wrap(t, COLS - 4 < 64 ? COLS - 4 : 64);
+		int n = 0;
+		while (l[n]) n++;
+		argv_free(l);
+		if (n + 2 <= LINES) break;
+	}
+	draw_message(_("Information"), t, NULL, NULL, 0);
+	free(t);
+	any_key();
 }
 
 /* ~ and paths relative to the starting directory */
@@ -824,6 +986,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 	tools = t;
 	ntools = n;
 	scan_all();
+	names_prune(&all);
 	const char *first = NULL;
 	/* compare real paths: either side may have been reached through a symlink */
 	char *rs = realpath(start, NULL);
@@ -891,6 +1054,8 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 			else while (pos && !rows[pos].dir) pos--;
 		}
 		else if (!fn && k == 'd') ask_delete();
+		else if (!fn && k == 'i') show_info(cur);
+		else if (((fn && k == KEY_F(2)) || (!fn && k == 'e')) && !cur->dir) rename_session(cur->s);
 		else if (!fn && k == 'x' && !cur->dir) close_session(cur->s);
 	}
 	endwin();
