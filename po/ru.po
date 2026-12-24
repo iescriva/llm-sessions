@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:53+0100\n"
+"POT-Creation-Date: 2026-12-24 16:56+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Russian\n"
@@ -96,11 +96,11 @@ msgstr "Для --yes нужен полный id: {id}"
 
 #: src/main.c:200
 msgid ""
-"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 msgstr ""
-"Использование: llm-sessions [-l | --list[=ФОРМАТ]] [-h | --help] [-V | --"
+"Использование: llm-sessions [-l | --list [ФОРМАТ]] [-h | --help] [-V | --"
 "version] [--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
@@ -117,7 +117,7 @@ msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
-"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -l json            the same as a JSON array, with first and last prompt\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -130,7 +130,7 @@ msgstr ""
 "  -l, --list         выводит все сеансы через табуляцию: инструмент, id, "
 "каталог,\n"
 "                     сообщения, размер, дата, заголовок\n"
-"  --list=json        то же в виде массива JSON, с первым и последним "
+"  -l json            то же в виде массива JSON, с первым и последним "
 "сообщением\n"
 "  -d, --delete ID... удаляет сеансы по id, его началу или каталогу (.); "
 "сначала спрашивает\n"
@@ -148,11 +148,7 @@ msgstr ""
 "В списке n начинает новый сеанс в каталоге под курсором, а N — в любом "
 "другом.\n"
 
-#: src/main.c:223
-msgid "Unexpected argument: {id}"
-msgstr "Лишний аргумент: {id}"
-
-#: src/main.c:230
+#: src/main.c:227
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -160,7 +156,7 @@ msgstr ""
 "Сеансы не найдены. Клиент показывается, если его программа есть в PATH, а "
 "сеансы находятся в:"
 
-#: src/main.c:249
+#: src/main.c:246
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Неизвестный формат: {f} (tsv или json)"
 

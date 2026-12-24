@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:53+0100\n"
+"POT-Creation-Date: 2026-12-24 16:56+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Korean\n"
@@ -94,11 +94,11 @@ msgstr "--yes에는 전체 id가 필요합니다: {id}"
 
 #: src/main.c:200
 msgid ""
-"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 msgstr ""
-"사용법: llm-sessions [-l | --list[=형식]] [-h | --help] [-V | --version] "
+"사용법: llm-sessions [-l | --list [형식]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
@@ -115,7 +115,7 @@ msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
-"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -l json            the same as a JSON array, with first and last prompt\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -127,7 +127,7 @@ msgid ""
 msgstr ""
 "  -l, --list         모든 세션을 탭으로 구분해 출력: 도구, id, 디렉터리,\n"
 "                     메시지, 크기, 날짜, 제목\n"
-"  --list=json        같은 내용을 JSON 배열로, 첫 메시지와 마지막 메시지 포"
+"  -l json            같은 내용을 JSON 배열로, 첫 메시지와 마지막 메시지 포"
 "함\n"
 "  -d, --delete ID... id, id 앞부분 또는 디렉터리(.)로 세션 삭제, 먼저 확인"
 "함\n"
@@ -145,11 +145,7 @@ msgstr ""
 "목록에서 n은 커서가 있는 디렉터리에, N은 다른 디렉터리에 새 세션을 시작합니"
 "다.\n"
 
-#: src/main.c:223
-msgid "Unexpected argument: {id}"
-msgstr "예상치 못한 인수: {id}"
-
-#: src/main.c:230
+#: src/main.c:227
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -157,7 +153,7 @@ msgstr ""
 "세션이 없습니다. 프로그램이 PATH에 있고 다음 위치에 세션이 있는 클라이언트만 "
 "표시됩니다:"
 
-#: src/main.c:249
+#: src/main.c:246
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "알 수 없는 형식: {f} (tsv 또는 json)"
 

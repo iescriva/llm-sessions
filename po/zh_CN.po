@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:53+0100\n"
+"POT-Creation-Date: 2026-12-24 16:56+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Chinese (simplified)\n"
@@ -95,11 +95,11 @@ msgstr "--yes 需要完整的 id: {id}"
 
 #: src/main.c:200
 msgid ""
-"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 msgstr ""
-"用法: llm-sessions [-l | --list[=格式]] [-h | --help] [-V | --version] [--] "
+"用法: llm-sessions [-l | --list [格式]] [-h | --help] [-V | --version] [--] "
 "[ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
@@ -114,7 +114,7 @@ msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
-"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -l json            the same as a JSON array, with first and last prompt\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -126,7 +126,7 @@ msgid ""
 msgstr ""
 "  -l, --list         以制表符分隔输出所有会话: 工具、id、目录、\n"
 "                     消息数、大小、日期、标题\n"
-"  --list=json        以 JSON 数组输出同样内容，包含第一条和最后一条消息\n"
+"  -l json            以 JSON 数组输出同样内容，包含第一条和最后一条消息\n"
 "  -d, --delete ID... 按 id、其开头或目录 (.) 删除会话，先询问\n"
 "  --yes              与 --delete 同用: 不询问，需要完整的 id\n"
 "  -h, --help         显示此帮助\n"
@@ -140,17 +140,13 @@ msgid ""
 "in any other.\n"
 msgstr "在列表中，n 在光标所在目录新建会话，N 在其他目录新建会话。\n"
 
-#: src/main.c:223
-msgid "Unexpected argument: {id}"
-msgstr "多余的参数: {id}"
-
-#: src/main.c:230
+#: src/main.c:227
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "未找到会话。仅列出程序在 PATH 中且在以下位置有会话的客户端:"
 
-#: src/main.c:249
+#: src/main.c:246
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "未知格式: {f} (tsv 或 json)"
 

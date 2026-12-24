@@ -197,7 +197,7 @@ int main(int argc, char **argv)
 		return 0;
 	}
 	if (is_opt(opt, "-h", "--help")) {
-		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+		fputs(_("Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"), stdout);
 		char *names = tool_titles(0), *text = fmt(_("Lists the sessions of the LLM command-line clients it finds ({tools}) by directory, to resume or delete them."), "tools", names, NULL), **lines = wrap(text, 80);
 		fputc('\n', stdout);
@@ -206,7 +206,7 @@ int main(int argc, char **argv)
 		argv_free(lines); free(text); free(names);
 		fputs(_("  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
-			"  --list=json        the same as a JSON array, with first and last prompt\n"
+			"  -l json            the same as a JSON array, with first and last prompt\n"
 			"  -d, --delete ID... delete sessions by id, its start or directory (.); asks first\n"
 			"  --yes              with --delete, do not ask; needs the whole ids\n"
 			"  -h, --help         show this help\n"
@@ -218,11 +218,8 @@ int main(int argc, char **argv)
 		license();
 		return 0;
 	}
-	const char *format = is_opt(opt, "-l", "--list") ? "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;
-	if (format && argc > 2) {
-		complain(_("Unexpected argument: {id}"), argv[2], "");
-		return 2;
-	}
+	/* -l FORMAT; options after it are ignored */
+	const char *format = is_opt(opt, "-l", "--list") ? argc > 2 && argv[2][0] != '-' ? argv[2] : "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;
 	const tool *found[nall_tools + 1];
 	size_t n = 0;
 	for (size_t i = 0; i < nall_tools; i++) if (tool_detect(all_tools[i])) found[n++] = all_tools[i];

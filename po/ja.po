@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:53+0100\n"
+"POT-Creation-Date: 2026-12-24 16:56+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -95,11 +95,11 @@ msgstr "--yes には完全な ID が必要です: {id}"
 
 #: src/main.c:200
 msgid ""
-"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 msgstr ""
-"使い方: llm-sessions [-l | --list[=形式]] [-h | --help] [-V | --version] "
+"使い方: llm-sessions [-l | --list [形式]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
@@ -116,7 +116,7 @@ msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
-"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -l json            the same as a JSON array, with first and last prompt\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -129,7 +129,7 @@ msgstr ""
 "  -l, --list         全セッションをタブ区切りで出力: ツール、id、ディレクト"
 "リ、\n"
 "                     メッセージ数、サイズ、日時、タイトル\n"
-"  --list=json        同じ内容を JSON 配列で出力 (最初と最後のメッセージ付"
+"  -l json            同じ内容を JSON 配列で出力 (最初と最後のメッセージ付"
 "き)\n"
 "  -d, --delete ID... id、その先頭部分、またはディレクトリ (.) でセッションを"
 "削除 (確認あり)\n"
@@ -148,11 +148,7 @@ msgstr ""
 "一覧では、n でカーソル位置のディレクトリに、N で別のディレクトリに新しいセッ"
 "ションを開始します。\n"
 
-#: src/main.c:223
-msgid "Unexpected argument: {id}"
-msgstr "不要な引数です: {id}"
-
-#: src/main.c:230
+#: src/main.c:227
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -160,7 +156,7 @@ msgstr ""
 "セッションが見つかりません。プログラムが PATH にあり、次の場所にセッションが"
 "あるクライアントが表示されます:"
 
-#: src/main.c:249
+#: src/main.c:246
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "不明な形式: {f} (tsv または json)"
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:53+0100\n"
+"POT-Creation-Date: 2026-12-24 16:56+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -95,11 +95,11 @@ msgstr "--yes සඳහා සම්පූර්ණ id අවශ්‍යයි:
 
 #: src/main.c:200
 msgid ""
-"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 msgstr ""
-"භාවිතය: llm-sessions [-l | --list[=ආකෘතිය]] [-h | --help] [-V | --version] "
+"භාවිතය: llm-sessions [-l | --list [ආකෘතිය]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
@@ -116,7 +116,7 @@ msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
-"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -l json            the same as a JSON array, with first and last prompt\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -128,7 +128,7 @@ msgid ""
 msgstr ""
 "  -l, --list         සියලු සැසි ටැබ් මගින් වෙන් කර පෙන්වයි: මෙවලම, id, ෆෝල්ඩරය,\n"
 "                     පණිවිඩ, ප්‍රමාණය, දිනය, මාතෘකාව\n"
-"  --list=json        එයම JSON අරාවක් ලෙස, පළමු සහ අවසාන පණිවිඩය සමඟ\n"
+"  -l json            එයම JSON අරාවක් ලෙස, පළමු සහ අවසාන පණිවිඩය සමඟ\n"
 "  -d, --delete ID... id, එහි ආරම්භය හෝ ෆෝල්ඩරය (.) අනුව සැසි මකයි; පළමුව විමසයි\n"
 "  --yes              --delete සමඟ, නොවිමසයි; සම්පූර්ණ id අවශ්‍යයි\n"
 "  -h, --help         මෙම උදව්ව පෙන්වයි\n"
@@ -142,17 +142,13 @@ msgid ""
 "in any other.\n"
 msgstr "ලැයිස්තුවේ n මගින් කර්සරය ඇති නාමාවලියේද N මගින් වෙනත් නාමාවලියකද නව සැසියක් අරඹයි.\n"
 
-#: src/main.c:223
-msgid "Unexpected argument: {id}"
-msgstr "අනපේක්ෂිත තර්කයක්: {id}"
-
-#: src/main.c:230
+#: src/main.c:227
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "සැසි හමු නොවීය. වැඩසටහන PATH හි ඇති සහ මෙහි සැසි ඇති සේවාලාභීන් පෙන්වයි:"
 
-#: src/main.c:249
+#: src/main.c:246
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "නොදන්නා ආකෘතිය: {f} (tsv හෝ json)"
 

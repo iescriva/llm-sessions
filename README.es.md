@@ -58,7 +58,7 @@ Teclas del formulario:
 Opciones:
 
 - `-l`, `--list`: saca todas las sesiones separadas por tabuladores: herramienta, id, directorio, mensajes, tamaño, fecha y título.
-- `--list=json`: lo mismo como array JSON, con el primer y el último mensaje.
+- `-l json`, `--list=json`: lo mismo como array JSON, con el primer y el último mensaje.
 - `-d`, `--delete ID|DIR...`: borra sesiones por su id, por cómo empieza, o las de un directorio (`.`, `~` o con una `/`; no las de los de dentro); si hay varias, primero las lista. Enseña cada una y pregunta; con `--yes` no pregunta, y necesita el id completo, nunca un directorio. Saca los ids borrados; sale con 1 si alguna no se borró.
 - `-h`, `--help`: ayuda.
 - `-V`, `--version`: versión y licencia.

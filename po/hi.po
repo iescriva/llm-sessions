@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:53+0100\n"
+"POT-Creation-Date: 2026-12-24 16:56+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -95,11 +95,11 @@ msgstr "--yes के लिए पूरी id चाहिए: {id}"
 
 #: src/main.c:200
 msgid ""
-"Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
+"Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 msgstr ""
-"उपयोग: llm-sessions [-l | --list[=प्रारूप]] [-h | --help] [-V | --version] "
+"उपयोग: llm-sessions [-l | --list [प्रारूप]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
@@ -116,7 +116,7 @@ msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
-"  --list=json        the same as a JSON array, with first and last prompt\n"
+"  -l json            the same as a JSON array, with first and last prompt\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -128,7 +128,7 @@ msgid ""
 msgstr ""
 "  -l, --list         सभी सत्र टैब से अलग करके दिखाता है: टूल, id, डायरेक्टरी,\n"
 "                     संदेश, आकार, तारीख, शीर्षक\n"
-"  --list=json        वही JSON ऐरे के रूप में, पहले और आखिरी संदेश के साथ\n"
+"  -l json            वही JSON ऐरे के रूप में, पहले और आखिरी संदेश के साथ\n"
 "  -d, --delete ID... id, उसकी शुरुआत या डायरेक्टरी (.) से सत्र हटाता है; पहले पूछता "
 "है\n"
 "  --yes              --delete के साथ, नहीं पूछता; पूरी id चाहिए\n"
@@ -143,11 +143,7 @@ msgid ""
 "in any other.\n"
 msgstr "सूची में n कर्सर वाली निर्देशिका में और N किसी अन्य में नया सत्र शुरू करता है।\n"
 
-#: src/main.c:223
-msgid "Unexpected argument: {id}"
-msgstr "अनपेक्षित आर्गुमेंट: {id}"
-
-#: src/main.c:230
+#: src/main.c:227
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -155,7 +151,7 @@ msgstr ""
 "कोई सत्र नहीं मिला। क्लाइंट तभी दिखता है जब उसका प्रोग्राम PATH में हो और उसके सत्र यहाँ "
 "हों:"
 
-#: src/main.c:249
+#: src/main.c:246
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "अज्ञात प्रारूप: {f} (tsv या json)"
 
