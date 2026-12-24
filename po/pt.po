@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 09:59+0100\n"
+"POT-Creation-Date: 2026-12-24 10:01+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -65,27 +65,39 @@ msgstr "Apagar esta sessão e os seus dados?"
 msgid "It did not close"
 msgstr "Não fechou"
 
-#: src/main.c:102
+#: src/main.c:129
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "Não é um terminal: acrescente --yes para apagar sem perguntar"
 
-#: src/main.c:118
+#: src/main.c:146
+msgid "No sessions in {id}"
+msgstr "Não há sessões em {id}"
+
+#: src/main.c:146
 msgid "No session with id {id}"
 msgstr "Não há nenhuma sessão com id {id}"
 
-#: src/main.c:121
+#: src/main.c:148
+msgid "Sessions in {id}"
+msgstr "Sessões em {id}"
+
+#: src/main.c:148
 msgid "Several sessions have an id starting with {id}"
 msgstr "Há várias sessões cujo id começa por {id}"
 
-#: src/main.c:130
+#: src/main.c:160
+msgid "--yes does not work with a directory: give the ids"
+msgstr "--yes não serve com um diretório: indique os ids"
+
+#: src/main.c:162
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes precisa do id completo: {id}"
 
-#: src/main.c:155
+#: src/main.c:187
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions -d | --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
@@ -96,7 +108,8 @@ msgid ""
 "directory,\n"
 "                     messages, size, date, title\n"
 "  --list=json        the same as a JSON array, with first and last prompt\n"
-"  -d, --delete ID... delete sessions by id, or by its start; asks first\n"
+"  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
+"first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
 "  -h, --help         show this help\n"
 "  -V, --version      show the version and license\n"
@@ -106,7 +119,7 @@ msgid ""
 msgstr ""
 "Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions -d | --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 "\n"
 "Lista por diretório as sessões dos clientes de LLM de terminal que encontra\n"
 "(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI) para "
@@ -117,8 +130,8 @@ msgstr ""
 "                     id, diretório, mensagens, tamanho, data, título\n"
 "  --list=json        o mesmo como array JSON, com a primeira e a última "
 "mensagem\n"
-"  -d, --delete ID... apaga sessões pelo id, ou pelo início dele; pergunta "
-"antes\n"
+"  -d, --delete ID... apaga sessões pelo id, o seu início ou o diretório (.); "
+"pergunta antes\n"
 "  --yes              com --delete, não pergunta; precisa dos ids completos\n"
 "  -h, --help         mostra esta ajuda\n"
 "  -V, --version      mostra a versão e a licença\n"
@@ -126,7 +139,7 @@ msgstr ""
 "Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se "
 "com a.\n"
 
-#: src/main.c:171
+#: src/main.c:203
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -134,7 +147,7 @@ msgstr ""
 "Na lista, n inicia uma sessão nova no diretório do cursor e N em qualquer "
 "outro.\n"
 
-#: src/main.c:181
+#: src/main.c:213
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
@@ -142,7 +155,7 @@ msgstr ""
 "Nenhuma sessão encontrada (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
 "CLI e Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:196
+#: src/main.c:228
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 

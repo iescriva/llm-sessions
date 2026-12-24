@@ -89,7 +89,34 @@ static void complain(const char *msg, const char *id, const char *end)
 	free(m);
 }
 
-/* -d ID... [--yes]; an ID may be the start of several, asked one by one. 0 if all were deleted */
+/* the directory meant by in: "~", "." and ".." resolved even if it no longer exists */
+static char *dir_arg(const char *in)
+{
+	const char *pwd = getenv("PWD");
+	char *cwd = pwd && *pwd == '/' ? xstrdup(pwd) : getcwd(NULL, 0);
+	char *d = in[0] == '~' && (!in[1] || in[1] == '/') ? xasprintf("%s%s", home(), in + 1) : in[0] == '/' ? xstrdup(in) : path_join(cwd ? cwd : "/", in);
+	char *out = xstrdup(d), *save = NULL, *slash;
+	*out = 0;
+	for (char *p = strtok_r(d, "/", &save); p; p = strtok_r(NULL, "/", &save)) {
+		if (!strcmp(p, ".")) continue;
+		if (strcmp(p, "..")) { strcat(out, "/"); strcat(out, p); }
+		else if ((slash = strrchr(out, '/'))) *slash = 0;
+	}
+	if (!*out) strcpy(out, "/");
+	free(d); free(cwd);
+	return out;
+}
+
+static int same_dir(const char *a, const char *b)
+{
+	if (!strcmp(a, b)) return 1;
+	char *ra = realpath(a, NULL), *rb = realpath(b, NULL);
+	int same = ra && rb && !strcmp(ra, rb);
+	free(ra); free(rb);
+	return same;
+}
+
+/* -d ID|DIR... [--yes]; if several match, they are asked one by one. 0 if all were deleted */
 static int delete_sessions(const sessions *ss, char **ids, int n)
 {
 	int yes = 0, rc = 0, count = 0;
@@ -98,7 +125,7 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 		else if (*ids[i] == '-' || !*ids[i]) { count = 0; break; }
 		else count++;
 	}
-	if (!count) { fprintf(stderr, "llm-sessions -d | --delete ID... [--yes]\n"); return 2; }
+	if (!count) { fprintf(stderr, "llm-sessions -d | --delete ID|DIR... [--yes]\n"); return 2; }
 	if (!yes && !isatty(0)) { fprintf(stderr, "%s\n", _("Not a terminal: add --yes to delete without asking")); return 2; }
 	const session **found = xrealloc(NULL, sizeof *found * (ss->n + 1));
 	char *seen = xrealloc(NULL, ss->n + 1);  /* already asked: two IDs may match the same one */
@@ -108,17 +135,17 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 		size_t nf = 0, matches = 0;
 		int exact = 0;
 		if (!strcmp(id, "--yes")) continue;
+		char *dir = strchr(id, '/') || !strcmp(id, ".") || !strcmp(id, "..") || !strcmp(id, "~") ? dir_arg(id) : NULL;
 		for (size_t j = 0; j < ss->n; j++) exact |= !strcmp(ss->v[j]->id, id);
 		for (size_t j = 0; j < ss->n; j++) {
-			if (exact ? strcmp(ss->v[j]->id, id) : strncmp(ss->v[j]->id, id, strlen(id))) continue;
+			if (dir ? !same_dir(ss->v[j]->cwd, dir) : exact ? strcmp(ss->v[j]->id, id) : strncmp(ss->v[j]->id, id, strlen(id))) continue;
 			matches++;
 			if (!seen[j]) found[nf++] = ss->v[j];
 			if (!yes || exact) seen[j] = 1;
 		}
-		if (!matches) { complain(_("No session with id {id}"), id, ""); rc = 1; continue; }
-		if (!nf) continue;
+		if (!matches) complain(dir ? _("No sessions in {id}") : _("No session with id {id}"), dir ? dir : id, "");
 		if (nf > 1) {
-			complain(_("Several sessions have an id starting with {id}"), id, ":");
+			complain(dir ? _("Sessions in {id}") : _("Several sessions have an id starting with {id}"), dir ? dir : id, ":");
 			for (size_t j = 0; j < nf; j++) {
 				char w[32], *name = oneline(found[j]->name);
 				when(found[j]->mtime, w, sizeof w);
@@ -126,6 +153,11 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 				free(name);
 			}
 		}
+		int is_dir_arg = dir != NULL;
+		free(dir);
+		if (!matches) { rc = 1; continue; }
+		if (!nf) continue;
+		if (yes && is_dir_arg) { fprintf(stderr, "%s\n", _("--yes does not work with a directory: give the ids")); rc = 1; continue; }
 		if (yes && nf > 1) { rc = 1; continue; }
 		if (yes && !exact) { complain(_("--yes needs the whole id: {id}"), found[0]->id, ""); rc = 1; continue; }
 		for (size_t j = 0; j < nf; j++) {
@@ -153,7 +185,7 @@ int main(int argc, char **argv)
 	}
 	if (!strcmp(opt, "-h") || !strcmp(opt, "--help")) {
 		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
-			"       llm-sessions -d | --delete ID... [--yes]\n"
+			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 			"\n"
 			"Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex,\n"
 			"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
@@ -162,7 +194,7 @@ int main(int argc, char **argv)
 			"  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
 			"  --list=json        the same as a JSON array, with first and last prompt\n"
-			"  -d, --delete ID... delete sessions by id, or by its start; asks first\n"
+			"  -d, --delete ID... delete sessions by id, its start or directory (.); asks first\n"
 			"  --yes              with --delete, do not ask; needs the whole ids\n"
 			"  -h, --help         show this help\n"
 			"  -V, --version      show the version and license\n"
