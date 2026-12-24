@@ -165,7 +165,7 @@ static char *ncount(const char *one, const char *many, unsigned long n)
 	return fmt(ngettext(one, many, n), "n", buf, NULL);
 }
 
-static void when(double t, char *buf, size_t len)
+void when(double t, char *buf, size_t len)
 {
 	time_t tt = (time_t)t;
 	strftime(buf, len, "%Y-%m-%d %H:%M", localtime(&tt));

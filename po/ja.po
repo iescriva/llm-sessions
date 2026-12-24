@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 09:51+0100\n"
+"POT-Creation-Date: 2026-12-24 09:59+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -43,49 +43,49 @@ msgstr ""
 "これはフリーソフトウェアです: 自由に変更および再配布できます。\n"
 "法律で認められる範囲で、一切の保証はありません。\n"
 
-#: src/main.c:66
-msgid "Several sessions have an id starting with {id}"
-msgstr "{id} で始まる ID のセッションが複数あります"
-
-#: src/main.c:66
-msgid "No session with id {id}"
-msgstr "ID {id} のセッションはありません"
-
-#: src/main.c:82
-msgid "Not a terminal: add --yes to delete without asking"
-msgstr "端末ではありません。確認なしで削除するには --yes を付けてください"
-
-#: src/main.c:88
-msgid "--yes needs the whole id: {id}"
-msgstr "--yes には完全な ID が必要です: {id}"
-
-#: src/main.c:100 src/ui.c:617
+#: src/main.c:63 src/ui.c:617
 msgid "Open in another window, will be closed: {n}"
 msgstr "別のウィンドウで使用中、閉じます: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:104 src/ui.c:462
+#: src/main.c:67 src/ui.c:462
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:104 src/ui.c:477
+#: src/main.c:67 src/ui.c:477
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:105 src/ui.c:605
+#: src/main.c:68 src/ui.c:605
 msgid "Delete this session and its data?"
 msgstr "このセッションと関連データを削除しますか?"
 
-#: src/main.c:112 src/ui.c:629 src/ui.c:717
+#: src/main.c:75 src/ui.c:629 src/ui.c:717
 msgid "It did not close"
 msgstr "閉じませんでした"
 
-#: src/main.c:139
+#: src/main.c:102
+msgid "Not a terminal: add --yes to delete without asking"
+msgstr "端末ではありません。確認なしで削除するには --yes を付けてください"
+
+#: src/main.c:118
+msgid "No session with id {id}"
+msgstr "ID {id} のセッションはありません"
+
+#: src/main.c:121
+msgid "Several sessions have an id starting with {id}"
+msgstr "{id} で始まる ID のセッションが複数あります"
+
+#: src/main.c:130
+msgid "--yes needs the whole id: {id}"
+msgstr "--yes には完全な ID が必要です: {id}"
+
+#: src/main.c:155
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID... [--yes]\n"
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
@@ -96,7 +96,7 @@ msgid ""
 "directory,\n"
 "                     messages, size, date, title\n"
 "  --list=json        the same as a JSON array, with first and last prompt\n"
-"  --delete ID...     delete sessions by id, or by its start; asks first\n"
+"  -d, --delete ID... delete sessions by id, or by its start; asks first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
 "  -h, --help         show this help\n"
 "  -V, --version      show the version and license\n"
@@ -106,7 +106,7 @@ msgid ""
 msgstr ""
 "使い方: llm-sessions [-l | --list[=形式]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID... [--yes]\n"
 "\n"
 "見つかったターミナル用 LLM クライアント (Claude Code, Codex, Gemini CLI, "
 "Antigravity, opencode、Copilot CLI)\n"
@@ -117,7 +117,7 @@ msgstr ""
 "                     メッセージ数、サイズ、日時、タイトル\n"
 "  --list=json        同じ内容を JSON 配列で出力 (最初と最後のメッセージ付"
 "き)\n"
-"  --delete ID...     id またはその先頭部分でセッションを削除 (確認あり)\n"
+"  -d, --delete ID... id またはその先頭部分でセッションを削除 (確認あり)\n"
 "  --yes              --delete と併用: 確認しない (完全な id が必要)\n"
 "  -h, --help         このヘルプを表示\n"
 "  -V, --version      バージョンとライセンスを表示\n"
@@ -125,7 +125,7 @@ msgstr ""
 "ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できま"
 "す。\n"
 
-#: src/main.c:155
+#: src/main.c:171
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -133,7 +133,7 @@ msgstr ""
 "一覧では、n でカーソル位置のディレクトリに、N で別のディレクトリに新しいセッ"
 "ションを開始します。\n"
 
-#: src/main.c:165
+#: src/main.c:181
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
@@ -141,7 +141,7 @@ msgstr ""
 "セッションが見つかりません (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
 "CLI と Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:180
+#: src/main.c:196
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "不明な形式: {f} (tsv または json)"
 

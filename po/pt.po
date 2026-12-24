@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 09:51+0100\n"
+"POT-Creation-Date: 2026-12-24 09:59+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -43,49 +43,49 @@ msgstr ""
 "Isto é software livre: é livre de o alterar e redistribuir.\n"
 "NÃO há QUALQUER GARANTIA, na medida permitida por lei.\n"
 
-#: src/main.c:66
-msgid "Several sessions have an id starting with {id}"
-msgstr "Há várias sessões cujo id começa por {id}"
-
-#: src/main.c:66
-msgid "No session with id {id}"
-msgstr "Não há nenhuma sessão com id {id}"
-
-#: src/main.c:82
-msgid "Not a terminal: add --yes to delete without asking"
-msgstr "Não é um terminal: acrescente --yes para apagar sem perguntar"
-
-#: src/main.c:88
-msgid "--yes needs the whole id: {id}"
-msgstr "--yes precisa do id completo: {id}"
-
-#: src/main.c:100 src/ui.c:617
+#: src/main.c:63 src/ui.c:617
 msgid "Open in another window, will be closed: {n}"
 msgstr "Abertas noutra janela, serão fechadas: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:104 src/ui.c:462
+#: src/main.c:67 src/ui.c:462
 msgid "yY"
 msgstr "sS"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:104 src/ui.c:477
+#: src/main.c:67 src/ui.c:477
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:105 src/ui.c:605
+#: src/main.c:68 src/ui.c:605
 msgid "Delete this session and its data?"
 msgstr "Apagar esta sessão e os seus dados?"
 
-#: src/main.c:112 src/ui.c:629 src/ui.c:717
+#: src/main.c:75 src/ui.c:629 src/ui.c:717
 msgid "It did not close"
 msgstr "Não fechou"
 
-#: src/main.c:139
+#: src/main.c:102
+msgid "Not a terminal: add --yes to delete without asking"
+msgstr "Não é um terminal: acrescente --yes para apagar sem perguntar"
+
+#: src/main.c:118
+msgid "No session with id {id}"
+msgstr "Não há nenhuma sessão com id {id}"
+
+#: src/main.c:121
+msgid "Several sessions have an id starting with {id}"
+msgstr "Há várias sessões cujo id começa por {id}"
+
+#: src/main.c:130
+msgid "--yes needs the whole id: {id}"
+msgstr "--yes precisa do id completo: {id}"
+
+#: src/main.c:155
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID... [--yes]\n"
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
@@ -96,7 +96,7 @@ msgid ""
 "directory,\n"
 "                     messages, size, date, title\n"
 "  --list=json        the same as a JSON array, with first and last prompt\n"
-"  --delete ID...     delete sessions by id, or by its start; asks first\n"
+"  -d, --delete ID... delete sessions by id, or by its start; asks first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
 "  -h, --help         show this help\n"
 "  -V, --version      show the version and license\n"
@@ -106,7 +106,7 @@ msgid ""
 msgstr ""
 "Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID... [--yes]\n"
 "\n"
 "Lista por diretório as sessões dos clientes de LLM de terminal que encontra\n"
 "(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI) para "
@@ -117,7 +117,7 @@ msgstr ""
 "                     id, diretório, mensagens, tamanho, data, título\n"
 "  --list=json        o mesmo como array JSON, com a primeira e a última "
 "mensagem\n"
-"  --delete ID...     apaga sessões pelo id, ou pelo início dele; pergunta "
+"  -d, --delete ID... apaga sessões pelo id, ou pelo início dele; pergunta "
 "antes\n"
 "  --yes              com --delete, não pergunta; precisa dos ids completos\n"
 "  -h, --help         mostra esta ajuda\n"
@@ -126,7 +126,7 @@ msgstr ""
 "Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se "
 "com a.\n"
 
-#: src/main.c:155
+#: src/main.c:171
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -134,7 +134,7 @@ msgstr ""
 "Na lista, n inicia uma sessão nova no diretório do cursor e N em qualquer "
 "outro.\n"
 
-#: src/main.c:165
+#: src/main.c:181
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
@@ -142,7 +142,7 @@ msgstr ""
 "Nenhuma sessão encontrada (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
 "CLI e Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:180
+#: src/main.c:196
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 

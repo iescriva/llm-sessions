@@ -59,7 +59,7 @@ Options:
 
 - `-l`, `--list`: print every session, tab-separated: tool, id, directory, messages, size, date, title.
 - `--list=json`: the same as a JSON array, with the first and last prompt.
-- `--delete ID...`: delete sessions by id, or by the start of it if only one matches. Shows each one and asks; `--yes` does not ask, and needs the whole id. Prints the ids deleted; exits with 1 if any was not.
+- `-d`, `--delete ID...`: delete sessions by id, or by the start of it; if several match, it lists them first. Shows each one and asks; `--yes` does not ask, and needs the whole id. Prints the ids deleted; exits with 1 if any was not.
 - `-h`, `--help`: help.
 - `-V`, `--version`: version and license.
 

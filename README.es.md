@@ -59,7 +59,7 @@ Opciones:
 
 - `-l`, `--list`: saca todas las sesiones separadas por tabuladores: herramienta, id, directorio, mensajes, tamaño, fecha y título.
 - `--list=json`: lo mismo como array JSON, con el primer y el último mensaje.
-- `--delete ID...`: borra sesiones por su id, o por cómo empieza si solo coincide una. Enseña cada una y pregunta; con `--yes` no pregunta, y necesita el id completo. Saca los ids borrados; sale con 1 si alguna no se borró.
+- `-d`, `--delete ID...`: borra sesiones por su id, o por cómo empieza; si hay varias, primero las lista. Enseña cada una y pregunta; con `--yes` no pregunta, y necesita el id completo. Saca los ids borrados; sale con 1 si alguna no se borró.
 - `-h`, `--help`: ayuda.
 - `-V`, `--version`: versión y licencia.
 

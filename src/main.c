@@ -51,73 +51,89 @@ static char *locale_dir(void)
 	return xstrdup(LOCALEDIR);
 }
 
-/* the only session with that id, or whose id starts so; NULL, said why, if none or several */
-static session *by_id(const sessions *ss, const char *id)
+/* asks unless yes; 0 if deleted */
+static int delete_one(const session *s, int yes)
 {
-	session *found = NULL;
-	size_t n = 0, exact = 0;
-	for (size_t i = 0; i < ss->n; i++) {
-		if (strncmp(ss->v[i]->id, id, strlen(id))) continue;
-		int same = !strcmp(ss->v[i]->id, id);
-		if (same ? !exact++ : !exact) found = ss->v[i];
-		n++;
+	if (!yes) {
+		char *t = session_about(s, 1);
+		client c;
+		printf("%s\n", t);
+		free(t);
+		if (s->tool->find_open && s->tool->find_open(s, &c) == 1) {
+			char *m = fmt(_("Open in another window, will be closed: {n}"), "n", "1", NULL);
+			printf("%s\n", m);
+			free(m);
+		}
+		wchar_t *y = to_wide(_("yY")), *no = to_wide(_("nN"));
+		printf("%s [%lc/%lc] ", _("Delete this session and its data?"), (wint_t)y[0], (wint_t)no[1]);
+		free(y); free(no);
+		fflush(stdout);
+		wchar_t a[64];
+		if (!fgetws(a, 64, stdin) || !is_yes(a[0])) return 1;
 	}
-	if (exact == 1 || (n == 1 && *id)) return found;
-	char *m = fmt(n ? _("Several sessions have an id starting with {id}") : _("No session with id {id}"), "id", id, NULL);
-	fprintf(stderr, "%s\n", m);
-	free(m);
-	return NULL;
+	char err[256] = "", ignored[256];
+	if (session_close(s)) snprintf(err, sizeof err, "%s", _("It did not close"));
+	else if (!s->tool->delete(s, err, sizeof err)) {
+		name_set(s, NULL, ignored, sizeof ignored);
+		printf("%s\n", s->id);
+		return 0;
+	}
+	fprintf(stderr, "%s: %s\n", s->id, err);
+	return 1;
 }
 
-/* --delete ID... [--yes]; 0 if all were deleted */
+static void complain(const char *msg, const char *id, const char *end)
+{
+	char *m = fmt(msg, "id", id, NULL);
+	fprintf(stderr, "%s%s\n", m, end);
+	free(m);
+}
+
+/* -d ID... [--yes]; an ID may be the start of several, asked one by one. 0 if all were deleted */
 static int delete_sessions(const sessions *ss, char **ids, int n)
 {
 	int yes = 0, rc = 0, count = 0;
 	for (int i = 0; i < n; i++) {
 		if (!strcmp(ids[i], "--yes")) yes = 1;
-		else if (*ids[i] == '-') { count = 0; break; }
+		else if (*ids[i] == '-' || !*ids[i]) { count = 0; break; }
 		else count++;
 	}
-	if (!count) { fprintf(stderr, "llm-sessions --delete ID... [--yes]\n"); return 2; }
+	if (!count) { fprintf(stderr, "llm-sessions -d | --delete ID... [--yes]\n"); return 2; }
 	if (!yes && !isatty(0)) { fprintf(stderr, "%s\n", _("Not a terminal: add --yes to delete without asking")); return 2; }
+	const session **found = xrealloc(NULL, sizeof *found * (ss->n + 1));
+	char *seen = xrealloc(NULL, ss->n + 1);  /* already asked: two IDs may match the same one */
+	memset(seen, 0, ss->n + 1);
 	for (int i = 0; i < n; i++) {
-		if (!strcmp(ids[i], "--yes")) continue;
-		session *s = by_id(ss, ids[i]);
-		if (!s) { rc = 1; continue; }
-		if (yes && strcmp(s->id, ids[i])) {
-			char *m = fmt(_("--yes needs the whole id: {id}"), "id", s->id, NULL);
-			fprintf(stderr, "%s\n", m);
-			free(m);
-			rc = 1;
-			continue;
+		const char *id = ids[i];
+		size_t nf = 0, matches = 0;
+		int exact = 0;
+		if (!strcmp(id, "--yes")) continue;
+		for (size_t j = 0; j < ss->n; j++) exact |= !strcmp(ss->v[j]->id, id);
+		for (size_t j = 0; j < ss->n; j++) {
+			if (exact ? strcmp(ss->v[j]->id, id) : strncmp(ss->v[j]->id, id, strlen(id))) continue;
+			matches++;
+			if (!seen[j]) found[nf++] = ss->v[j];
+			if (!yes || exact) seen[j] = 1;
 		}
-		if (!yes) {
-			char *t = session_about(s, 1);
-			client c;
-			printf("%s\n", t);
-			free(t);
-			if (s->tool->find_open && s->tool->find_open(s, &c) == 1) {
-				char *m = fmt(_("Open in another window, will be closed: {n}"), "n", "1", NULL);
-				printf("%s\n", m);
-				free(m);
+		if (!matches) { complain(_("No session with id {id}"), id, ""); rc = 1; continue; }
+		if (!nf) continue;
+		if (nf > 1) {
+			complain(_("Several sessions have an id starting with {id}"), id, ":");
+			for (size_t j = 0; j < nf; j++) {
+				char w[32], *name = oneline(found[j]->name);
+				when(found[j]->mtime, w, sizeof w);
+				fprintf(stderr, "  %s  %s  [%s] %s · %s\n", found[j]->id, w, found[j]->tool->name, found[j]->cwd, name);
+				free(name);
 			}
-			wchar_t *y = to_wide(_("yY")), *no = to_wide(_("nN"));
-			printf("%s [%lc/%lc] ", _("Delete this session and its data?"), (wint_t)y[0], (wint_t)no[1]);
-			free(y); free(no);
-			fflush(stdout);
-			wchar_t a[64];
-			if (!fgetws(a, 64, stdin) || !is_yes(a[0])) { rc = 1; continue; }
 		}
-		char err[256] = "", ignored[256];
-		if (session_close(s)) snprintf(err, sizeof err, "%s", _("It did not close"));
-		else if (!s->tool->delete(s, err, sizeof err)) {
-			name_set(s, NULL, ignored, sizeof ignored);
-			printf("%s\n", s->id);
-			continue;
+		if (yes && nf > 1) { rc = 1; continue; }
+		if (yes && !exact) { complain(_("--yes needs the whole id: {id}"), found[0]->id, ""); rc = 1; continue; }
+		for (size_t j = 0; j < nf; j++) {
+			if (!yes && nf > 1) printf("\n(%zu/%zu)\n", j + 1, nf);
+			rc |= delete_one(found[j], yes);
 		}
-		fprintf(stderr, "%s: %s\n", s->id, err);
-		rc = 1;
 	}
+	free(found); free(seen);
 	return rc;
 }
 
@@ -137,7 +153,7 @@ int main(int argc, char **argv)
 	}
 	if (!strcmp(opt, "-h") || !strcmp(opt, "--help")) {
 		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
-			"       llm-sessions --delete ID... [--yes]\n"
+			"       llm-sessions -d | --delete ID... [--yes]\n"
 			"\n"
 			"Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex,\n"
 			"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
@@ -146,7 +162,7 @@ int main(int argc, char **argv)
 			"  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
 			"  --list=json        the same as a JSON array, with first and last prompt\n"
-			"  --delete ID...     delete sessions by id, or by its start; asks first\n"
+			"  -d, --delete ID... delete sessions by id, or by its start; asks first\n"
 			"  --yes              with --delete, do not ask; needs the whole ids\n"
 			"  -h, --help         show this help\n"
 			"  -V, --version      show the version and license\n"
@@ -166,7 +182,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	const char *format = !strcmp(opt, "-l") || !strcmp(opt, "--list") ? "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;
-	if (!strcmp(opt, "--delete")) {
+	if (!strcmp(opt, "-d") || !strcmp(opt, "--delete")) {
 		sessions ss = {0};
 		for (size_t i = 0; i < n; i++) found[i]->scan(&ss);
 		names_apply(&ss);

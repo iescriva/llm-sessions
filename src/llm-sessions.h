@@ -116,6 +116,7 @@ int launch_window(const place *p, const char *name, char **cmd, const char *cwd,
 
 /* ui.c */
 int is_yes(wint_t c);
+void when(double t, char *buf, size_t len);
 char *session_about(const session *s, int more);
 int session_close(const session *s);
 /* returns the command to run in this terminal and its directory, or NULL to just quit */

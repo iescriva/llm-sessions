@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 09:51+0100\n"
+"POT-Creation-Date: 2026-12-24 09:59+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Estonian\n"
@@ -43,49 +43,49 @@ msgstr ""
 "See on vaba tarkvara: võite seda muuta ja levitada.\n"
 "GARANTII PUUDUB seadusega lubatud ulatuses.\n"
 
-#: src/main.c:66
-msgid "Several sessions have an id starting with {id}"
-msgstr "Mitme seansi id algab järgmiselt: {id}"
-
-#: src/main.c:66
-msgid "No session with id {id}"
-msgstr "Seanssi id-ga {id} pole"
-
-#: src/main.c:82
-msgid "Not a terminal: add --yes to delete without asking"
-msgstr "See pole terminal: küsimata kustutamiseks lisa --yes"
-
-#: src/main.c:88
-msgid "--yes needs the whole id: {id}"
-msgstr "--yes vajab täielikku id-d: {id}"
-
-#: src/main.c:100 src/ui.c:617
+#: src/main.c:63 src/ui.c:617
 msgid "Open in another window, will be closed: {n}"
 msgstr "Avatud teises aknas, suletakse: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:104 src/ui.c:462
+#: src/main.c:67 src/ui.c:462
 msgid "yY"
 msgstr "jJ"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:104 src/ui.c:477
+#: src/main.c:67 src/ui.c:477
 msgid "nN"
 msgstr "eE"
 
-#: src/main.c:105 src/ui.c:605
+#: src/main.c:68 src/ui.c:605
 msgid "Delete this session and its data?"
 msgstr "Kas kustutada see seanss ja selle andmed?"
 
-#: src/main.c:112 src/ui.c:629 src/ui.c:717
+#: src/main.c:75 src/ui.c:629 src/ui.c:717
 msgid "It did not close"
 msgstr "See ei sulgunud"
 
-#: src/main.c:139
+#: src/main.c:102
+msgid "Not a terminal: add --yes to delete without asking"
+msgstr "See pole terminal: küsimata kustutamiseks lisa --yes"
+
+#: src/main.c:118
+msgid "No session with id {id}"
+msgstr "Seanssi id-ga {id} pole"
+
+#: src/main.c:121
+msgid "Several sessions have an id starting with {id}"
+msgstr "Mitme seansi id algab järgmiselt: {id}"
+
+#: src/main.c:130
+msgid "--yes needs the whole id: {id}"
+msgstr "--yes vajab täielikku id-d: {id}"
+
+#: src/main.c:155
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID... [--yes]\n"
 "\n"
 "Lists the sessions of the LLM command-line clients it finds (Claude Code, "
 "Codex,\n"
@@ -96,7 +96,7 @@ msgid ""
 "directory,\n"
 "                     messages, size, date, title\n"
 "  --list=json        the same as a JSON array, with first and last prompt\n"
-"  --delete ID...     delete sessions by id, or by its start; asks first\n"
+"  -d, --delete ID... delete sessions by id, or by its start; asks first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
 "  -h, --help         show this help\n"
 "  -V, --version      show the version and license\n"
@@ -106,7 +106,7 @@ msgid ""
 msgstr ""
 "Kasutus: llm-sessions [-l | --list[=VORMING]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
-"       llm-sessions --delete ID... [--yes]\n"
+"       llm-sessions -d | --delete ID... [--yes]\n"
 "\n"
 "Loetleb kataloogide kaupa leitud terminali LLM-klientide seansid\n"
 "(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI), et "
@@ -116,14 +116,14 @@ msgstr ""
 "tööriist,\n"
 "                     id, kataloog, sõnumid, suurus, kuupäev, pealkiri\n"
 "  --list=json        sama JSON-massiivina, koos esimese ja viimase sõnumiga\n"
-"  --delete ID...     kustutab seansse id või selle alguse järgi; küsib enne\n"
+"  -d, --delete ID... kustutab seansse id või selle alguse järgi; küsib enne\n"
 "  --yes              koos valikuga --delete ei küsi; vajab täielikke id-sid\n"
 "  -h, --help         näitab seda abi\n"
 "  -V, --version      näitab versiooni ja litsentsi\n"
 "\n"
 "ARGS antakse seansi jätkamisel tööriistale edasi; loendis muudab neid a.\n"
 
-#: src/main.c:155
+#: src/main.c:171
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -131,7 +131,7 @@ msgstr ""
 "Loendis alustab n uut seanssi kursori all olevas kataloogis ja N mis tahes "
 "muus.\n"
 
-#: src/main.c:165
+#: src/main.c:181
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
@@ -139,7 +139,7 @@ msgstr ""
 "Seansse ei leitud (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI ja "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:180
+#: src/main.c:196
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Tundmatu vorming: {f} (tsv või json)"
 
