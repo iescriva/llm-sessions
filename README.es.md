@@ -16,7 +16,22 @@ Las releases traen también binarios listos: uno estático para Linux x86_64 y o
 
 Windows: no funciona de forma nativa; usa el binario de Linux dentro de WSL (ve las sesiones de los clientes instalados en WSL).
 
-Teclas: ↑↓ jk · RePág/AvPág Inicio/Fin · →/Enter abrir · ← cerrar · Enter sobre una sesión la retoma en su directorio (pregunta antes si parece que ya está abierta; con Claude Code en Linux ofrece cerrar la otra y traerla aquí, perdiendo lo que hubiera escrito sin enviar) · n sesión nueva en el directorio bajo el cursor · N lo mismo, escribiendo antes el directorio · d borrar (una sesión, o todas las de un directorio; con Claude Code en Linux, las abiertas se cierran antes) · x cerrar una sesión abierta en otra ventana (Claude Code en Linux) · / filtrar · Esc quitar filtro · t herramienta · s ordenar (actividad o A–Z) · a editar los argumentos para la herramienta · r recargar · ? o F1 todas las teclas · q salir.
+Teclas:
+
+- `↑` `↓` o `j` `k`, `RePág` `AvPág`, `Inicio` `Fin`: moverse.
+- `→` o `Enter`: abrir un directorio; `←`: cerrarlo.
+- `Enter` sobre una sesión: retomarla en su directorio. Si parece que ya está abierta, pregunta antes; con Claude Code en Linux ofrece cerrar la otra y traerla aquí (se pierde lo que hubiera escrito sin enviar).
+- `n`: sesión nueva en el directorio bajo el cursor.
+- `N`: lo mismo, escribiendo antes el directorio.
+- `d`: borrar una sesión, o todas las de un directorio. Con Claude Code en Linux, las abiertas se cierran antes.
+- `x`: cerrar una sesión abierta en otra ventana (Claude Code en Linux).
+- `/`: filtrar; `Esc`: quitar el filtro.
+- `t`: cambiar la herramienta que se muestra.
+- `s`: ordenar por actividad o A–Z.
+- `a`: editar los argumentos para la herramienta.
+- `r`: recargar.
+- `?` o `F1`: todas las teclas.
+- `q`: salir.
 
 Las sesiones se abren en una ventana nueva y la lista se queda: una ventana de tmux o screen si estás dentro de uno, y si no un terminal gráfico (el que estés usando, si lo conoce: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). En los demás casos (consola pura, SSH o macOS, fuera de tmux y screen) la herramienta sustituye a la lista en el mismo terminal.
 

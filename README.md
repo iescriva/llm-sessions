@@ -16,7 +16,22 @@ Releases also carry ready-made binaries: a static one for x86_64 Linux, and one 
 
 Windows: not supported natively; use the Linux binary inside WSL (it sees the sessions of the clients installed in WSL).
 
-Keys: ↑↓ jk · PgUp/PgDn Home/End · →/Enter open · ← close · Enter on a session resumes it in its directory (asks first if it seems to be open already; with Claude Code on Linux, offers to close the other one and bring it here, losing any text typed there and not sent) · n new session in the directory under the cursor · N the same, typing the directory first · d delete (a session, or every session of a directory; open ones are closed first, with Claude Code on Linux) · x close a session open in another window (Claude Code on Linux) · / filter · Esc clear · t tool · s sort (activity or A–Z) · a edit the arguments for the tool · r reload · ? or F1 all the keys · q quit.
+Keys:
+
+- `↑` `↓` or `j` `k`, `PgUp` `PgDn`, `Home` `End`: move.
+- `→` or `Enter`: open a directory; `←`: close it.
+- `Enter` on a session: resume it in its directory. If it seems to be open already, it asks first; with Claude Code on Linux, it offers to close the other one and bring it here (any text typed there and not sent is lost).
+- `n`: new session in the directory under the cursor.
+- `N`: the same, typing the directory first.
+- `d`: delete a session, or every session of a directory. With Claude Code on Linux, open ones are closed first.
+- `x`: close a session open in another window (Claude Code on Linux).
+- `/`: filter; `Esc`: clear the filter.
+- `t`: change the tool shown.
+- `s`: sort by activity or A–Z.
+- `a`: edit the arguments for the tool.
+- `r`: reload.
+- `?` or `F1`: all the keys.
+- `q`: quit.
 
 Sessions open in a new window, and the list stays: a tmux or screen window when inside one, else a graphical terminal (the one in use if it is known: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). Otherwise (plain console, SSH or macOS, outside tmux and screen) the tool replaces the list in the same terminal.
 
