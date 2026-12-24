@@ -29,25 +29,38 @@ static const struct { const char *hint, *prog, *cmd; } terminals[] = {
 };
 #define NTERMS (sizeof terminals / sizeof *terminals)
 
-/* the command that opens a window, to be followed by what runs in it; NULL if there is none */
-static char **window_cmd(const char *name)
+static place found[NTERMS * 2 + 4];
+static size_t nfound;
+
+static void add(const char *label, const char *cmd, const char *title, int here)
+{
+	for (size_t i = 0; i < nfound; i++) if (!strcmp(found[i].label, label)) return;
+	found[nfound++] = (place){ label, cmd, title, here };
+}
+
+/* where a tool can be opened, the default first */
+size_t launch_places(const place **out)
 {
 	const char *own = getenv("LLM_SESSIONS_TERMINAL");
-	if (own) {
-		char **v = split_args(own);
-		if (v[0]) return v;
-		free(v);
-		return NULL;  /* set but empty: always use this terminal */
+	int tmux = nz(getenv("TMUX")) && in_path("tmux"), screen = nz(getenv("STY")) && in_path("screen");
+	nfound = 0;
+	if (own && own[strspn(own, " \t")]) add(own, own, NULL, 0);
+	else if (own) add(_("this terminal"), "", NULL, 1);  /* set but empty */
+	if (tmux) add("tmux", "tmux new-window", "-n", 0);
+	if (screen) add("screen", "screen", "-t", 0);
+	/* over SSH a forwarded DISPLAY is not this machine's desktop */
+	if ((nz(getenv("WAYLAND_DISPLAY")) || nz(getenv("DISPLAY"))) && !nz(getenv("SSH_CONNECTION")))
+		for (int hinted = 1; hinted >= 0; hinted--)
+			for (size_t i = 0; i < NTERMS; i++)
+				if ((!hinted || (terminals[i].hint && nz(getenv(terminals[i].hint)))) && in_path(terminals[i].prog))
+					add(terminals[i].prog, terminals[i].cmd, NULL, 0);
+	add(_("this terminal"), "", NULL, 1);
+	if (!tmux && !screen) {  /* one inside the other only confuses */
+		if (in_path("tmux")) add(_("tmux, in this terminal"), "tmux new-session", "-n", 1);
+		if (in_path("screen")) add(_("screen, in this terminal"), "screen", "-t", 1);
 	}
-	if (nz(getenv("TMUX")) && in_path("tmux")) return argv_new("tmux", "new-window", "-n", name, NULL);
-	if (nz(getenv("STY")) && in_path("screen")) return argv_new("screen", "-t", name, NULL);
-	if (!nz(getenv("WAYLAND_DISPLAY")) && !nz(getenv("DISPLAY"))) return NULL;
-	if (nz(getenv("SSH_CONNECTION"))) return NULL;  /* a forwarded DISPLAY is not this machine's desktop */
-	for (size_t i = 0; i < NTERMS; i++)
-		if (terminals[i].hint && nz(getenv(terminals[i].hint)) && in_path(terminals[i].prog)) return split_args(terminals[i].cmd);
-	for (size_t i = 0; i < NTERMS; i++)
-		if (in_path(terminals[i].prog)) return split_args(terminals[i].cmd);
-	return NULL;
+	*out = found;
+	return nfound;
 }
 
 static size_t count(char **v) { size_t n = 0; while (v[n]) n++; return n; }
@@ -102,13 +115,19 @@ int client_close(const client *c)
 	return -1;
 }
 
-/* run cmd in a new window (name: its title in tmux and screen): 1 opened, 0 no way to open one here, -1 failed (see err) */
-int launch_window(const char *name, char **cmd, const char *cwd, char *err, size_t errlen)
+/* what opens cmd in p, name being its title in tmux and screen; takes over cmd */
+char **place_cmd(const place *p, const char *name, char **cmd)
 {
-	char **win = window_cmd(name);
-	if (!win) return 0;
+	char **v = split_args(p->cmd);
+	if (p->title) v = join(v, argv_new(p->title, name, NULL));
+	return join(v, cmd);
+}
+
+/* run cmd in a new window: 1 opened, -1 failed (see err) */
+int launch_window(const place *p, const char *name, char **cmd, const char *cwd, char *err, size_t errlen)
+{
 	/* keeps the window open on failure, so the error can be read (130 = Ctrl-C, 143 = closed from the list) */
-	char **v = join(win, argv_new("sh", "-c",
+	char **v = place_cmd(p, name, argv_new("sh", "-c",
 		"m=$1; shift; \"$@\"; s=$?; if [ $s -ne 0 ] && [ $s -ne 130 ] && [ $s -ne 143 ]; then printf '\\n%s (%s)' \"$m\" $s; read -r _; fi",
 		"sh", _("It ended with an error; press Enter to close"), NULL));
 	size_t n = count(v), nc = count(cmd);
