@@ -156,14 +156,8 @@ msgid "Unknown format: {f} (tsv or json)"
 msgstr "अज्ञात प्रारूप: {f} (tsv या json)"
 
 #: src/ui.c:184
-msgid ""
-"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
-"rename · i info · d delete · x close session · / filter · t tool · s sort · "
-"a args · r reload · q quit"
-msgstr ""
-"↑↓ चलें · →/Enter खोलें · ← बंद करें · सत्र पर Enter फिर से शुरू · n/N नया · F2/e नाम "
-"बदलें · i जानकारी · d हटाएँ · x सत्र बंद करें · / फ़िल्टर · t टूल · s क्रम · a तर्क · r "
-"फिर से लोड · q बाहर"
+msgid "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · Esc close box · q quit"
+msgstr "↑↓ चलें · →/Enter खोलें · ← बंद करें · सत्र पर Enter फिर से शुरू · n/N नया · F2/e नाम बदलें · i जानकारी · d हटाएँ · x सत्र बंद करें · / फ़िल्टर · t टूल · s क्रम · a तर्क · r फिर से लोड · Esc बॉक्स बंद करें · q बाहर"
 
 #: src/ui.c:192 src/ui.c:194
 msgid "?/F1 keys"

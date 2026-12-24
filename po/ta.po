@@ -159,14 +159,8 @@ msgid "Unknown format: {f} (tsv or json)"
 msgstr "தெரியாத வடிவம்: {f} (tsv அல்லது json)"
 
 #: src/ui.c:184
-msgid ""
-"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
-"rename · i info · d delete · x close session · / filter · t tool · s sort · "
-"a args · r reload · q quit"
-msgstr ""
-"↑↓ நகர் · →/Enter திற · ← மூடு · அமர்வில் Enter தொடர் · n/N புதிய · F2/e பெயர் "
-"மாற்று · i தகவல் · d நீக்கு · x அமர்வை மூடு · / வடிகட்டு · t கருவி · s வரிசை · a "
-"அளவுருக்கள் · r மீளேற்று · q வெளியேறு"
+msgid "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · Esc close box · q quit"
+msgstr "↑↓ நகர் · →/Enter திற · ← மூடு · அமர்வில் Enter தொடர் · n/N புதிய · F2/e பெயர் மாற்று · i தகவல் · d நீக்கு · x அமர்வை மூடு · / வடிகட்டு · t கருவி · s வரிசை · a அளவுருக்கள் · r மீளேற்று · Esc பெட்டியை மூடு · q வெளியேறு"
 
 #: src/ui.c:192 src/ui.c:194
 msgid "?/F1 keys"

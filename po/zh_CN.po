@@ -151,14 +151,8 @@ msgid "Unknown format: {f} (tsv or json)"
 msgstr "未知格式: {f} (tsv 或 json)"
 
 #: src/ui.c:184
-msgid ""
-"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
-"rename · i info · d delete · x close session · / filter · t tool · s sort · "
-"a args · r reload · q quit"
-msgstr ""
-"↑↓ 移动 · →/Enter 展开 · ← 收起 · 在会话上 Enter 恢复 · n/N 新建 · F2/e 重命"
-"名 · i 信息 · d 删除 · x 关闭会话 · / 筛选 · t 工具 · s 排序 · a 参数 · r 刷"
-"新 · q 退出"
+msgid "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · Esc close box · q quit"
+msgstr "↑↓ 移动 · →/Enter 展开 · ← 收起 · 在会话上 Enter 恢复 · n/N 新建 · F2/e 重命名 · i 信息 · d 删除 · x 关闭会话 · / 筛选 · t 工具 · s 排序 · a 参数 · r 刷新 · Esc 关闭对话框 · q 退出"
 
 #: src/ui.c:192 src/ui.c:194
 msgid "?/F1 keys"

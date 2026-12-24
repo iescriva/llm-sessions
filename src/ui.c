@@ -181,7 +181,7 @@ static char *pad_right(const char *s, int width)
 /* every key, separated by " · " */
 static const char *all_keys(void)
 {
-	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · q quit");
+	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · Esc close box · q quit");
 }
 
 /* the keys that fit in width, and how to see the rest */
@@ -779,8 +779,8 @@ static void any_key(void)
    Left: move, look for. Right: sessions, quit. In one column if two do not fit in room. */
 static char *key_list(int room)
 {
-	static const int left[] = { 0, 1, 2, -1, 9, 10, 11, 13 }, right[] = { 3, 4, 12, 5, 6, 8, 7, -1, 14 };
-	enum { NL = sizeof left / sizeof *left, NR = sizeof right / sizeof *right, NKEYS = 15 };
+	static const int left[] = { 0, 1, 2, 14, -1, 9, 10, 11, 13 }, right[] = { 3, 4, 12, 5, 6, 8, 7, -1, 15 };
+	enum { NL = sizeof left / sizeof *left, NR = sizeof right / sizeof *right, NKEYS = 16 };
 	char *t = xstrdup(all_keys()), *k[NKEYS], *list = xstrdup("");
 	int n = 0, wl = 0, wr = 0;
 	for (char *p = t, *e; p; p = e) {

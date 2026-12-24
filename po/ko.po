@@ -158,14 +158,8 @@ msgid "Unknown format: {f} (tsv or json)"
 msgstr "알 수 없는 형식: {f} (tsv 또는 json)"
 
 #: src/ui.c:184
-msgid ""
-"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
-"rename · i info · d delete · x close session · / filter · t tool · s sort · "
-"a args · r reload · q quit"
-msgstr ""
-"↑↓ 이동 · →/Enter 열기 · ← 닫기 · 세션에서 Enter 재개 · n/N 새 세션 · F2/e 이"
-"름 바꾸기 · i 정보 · d 삭제 · x 세션 닫기 · / 필터 · t 도구 · s 정렬 · a 인"
-"수 · r 새로고침 · q 종료"
+msgid "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · Esc close box · q quit"
+msgstr "↑↓ 이동 · →/Enter 열기 · ← 닫기 · 세션에서 Enter 재개 · n/N 새 세션 · F2/e 이름 바꾸기 · i 정보 · d 삭제 · x 세션 닫기 · / 필터 · t 도구 · s 정렬 · a 인수 · r 새로고침 · Esc 상자 닫기 · q 종료"
 
 #: src/ui.c:192 src/ui.c:194
 msgid "?/F1 keys"
