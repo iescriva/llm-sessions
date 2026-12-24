@@ -53,6 +53,7 @@ typedef struct place {
 } place;
 
 /* One per CLI, in its own file in tools/, which ends in REGISTER_TOOL. It is used if its store exists and its program, called as name, is in PATH.
+   Only order, home_var and find_open may be left out.
    delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
 typedef struct tool {
 	const char *name, *title;     /* its program, and what people call it */

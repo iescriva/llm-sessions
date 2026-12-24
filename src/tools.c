@@ -2,6 +2,7 @@
 /* The supported CLIs. Each file in tools/ registers its own, before main() starts. */
 #include "llm-sessions.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -9,9 +10,20 @@
 const tool **all_tools;
 size_t nall_tools;
 
+/* a mistake in the code of the tool: better at the first start than when the function is called */
+static void check(const tool *t)
+{
+	const char *missing = !t->name ? "name" : !t->title ? "title" : !t->home ? "home" : !t->store ? "store"
+		: !t->scan ? "scan" : !t->delete ? "delete" : !t->resume ? "resume" : NULL;
+	if (!missing) return;
+	fprintf(stderr, "llm-sessions: tool %s has no .%s\n", t->name ? t->name : "?", missing);
+	exit(1);
+}
+
 /* kept by order, then name: link order must not change what the user sees */
 void tool_register(const tool *t)
 {
+	check(t);
 	all_tools = xrealloc(all_tools, sizeof *all_tools * (nall_tools + 1));
 	size_t i = nall_tools++;
 	for (; i && (all_tools[i - 1]->order > t->order || (all_tools[i - 1]->order == t->order && strcmp(all_tools[i - 1]->name, t->name) > 0)); i--)
