@@ -14,9 +14,9 @@ Releases also carry ready-made binaries: a static one for x86_64 Linux, and one 
 
 Windows: not supported natively; use the Linux binary inside WSL (it sees the sessions of the clients installed in WSL).
 
-Keys: ↑↓ jk · PgUp/PgDn Home/End · →/Enter open · ← close · Enter on a session resumes it in its directory (asks first if it seems to be open already; with Claude Code on Linux, offers to close the other one and bring it here, losing any text typed there and not sent) · n new session in the directory under the cursor · N new session in another directory (created if needed) · d delete (a session, or every session of a directory) · / filter · Esc clear · t tool · s sort (activity or A–Z) · a edit the resume arguments · r reload · q quit.
+Keys: ↑↓ jk · PgUp/PgDn Home/End · →/Enter open · ← close · Enter on a session resumes it in its directory (asks first if it seems to be open already; with Claude Code on Linux, offers to close the other one and bring it here, losing any text typed there and not sent) · n new session in the directory under the cursor · N new session in another directory (created if needed) · d delete (a session, or every session of a directory) · / filter · Esc clear · t tool · s sort (activity or A–Z) · a edit the arguments for the tool · r reload · q quit.
 
-Sessions open in a new window, and the list stays: a tmux or screen window when inside one, else a graphical terminal (the one in use if it is known: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). On a plain console, over SSH and on macOS the tool replaces the list in the same terminal.
+Sessions open in a new window, and the list stays: a tmux or screen window when inside one, else a graphical terminal (the one in use if it is known: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). Otherwise (plain console, SSH or macOS, outside tmux and screen) the tool replaces the list in the same terminal.
 
 `LLM_SESSIONS_TERMINAL` sets the command that opens the window (`LLM_SESSIONS_TERMINAL="st -e"`); set but empty, it always uses the same terminal.
 
