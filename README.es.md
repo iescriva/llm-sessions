@@ -1,0 +1,36 @@
+# llm-sessions
+
+[English](README.md)
+
+Lista las sesiones de los clientes de LLM de terminal que encuentra (Claude Code, Codex, Gemini CLI, Antigravity `agy`, opencode, Copilot CLI), agrupadas por directorio en una lista plegable, y permite retomarlas, borrarlas o empezar otras nuevas.
+
+Un cliente solo aparece si su programa (`claude`, `codex`, `gemini`, `agy`, `opencode`, `copilot`) está en tu `PATH`, porque es el que retoma sus sesiones. Si falta alguno (por ejemplo `copilot` instalado con `npm --prefix ~/.local`), añade su carpeta al `PATH`.
+
+Compilar e instalar (en `~/.local` por defecto; `PREFIX=/usr` para instalarlo en el sistema):
+
+    make && make install
+
+Necesita ncursesw, sqlite3, jansson y gettext. En macOS: `brew install ncurses sqlite jansson gettext pkgconf` y el mismo `make`.
+
+Las releases traen también binarios listos: uno estático para Linux x86_64 y otro para macOS (Apple silicon) que necesita esos mismos paquetes de Homebrew.
+
+Windows: no funciona de forma nativa; usa el binario de Linux dentro de WSL (ve las sesiones de los clientes instalados en WSL).
+
+Teclas: ↑↓ jk · RePág/AvPág Inicio/Fin · →/Enter abrir · ← cerrar · Enter sobre una sesión la retoma en su directorio (pregunta antes si parece que ya está abierta; con Claude Code en Linux ofrece cerrar la otra y traerla aquí, perdiendo lo que hubiera escrito sin enviar) · n sesión nueva en el directorio bajo el cursor · N lo mismo, escribiendo antes el directorio · d borrar (una sesión, o todas las de un directorio; con Claude Code en Linux, las abiertas se cierran antes) · x cerrar una sesión abierta en otra ventana (Claude Code en Linux) · / filtrar · Esc quitar filtro · t herramienta · s ordenar (actividad o A–Z) · a editar los argumentos para la herramienta · r recargar · ? o F1 todas las teclas · q salir.
+
+Las sesiones se abren en una ventana nueva y la lista se queda: una ventana de tmux o screen si estás dentro de uno, y si no un terminal gráfico (el que estés usando, si lo conoce: Konsole, kitty, Alacritty, WezTerm, Ghostty, Ptyxis, GNOME Terminal, xterm). En los demás casos (consola pura, SSH o macOS, fuera de tmux y screen) la herramienta sustituye a la lista en el mismo terminal.
+
+`LLM_SESSIONS_TERMINAL` define la orden que abre la ventana (`LLM_SESSIONS_TERMINAL="st -e"`); definida pero vacía, usa siempre el mismo terminal.
+
+Una sesión nueva abre un formulario con el directorio (se completa con Tab y se crea si hace falta), el cliente, sus argumentos (solo para esa sesión) y dónde abrirla: una ventana, este terminal, o tmux o screen en este terminal. ↑↓ o Tab mueven, ←→ cambian, Enter edita un texto o abre la sesión, un número la abre con ese cliente y Esc cancela. Mientras editas, Enter termina y Esc deshace.
+
+Opciones:
+
+- `-l`, `--list`: saca todas las sesiones separadas por tabuladores: herramienta, id, directorio, mensajes, tamaño, fecha y título.
+- `--list=json`: lo mismo como array JSON, con el primer y el último mensaje.
+- `-h`, `--help`: ayuda.
+- `-V`, `--version`: versión y licencia.
+
+Cualquier otro argumento se pasa a la herramienta al retomar o empezar una sesión; detrás de `--`, también los que coinciden con los nuestros, como `--help` o `-l` (`llm-sessions -- --help`) (se ven en la cabecera; `a` los edita, con comillas como en la shell).
+
+Ver [docs/design.md](docs/design.md) y [docs/test-coverage.md](docs/test-coverage.md) (en inglés).
