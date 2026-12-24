@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-23 14:37+0100\n"
+"POT-Creation-Date: 2026-12-24 01:14+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Tamil\n"
@@ -15,7 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/main.c:23
+#: src/launch.c:113
+msgid "It ended with an error; press Enter to close"
+msgstr "பிழையுடன் முடிந்தது; மூட Enter அழுத்தவும்"
+
+#: src/main.c:27
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -27,7 +31,7 @@ msgstr ""
 "இது கட்டற்ற மென்பொருள்: இதை மாற்றவும் மறுபகிர்வு செய்யவும் உங்களுக்கு உரிமை உண்டு.\n"
 "சட்டம் அனுமதிக்கும் அளவுக்கு எந்த உத்தரவாதமும் இல்லை.\n"
 
-#: src/main.c:60
+#: src/main.c:69
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -47,12 +51,15 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"பயன்பாடு: llm-sessions [-l | --list[=வடிவம்]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"பயன்பாடு: llm-sessions [-l | --list[=வடிவம்]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
 "\n"
-"கண்டறிந்த முனைய LLM கிளையண்டுகளின் (Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI)\n"
+"கண்டறிந்த முனைய LLM கிளையண்டுகளின் (Claude Code, Codex, Gemini CLI, Antigravity, "
+"opencode, Copilot CLI)\n"
 "அமர்வுகளை கோப்புறை வாரியாகக் காட்டுகிறது, மீண்டும் தொடர அல்லது நீக்க.\n"
 "\n"
-"  -l, --list         எல்லா அமர்வுகளையும் தத்தல் பிரிப்புடன் காட்டுகிறது: கருவி, id, கோப்புறை,\n"
+"  -l, --list         எல்லா அமர்வுகளையும் தத்தல் பிரிப்புடன் காட்டுகிறது: கருவி, id, "
+"கோப்புறை,\n"
 "                     செய்திகள், அளவு, தேதி, தலைப்பு\n"
 "  --list=json        அதையே JSON அணியாக, முதல் மற்றும் கடைசி செய்தியுடன்\n"
 "  -h, --help         இந்த உதவியைக் காட்டுகிறது\n"
@@ -62,116 +69,169 @@ msgstr ""
 
 #: src/main.c:82
 msgid ""
+"In the list, n starts a new session in the directory under the cursor and N "
+"in any other.\n"
+msgstr ""
+"பட்டியலில் n சுட்டி உள்ள கோப்பகத்திலும் N வேறு எந்தக் கோப்பகத்திலும் புதிய அமர்வைத் "
+"தொடங்கும்.\n"
+
+#: src/main.c:92
+msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"அமர்வுகள் எதுவும் இல்லை (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI மற்றும் Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"அமர்வுகள் எதுவும் இல்லை (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI "
+"மற்றும் Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:89
+#: src/main.c:99
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "தெரியாத வடிவம்: {f} (tsv அல்லது json)"
 
-#: src/main.c:128
-msgid "The session's directory no longer exists: {d}"
-msgstr "அமர்வின் கோப்பகம் இனி இல்லை: {d}"
-
-#: src/ui.c:182 src/ui.c:202
+#: src/ui.c:187 src/ui.c:207
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} அமர்வு"
 msgstr[1] "{n} அமர்வுகள்"
 
-#: src/ui.c:182
+#: src/ui.c:187
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} கோப்பகம்"
 msgstr[1] "{n} கோப்பகங்கள்"
 
-#: src/ui.c:185
+#: src/ui.c:190
 msgid "tool: {t}"
 msgstr "கருவி: {t}"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: A–Z"
 msgstr "வரிசை: அகரவரிசை"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: activity"
 msgstr "வரிசை: சமீபத்திய செயல்பாடு"
 
-#: src/ui.c:187
+#: src/ui.c:192
 msgid "args: {a}"
 msgstr "அளவுருக்கள்: {a}"
 
-#: src/ui.c:188
+#: src/ui.c:193
 msgid "filter: {f}"
 msgstr "வடிகட்டி: {f}"
 
-#: src/ui.c:212
+#: src/ui.c:217
 msgid "msgs"
 msgstr "செய்தி"
 
-#: src/ui.c:222
+#: src/ui.c:227
 msgid "last"
 msgstr "கடைசி"
 
-#: src/ui.c:226
+#: src/ui.c:231
 msgid ""
-" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
-"filter · t tool · s sort · a args · r reload · q quit"
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
+"delete · / filter · t tool · s sort · a args · r reload · q quit"
 msgstr ""
-" ↑↓ நகர் · →/Enter திற · ← மூடு · அமர்வில் Enter தொடர் · d நீக்கு · / வடிகட்டு · t "
-"கருவி · s வரிசை · a அளவுருக்கள் · r மீளேற்று · q வெளியேறு"
+" ↑↓ நகர் · →/Enter திற · ← மூடு · அமர்வில் Enter தொடர் · n/N புதிய · d நீக்கு · / "
+"வடிகட்டு · t கருவி · s வரிசை · a அளவுருக்கள் · r மீளேற்று · q வெளியேறு"
 
-#: src/ui.c:287
+#: src/ui.c:296
 msgid "Arguments for the tool: "
 msgstr "கருவிக்கான அளவுருக்கள்: "
 
-#: src/ui.c:304
+#: src/ui.c:302
+msgid "yY"
+msgstr "yY"
+
+#: src/ui.c:323
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} செயலில்"
 msgstr[1] ", {n} செயலில்"
 
-#: src/ui.c:306
+#: src/ui.c:325
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d} இல் வடிகட்டிய {n} அமர்வு{w}"
 msgstr[1] "{d} இல் வடிகட்டிய {n} அமர்வுகள்{w}"
 
-#: src/ui.c:307
+#: src/ui.c:326
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d} இல் உள்ள {n} அமர்வு{w}"
 msgstr[1] "{d} இல் உள்ள {n} அமர்வுகள்{w}"
 
-#: src/ui.c:316
+#: src/ui.c:335
 msgid " (ACTIVE <2 min ago)"
 msgstr " (செயலில், <2 நிமிடம் முன்)"
 
 #. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
-#: src/ui.c:320
+#: src/ui.c:339
 msgid " Delete {what} and its data? [y/N]"
 msgstr " {what} மற்றும் அதன் தரவை நீக்கவா? [y/N]"
 
-#: src/ui.c:323
-msgid "yY"
-msgstr "yY"
-
-#: src/ui.c:332
+#: src/ui.c:347
 msgid " Error in {id}: {e}"
 msgstr " {id} இல் பிழை: {e}"
 
-#: src/ui.c:337
+#: src/ui.c:352
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " {n} நீக்கப்பட்டது"
 msgstr[1] " {n} நீக்கப்பட்டன"
 
-#: src/util.c:316
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:390
+msgid " It is WORKING and would be cut off. Close it and bring it here? [y/N]"
+msgstr " இது வேலை செய்கிறது, இடையில் நிறுத்தப்படும். மூடி இங்கே கொண்டுவரவா? [y/N]"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:392
+msgid " This session is already open. Close it and bring it here? [y/N]"
+msgstr " இந்த அமர்வு ஏற்கனவே திறந்துள்ளது. மூடி இங்கே கொண்டுவரவா? [y/N]"
+
+#: src/ui.c:393
+msgid " Closing the other one…"
+msgstr " மற்றதை மூடுகிறது…"
+
+#: src/ui.c:395
+msgid "It did not close, so nothing was opened"
+msgstr "அது மூடப்படவில்லை, எனவே எதுவும் திறக்கப்படவில்லை"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:402
+msgid " This session seems to be open already. Open it again? [y/N]"
+msgstr " இந்த அமர்வு ஏற்கனவே திறந்திருப்பதாகத் தெரிகிறது. மீண்டும் திறக்கவா? [y/N]"
+
+#: src/ui.c:408
+msgid "The session's directory no longer exists: {d}"
+msgstr "அமர்வின் கோப்பகம் இனி இல்லை: {d}"
+
+#: src/ui.c:414
+msgid "Could not open a window: {e}"
+msgstr "சாளரத்தைத் திறக்க முடியவில்லை: {e}"
+
+#: src/ui.c:416
+msgid "Opened in a new window: {d}"
+msgstr "புதிய சாளரத்தில் திறக்கப்பட்டது: {d}"
+
+#: src/ui.c:428
+msgid "New session with:"
+msgstr "புதிய அமர்வு, கருவி:"
+
+#: src/ui.c:444
+msgid "Directory: "
+msgstr "கோப்பகம்: "
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:450
+msgid " {d} does not exist. Create it? [y/N]"
+msgstr " {d} இல்லை. உருவாக்கவா? [y/N]"
+
+#: src/util.c:327
 msgid "(untitled)"
 msgstr "(தலைப்பு இல்லை)"
 
-#: src/util.c:316
+#: src/util.c:327
 msgid "(empty)"
 msgstr "(காலி)"

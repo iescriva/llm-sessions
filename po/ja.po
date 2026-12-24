@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-23 14:37+0100\n"
+"POT-Creation-Date: 2026-12-24 01:14+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -15,7 +15,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/main.c:23
+#: src/launch.c:113
+msgid "It ended with an error; press Enter to close"
+msgstr "エラーで終了しました。Enter で閉じます"
+
+#: src/main.c:27
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -27,7 +31,7 @@ msgstr ""
 "これはフリーソフトウェアです: 自由に変更および再配布できます。\n"
 "法律で認められる範囲で、一切の保証はありません。\n"
 
-#: src/main.c:60
+#: src/main.c:69
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -47,125 +51,183 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"使い方: llm-sessions [-l | --list[=形式]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+"使い方: llm-sessions [-l | --list[=形式]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
 "\n"
-"見つかったターミナル用 LLM クライアント (Claude Code, Codex, Gemini CLI, Antigravity, opencode、Copilot CLI)\n"
+"見つかったターミナル用 LLM クライアント (Claude Code, Codex, Gemini CLI, "
+"Antigravity, opencode、Copilot CLI)\n"
 "のセッションをディレクトリ別に表示し、再開または削除します。\n"
 "\n"
-"  -l, --list         全セッションをタブ区切りで出力: ツール、id、ディレクトリ、\n"
+"  -l, --list         全セッションをタブ区切りで出力: ツール、id、ディレクト"
+"リ、\n"
 "                     メッセージ数、サイズ、日時、タイトル\n"
-"  --list=json        同じ内容を JSON 配列で出力 (最初と最後のメッセージ付き)\n"
+"  --list=json        同じ内容を JSON 配列で出力 (最初と最後のメッセージ付"
+"き)\n"
 "  -h, --help         このヘルプを表示\n"
 "  -V, --version      バージョンとライセンスを表示\n"
 "\n"
-"ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できます。\n"
+"ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できま"
+"す。\n"
 
 #: src/main.c:82
+msgid ""
+"In the list, n starts a new session in the directory under the cursor and N "
+"in any other.\n"
+msgstr ""
+"一覧では、n でカーソル位置のディレクトリに、N で別のディレクトリに新しいセッ"
+"ションを開始します。\n"
+
+#: src/main.c:92
 msgid ""
 "No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
 "Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 msgstr ""
-"セッションが見つかりません (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI と Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"セッションが見つかりません (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
+"CLI と Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
 
-#: src/main.c:89
+#: src/main.c:99
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "不明な形式: {f} (tsv または json)"
 
-#: src/main.c:128
-msgid "The session's directory no longer exists: {d}"
-msgstr "セッションのディレクトリはもう存在しません: {d}"
-
-#: src/ui.c:182 src/ui.c:202
+#: src/ui.c:187 src/ui.c:207
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} セッション"
 
-#: src/ui.c:182
+#: src/ui.c:187
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} ディレクトリ"
 
-#: src/ui.c:185
+#: src/ui.c:190
 msgid "tool: {t}"
 msgstr "ツール: {t}"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: A–Z"
 msgstr "並び順: 名前順"
 
-#: src/ui.c:186
+#: src/ui.c:191
 msgid "order: activity"
 msgstr "並び順: 最近の更新順"
 
-#: src/ui.c:187
+#: src/ui.c:192
 msgid "args: {a}"
 msgstr "引数: {a}"
 
-#: src/ui.c:188
+#: src/ui.c:193
 msgid "filter: {f}"
 msgstr "フィルター: {f}"
 
-#: src/ui.c:212
+#: src/ui.c:217
 msgid "msgs"
 msgstr "件"
 
-#: src/ui.c:222
+#: src/ui.c:227
 msgid "last"
 msgstr "最後"
 
-#: src/ui.c:226
+#: src/ui.c:231
 msgid ""
-" ↑↓ move · →/Enter open · ← close · Enter on session resume · d delete · / "
-"filter · t tool · s sort · a args · r reload · q quit"
+" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
+"delete · / filter · t tool · s sort · a args · r reload · q quit"
 msgstr ""
-" ↑↓ 移動 · →/Enter 開く · ← 閉じる · セッションで Enter 再開 · d 削除 · / "
-"フィルター · t ツール · s 並べ替え · a 引数 · r 再読み込み · q 終了"
+" ↑↓ 移動 · →/Enter 開く · ← 閉じる · セッションで Enter 再開 · n/N 新規 · d "
+"削除 · / フィルター · t ツール · s 並べ替え · a 引数 · r 再読み込み · q 終了"
 
-#: src/ui.c:287
+#: src/ui.c:296
 msgid "Arguments for the tool: "
 msgstr "ツールに渡す引数: "
 
-#: src/ui.c:304
+#: src/ui.c:302
+msgid "yY"
+msgstr "yY"
+
+#: src/ui.c:323
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", 使用中 {n}"
 
-#: src/ui.c:306
+#: src/ui.c:325
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d} のフィルター済みセッション {n} 件{w}"
 
-#: src/ui.c:307
+#: src/ui.c:326
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d} のセッション {n} 件{w}"
 
-#: src/ui.c:316
+#: src/ui.c:335
 msgid " (ACTIVE <2 min ago)"
 msgstr " (使用中、2分以内)"
 
 #. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
-#: src/ui.c:320
+#: src/ui.c:339
 msgid " Delete {what} and its data? [y/N]"
 msgstr " {what} と関連データを削除しますか? [y/N]"
 
-#: src/ui.c:323
-msgid "yY"
-msgstr "yY"
-
-#: src/ui.c:332
+#: src/ui.c:347
 msgid " Error in {id}: {e}"
 msgstr " {id} でエラー: {e}"
 
-#: src/ui.c:337
+#: src/ui.c:352
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " {n} 件削除しました"
 
-#: src/util.c:316
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:390
+msgid " It is WORKING and would be cut off. Close it and bring it here? [y/N]"
+msgstr " 作業中のため中断されます。閉じてここに移しますか? [y/N]"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:392
+msgid " This session is already open. Close it and bring it here? [y/N]"
+msgstr " このセッションはすでに開いています。閉じてここに移しますか? [y/N]"
+
+#: src/ui.c:393
+msgid " Closing the other one…"
+msgstr " もう一方を閉じています…"
+
+#: src/ui.c:395
+msgid "It did not close, so nothing was opened"
+msgstr "閉じなかったため、何も開きませんでした"
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:402
+msgid " This session seems to be open already. Open it again? [y/N]"
+msgstr " このセッションはすでに開いているようです。もう一度開きますか? [y/N]"
+
+#: src/ui.c:408
+msgid "The session's directory no longer exists: {d}"
+msgstr "セッションのディレクトリはもう存在しません: {d}"
+
+#: src/ui.c:414
+msgid "Could not open a window: {e}"
+msgstr "ウィンドウを開けませんでした: {e}"
+
+#: src/ui.c:416
+msgid "Opened in a new window: {d}"
+msgstr "新しいウィンドウで開きました: {d}"
+
+#: src/ui.c:428
+msgid "New session with:"
+msgstr "新しいセッション:"
+
+#: src/ui.c:444
+msgid "Directory: "
+msgstr "ディレクトリ: "
+
+#. TRANSLATORS: the letters in brackets must match "yY" below
+#: src/ui.c:450
+msgid " {d} does not exist. Create it? [y/N]"
+msgstr " {d} は存在しません。作成しますか? [y/N]"
+
+#: src/util.c:327
 msgid "(untitled)"
 msgstr "(無題)"
 
-#: src/util.c:316
+#: src/util.c:327
 msgid "(empty)"
 msgstr "(空)"

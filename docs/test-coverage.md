@@ -1,16 +1,22 @@
 # Test coverage
 
-Last run: 2026-12-22.
+Last run: 2026-12-24.
 
 | Scenario | How | Result |
 |---|---|---|
 | Reading sessions | `--list` on real data: 19 Claude Code, 1 Codex, 1 Gemini CLI, 1 agy, 1 opencode | all listed with directory, title, messages, size and date |
-| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 26/26 in every language |
+| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 38/38 in every language |
 | Render, fold, filter (UTF-8 `ñ`, backspace), Esc, tool cycle `t` ×3, reload, PgUp/PgDn/Home/End | pty, real sessions, `LANG=es_ES.UTF-8`, 100 columns | ok |
 | Korean at 40 columns | pty, `LANGUAGE=ko` | ok |
 | Starting directory | started in two directories with sessions, through a symlink to one of them, and in a subdirectory without sessions | its group open with the cursor on it; without sessions, the newest group |
 | Sort `s` | real sessions: activity → A–Z → activity | order changes, cursor stays; header shows "order: activity" / "order: A–Z" |
 | Resume with Enter | pty, fake `claude` outside noexec `/tmp` | changes to the session's directory and runs `claude --resume <id>` |
+| New session `n` / `N` | pty, sandbox HOME, fake `claude`, `codex`, `opencode`, ASan + UBSan. `n` on a directory with keys `2`, `3`, `9`, Esc; on a session; with the `t` filter; with an empty list. `N` with the default directory, `~`, `~/no` (refused), `~/a/b ñ/`, `../rel`, a path under a file, empty, Esc, 300 characters at 40 columns | right tool, directory and arguments (`--model "x y"`); opencode gets its `TMPDIR`; missing directories created only after `y`; `9`, Esc and empty cancel; "Not a directory" shown |
+| Directory gone | `n` and Enter with the session's directory renamed | message, the list stays |
+| Session already open, not Claude Code on Linux | Enter on a session 1 h old: twice, second answered `n`, Enter, `y`; again after `r`; `n` (new) afterwards. On one just changed: `n`, `y`, in a window and in place. Spanish: `s` | first Enter opens without asking, later ones ask; only `y` (`s`) opens; `n` (new) never asks |
+| Close the open one and bring it here | real Claude Code 2.1.355 (idle, `y`); simulated clients: idle (`n`, `y`), busy, ignoring SIGTERM, reused pid (`procStart` 5), dead pid, `kind` `bg`, no `procStart`, broken JSON, no `sessions/`, another session's client, two clients, opened twice at once and again after 10 s | only `y` closes; real one ends with 143 and is resumed; ignoring SIGTERM: left alive, nothing opened; reused or dead pid: opens without asking, process untouched; not understood: plain question if recent. Not tried on a real client while working |
+| Window after the tool ends | exit 0, 3, 130, 143, killed by SIGTERM | stays open only for 3 |
+| New window | `LLM_SESSIONS_TERMINAL`: `env`, `false`, `nope -e`, empty; `SSH_CONNECTION` with `DISPLAY`; Konsole 26.08 (offscreen), tool ending well and with exit 3; screen 4.09; tmux in Alpine | tool runs in the right directory and the list stays; failures shown; empty and SSH run in the same terminal; the Konsole window stays only on failure. Other terminals not tested |
 | Delete a Claude Code session | sandbox HOME, 2 copied sessions | session, `file-history/<id>` and empty project folder removed; the other session kept |
 | Delete an opencode session | sandbox HOME, credentials removed, opencode with `--standalone` | session and its messages removed |
 | Delete an agy conversation | same sandbox | conversation and index entry removed; `brain/<id>/` kept (agy does that) |

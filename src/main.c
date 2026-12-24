@@ -79,6 +79,7 @@ int main(int argc, char **argv)
 			"  -V, --version      show the version and license\n"
 			"\n"
 			"ARGS are passed to the tool when resuming a session; press a in the list to change them.\n"), stdout);
+		fputs(_("In the list, n starts a new session in the directory under the cursor and N in any other.\n"), stdout);
 		fputc('\n', stdout);
 		license();
 		return 0;
@@ -130,29 +131,15 @@ int main(int argc, char **argv)
 	char *given = quote_args(argv + skip, argc - skip);
 	snprintf(args, sizeof args, "%s", given);
 	free(given);
-	const session *s = ui_run(found, n, cwd ? cwd : "", args, sizeof args);
+	char *dir = NULL;
+	char **cmd = ui_run(found, n, cwd ? cwd : "", args, sizeof args, &dir);
 	free(cwd);
-	if (!s) return 0;
-	if (!is_dir(s->cwd)) {
-		char *m = fmt(_("The session's directory no longer exists: {d}"), "d", s->cwd, NULL);
-		fprintf(stderr, "%s\n", m);
-		return 1;
-	}
-	if (chdir(s->cwd)) { perror(s->cwd); return 1; }
-	char **r = s->tool->resume(s);
-	size_t nr = 0;
-	while (r[nr]) nr++;
-	char **extra = split_args(args);
-	size_t ne = 0;
-	while (extra[ne]) ne++;
-	char **cmd = xmalloc(sizeof *cmd * (nr + ne + 1));
-	memcpy(cmd, r, sizeof *cmd * nr);
-	for (size_t i = 0; i < ne; i++) cmd[nr++] = extra[i];
-	cmd[nr] = NULL;
-	printf("cd %s &&", s->cwd);
-	char *shown = quote_args(cmd, (int)nr);
-	printf(" %s", shown);
-	printf("\n");
+	if (!cmd) return 0;
+	if (chdir(dir)) { perror(dir); return 1; }
+	int nc = 0;
+	while (cmd[nc]) nc++;
+	char *shown = quote_args(cmd, nc);
+	printf("cd %s && %s\n", dir, shown);
 	fflush(stdout);
 	execvp(cmd[0], cmd);
 	fprintf(stderr, "%s: %s\n", cmd[0], strerror(errno));

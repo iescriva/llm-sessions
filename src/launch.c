@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/* Opening a tool in a new window: tmux, screen or a graphical terminal. */
+#include "llm-sessions.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <time.h>
+#include <unistd.h>
+
+/* hint: variable the terminal sets in its windows, to prefer the one in use */
+static const struct { const char *hint, *prog, *cmd; } terminals[] = {
+	{ "KONSOLE_VERSION", "konsole", "konsole --workdir . -e" },  /* a single-process konsole needs the directory */
+	{ "KITTY_WINDOW_ID", "kitty", "kitty" },
+	{ "ALACRITTY_WINDOW_ID", "alacritty", "alacritty -e" },
+	{ "WEZTERM_PANE", "wezterm", "wezterm start --cwd . --" },
+	{ "GHOSTTY_RESOURCES_DIR", "ghostty", "ghostty -e" },
+	{ "PTYXIS_VERSION", "ptyxis", "ptyxis --new-window --" },
+	{ "GNOME_TERMINAL_SCREEN", "gnome-terminal", "gnome-terminal --" },
+	{ "XTERM_VERSION", "xterm", "xterm -e" },
+	{ NULL, "xdg-terminal-exec", "xdg-terminal-exec" },
+	{ NULL, "x-terminal-emulator", "x-terminal-emulator -e" },
+	{ NULL, "xfce4-terminal", "xfce4-terminal -x" },
+	{ NULL, "foot", "foot" },
+};
+#define NTERMS (sizeof terminals / sizeof *terminals)
+
+/* the command that opens a window, to be followed by what runs in it; NULL if there is none */
+static char **window_cmd(const char *name)
+{
+	const char *own = getenv("LLM_SESSIONS_TERMINAL");
+	if (own) {
+		char **v = split_args(own);
+		if (v[0]) return v;
+		free(v);
+		return NULL;  /* set but empty: always use this terminal */
+	}
+	if (nz(getenv("TMUX")) && in_path("tmux")) return argv_new("tmux", "new-window", "-n", name, NULL);
+	if (nz(getenv("STY")) && in_path("screen")) return argv_new("screen", "-t", name, NULL);
+	if (!nz(getenv("WAYLAND_DISPLAY")) && !nz(getenv("DISPLAY"))) return NULL;
+	if (nz(getenv("SSH_CONNECTION"))) return NULL;  /* a forwarded DISPLAY is not this machine's desktop */
+	for (size_t i = 0; i < NTERMS; i++)
+		if (terminals[i].hint && nz(getenv(terminals[i].hint)) && in_path(terminals[i].prog)) return split_args(terminals[i].cmd);
+	for (size_t i = 0; i < NTERMS; i++)
+		if (in_path(terminals[i].prog)) return split_args(terminals[i].cmd);
+	return NULL;
+}
+
+static size_t count(char **v) { size_t n = 0; while (v[n]) n++; return n; }
+
+/* a followed by b; takes over both */
+static char **join(char **a, char **b)
+{
+	size_t na = count(a), nb = count(b);
+	a = xrealloc(a, sizeof *a * (na + nb + 1));
+	memcpy(a + na, b, sizeof *b * (nb + 1));
+	free(b);
+	return a;
+}
+
+void argv_free(char **v)
+{
+	for (size_t i = 0; v && v[i]; i++) free(v[i]);
+	free(v);
+}
+
+char **launch_cmd(const tool *t, const session *s, const char *args)
+{
+	return join(t->resume(s), split_args(args));
+}
+
+/* 1 running, 0 ended, -1 can't tell (no /proc, as on macOS) */
+int client_alive(const client *c)
+{
+	if (c->pid <= 1 || !c->start || !is_file("/proc/self/stat")) return -1;
+	char path[64], buf[1024];
+	snprintf(path, sizeof path, "/proc/%ld/stat", (long)c->pid);
+	FILE *f = fopen(path, "r");
+	if (!f) return 0;
+	size_t n = fread(buf, 1, sizeof buf - 1, f);
+	fclose(f);
+	buf[n] = 0;
+	/* "pid (name) state …", the start time is field 22; the name may hold spaces and parentheses */
+	char *p = strrchr(buf, ')'), state;
+	unsigned long long start;
+	if (!p || sscanf(p + 1, " %c %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %*s %llu", &state, &start) != 2) return 0;
+	return start == c->start && state != 'Z';
+}
+
+/* ask it to end and wait up to 5 s; 0 once it has */
+int client_close(const client *c)
+{
+	if (client_alive(c) == 1 && kill(c->pid, SIGTERM) && errno != ESRCH) return -1;
+	for (int i = 0; i < 100; i++) {
+		if (client_alive(c) == 0) return 0;
+		nanosleep(&(struct timespec){ 0, 50000000 }, NULL);
+	}
+	return -1;
+}
+
+/* run cmd in a new window (name: its title in tmux and screen): 1 opened, 0 no way to open one here, -1 failed (see err) */
+int launch_window(const char *name, char **cmd, const char *cwd, char *err, size_t errlen)
+{
+	char **win = window_cmd(name);
+	if (!win) return 0;
+	/* keeps the window open on failure, so the error can be read (130 = Ctrl-C, 143 = closed from the list) */
+	char **v = join(win, argv_new("sh", "-c",
+		"m=$1; shift; \"$@\"; s=$?; if [ $s -ne 0 ] && [ $s -ne 130 ] && [ $s -ne 143 ]; then printf '\\n%s (%s)' \"$m\" $s; read -r _; fi",
+		"sh", _("It ended with an error; press Enter to close"), NULL));
+	size_t n = count(v), nc = count(cmd);
+	v = xrealloc(v, sizeof *v * (n + nc + 1));
+	for (size_t i = 0; i <= nc; i++) v[n + i] = xstrdup(cmd[i]);
+
+	while (waitpid(-1, NULL, WNOHANG) > 0) ;  /* windows closed since the last one */
+	int rc = 1;
+	pid_t pid = fork();
+	if (pid == 0) {
+		setsid();  /* outlives this terminal */
+		int dn = open("/dev/null", O_RDWR);
+		dup2(dn, 0); dup2(dn, 1); dup2(dn, 2);
+		if (dn > 2) close(dn);
+		if (chdir(cwd)) _exit(126);
+		setenv("PWD", cwd, 1);
+		execvp(v[0], v);
+		_exit(127);
+	}
+	if (pid < 0) { snprintf(err, errlen, "%s", strerror(errno)); rc = -1; }
+	/* a terminal that can't start ends at once; one still running after 0.3 s is fine */
+	for (int i = 0; pid > 0 && i < 15; i++) {
+		int st;
+		if (waitpid(pid, &st, WNOHANG) == pid) {
+			if (st) {
+				snprintf(err, errlen, "%s (%d)", v[0], WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st));
+				rc = -1;
+			}
+			break;
+		}
+		nanosleep(&(struct timespec){ 0, 20000000 }, NULL);
+	}
+	argv_free(v);
+	return rc;
+}

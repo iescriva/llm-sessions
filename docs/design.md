@@ -2,10 +2,11 @@
 
 ## Layout
 
-- `src/main.c`: arguments, translations, `--list`, and resuming (change to the session's directory and `exec` the tool).
+- `src/main.c`: arguments, translations, `--list`, and running the tool in this terminal when there is no window to open (change to the directory and `exec`).
 - `src/ui.c`: the foldable list.
+- `src/launch.c`: opening the tool in a new window.
 - `src/util.c`: strings, JSON, files, screen width.
-- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with `detect`, `scan`, `delete` and `resume`. To support another CLI, add a file there and add it to the list in `main.c`.
+- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with `detect`, `scan`, `delete` and `resume` (which starts a new session if given none). To support another CLI, add a file there and add it to the list in `main.c`.
 
 ## Where each tool keeps its sessions
 
@@ -27,5 +28,10 @@
 - **Claude Code prefilter:** lines are matched on compact JSON (`"type":"user"`) before parsing, which is how Claude Code writes them; it keeps large sessions fast.
 - **Starting directory:** the group of the current directory (`$PWD`, compared by real path) starts open with the cursor on it; otherwise the newest group.
 - **Resume arguments:** command-line arguments are kept as one shell-quoted line, shown in the header and editable with `a`; on resume they are split again like the shell does (spaces, `'…'`, `"…"`, `\`).
+- **New session:** the tool is the one of the `t` filter, the only one installed, the one of the session under the cursor, or asked for. Relative paths start at the starting directory; `~` is expanded.
+- **New window:** in order, `LLM_SESSIONS_TERMINAL`, tmux (`TMUX`), screen (`STY`), then with `WAYLAND_DISPLAY` or `DISPLAY` and no `SSH_CONNECTION`, the terminal in use (by the variable it sets) or the first one found in `PATH`. Otherwise the tool runs in the same terminal.
+- **Window errors:** the tool runs under `sh`, which keeps the window open if it fails (except 130, Ctrl-C, and 143, closed from the list). A terminal that fails within 0.3 s is reported in the list; a later failure is not seen.
+- **Already open:** Claude Code on Linux keeps `~/.claude/sessions/<pid>.json` for each running client. Enter looks for the session there, checks the process start time (`procStart` against `/proc/<pid>/stat`, so a reused pid is never touched) and offers to close it: SIGTERM, up to 5 s, never SIGKILL; if it stays, nothing is opened. Any `status` but `idle` counts as working. Only `interactive` clients are closed.
+- **Already open, other cases:** for the other tools, macOS, or if that file cannot be understood, Enter only asks whether to open it again, if it was opened in a window from this list (even if closed since) or changed in the last 2 minutes (`●`). One opened elsewhere and idle for longer is not detected. It also asks during the 10 s after opening a Claude Code session, which may not be registered yet.
 - **Order:** directories by latest activity, or by name with `s`; sessions always newest first.
 - **Translations:** GNU gettext, domain `llm-sessions`, `po/*.po`. Messages use `{name}` placeholders. After changing messages: `make po`.
