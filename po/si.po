@@ -104,8 +104,8 @@ msgid ""
 msgstr "↑↓ ගමන් කරන්න · →/Enter විවෘත කරන්න · ← වසන්න · සැසියේ Enter නැවත අරඹන්න · n/N නව · d මකන්න · x සැසිය වසන්න · / පෙරන්න · t මෙවලම · s පෙළගැස්ම · a තර්ක · r නැවත පූරණය · q ඉවත් වන්න"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? යතුරු"
+msgid "?/F1 keys"
+msgstr "?/F1 යතුරු"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"

@@ -34,7 +34,7 @@
 - **Window errors:** the tool runs under `sh`, which keeps the window open if it fails (except 130, Ctrl-C, and 143, closed from the list). A terminal that fails within 0.3 s is reported in the list; a later failure is not seen.
 - **Already open:** Claude Code on Linux keeps `~/.claude/sessions/<pid>.json` for each running client. Enter looks for the session there, checks the process start time (`procStart` against `/proc/<pid>/stat`, so a reused pid is never touched) and offers to close it: SIGTERM, up to 5 s, never SIGKILL; if it stays, nothing is opened. Any `status` but `idle` counts as working. Only `interactive` clients are closed.
 - **Closing with `x`:** the same lookup and SIGTERM, without opening anything.
-- **Bottom row:** the keys that fit, ending in `? keys`; `?` lists them all. Both come from one message, split at ` · `, so translations must keep that separator.
+- **Bottom row:** the keys that fit, ending in `?/F1 keys`; `?` or F1 lists them all. Both come from one message, split at ` · `, so translations must keep that separator.
 - **Already open, other cases:** for the other tools, macOS, or if that file cannot be understood, Enter only asks whether to open it again, if it was opened in a window from this list (even if closed since) or changed in the last 2 minutes (`●`). One opened elsewhere and idle for longer is not detected. It also asks during the 10 s after opening a Claude Code session, which may not be registered yet.
 - **Order:** directories by latest activity, or by name with `s`; sessions always newest first.
 - **Translations:** GNU gettext, domain `llm-sessions`, `po/*.po`. Messages use `{name}` placeholders. After changing messages: `make po`.

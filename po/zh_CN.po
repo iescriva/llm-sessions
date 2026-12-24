@@ -104,8 +104,8 @@ msgid ""
 msgstr "↑↓ 移动 · →/Enter 展开 · ← 收起 · 在会话上 Enter 恢复 · n/N 新建 · d 删除 · x 关闭会话 · / 筛选 · t 工具 · s 排序 · a 参数 · r 刷新 · q 退出"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? 按键"
+msgid "?/F1 keys"
+msgstr "?/F1 按键"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"

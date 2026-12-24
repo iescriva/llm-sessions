@@ -104,8 +104,8 @@ msgid ""
 msgstr "↑↓ चलें · →/Enter खोलें · ← बंद करें · सत्र पर Enter फिर से शुरू · n/N नया · d हटाएँ · x सत्र बंद करें · / फ़िल्टर · t टूल · s क्रम · a तर्क · r फिर से लोड · q बाहर"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? कुंजियाँ"
+msgid "?/F1 keys"
+msgstr "?/F1 कुंजियाँ"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"

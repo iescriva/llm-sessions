@@ -107,8 +107,8 @@ msgid ""
 msgstr "↑↓ நகர் · →/Enter திற · ← மூடு · அமர்வில் Enter தொடர் · n/N புதிய · d நீக்கு · x அமர்வை மூடு · / வடிகட்டு · t கருவி · s வரிசை · a அளவுருக்கள் · r மீளேற்று · q வெளியேறு"
 
 #: src/ui.c:191 src/ui.c:193
-msgid "? keys"
-msgstr "? விசைகள்"
+msgid "?/F1 keys"
+msgstr "?/F1 விசைகள்"
 
 #: src/ui.c:207 src/ui.c:227
 msgid "{n} session"
