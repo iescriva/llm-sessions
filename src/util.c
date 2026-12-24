@@ -325,6 +325,23 @@ char **wrap(const char *s, int width)
 	return v;
 }
 
+/* written aside and renamed, so the file is never left half done; keeps its mode. 0, or -1 with errno */
+int json_save(json_t *o, const char *path, size_t flags)
+{
+	char *tmp = xasprintf("%s.XXXXXX", path);
+	struct stat st;
+	int fd = mkstemp(tmp), rc = fd < 0 ? -1 : 0, e;
+	if (!rc && !stat(path, &st)) rc = fchmod(fd, st.st_mode & 07777);
+	if (!rc) rc = json_dumpfd(o, fd, flags);
+	e = errno;
+	if (fd >= 0 && close(fd) && !rc) { rc = -1; e = errno; }
+	if (!rc && (rc = rename(tmp, path))) e = errno;
+	if (rc && fd >= 0) unlink(tmp);
+	free(tmp);
+	errno = e;
+	return rc;
+}
+
 int contains_ci(const char *hay, const char *needle)
 {
 	wchar_t *h = to_wide(hay), *n = to_wide(needle);

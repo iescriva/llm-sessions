@@ -30,19 +30,10 @@ static json_t *load(char *err, size_t errlen)
 
 static int save(json_t *o, char *err, size_t errlen)
 {
-	/* written aside and renamed, so it is never left half done */
-	char *d = names_dir(), *p = path_join(d, "names.json"), *tmp = path_join(d, "names.XXXXXX");
-	int fd = mkdirs(d) ? -1 : mkstemp(tmp), rc = -1;
-	if (fd >= 0) {
-		rc = json_dumpfd(o, fd, JSON_INDENT(2) | JSON_SORT_KEYS);
-		if (close(fd)) rc = -1;
-		if (!rc) rc = rename(tmp, p);
-	}
-	if (rc) {
-		snprintf(err, errlen, "%s: %s", p, strerror(errno));
-		if (fd >= 0) unlink(tmp);
-	}
-	free(d); free(p); free(tmp);
+	char *d = names_dir(), *p = path_join(d, "names.json");
+	int rc = mkdirs(d) || json_save(o, p, JSON_INDENT(2) | JSON_SORT_KEYS) ? -1 : 0;
+	if (rc) snprintf(err, errlen, "%s: %s", p, strerror(errno));
+	free(d); free(p);
 	return rc;
 }
 

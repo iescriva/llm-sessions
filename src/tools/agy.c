@@ -2,6 +2,7 @@
 /* Antigravity's terminal client (agy): one SQLite per conversation, titles in conversation_summaries.db, prompts in history.jsonl */
 #include "../llm-sessions.h"
 
+#include <ctype.h>
 #include <sqlite3.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,7 +18,7 @@ static char *unquote(const char *s)
 	char *o = xmalloc(strlen(s) + 1), *p = o;
 	for (; *s; s++) {
 		unsigned v;
-		if (*s == '%' && sscanf(s + 1, "%2x", &v) == 1) { *p++ = (char)v; s += 2; }
+		if (*s == '%' && isxdigit((unsigned char)s[1]) && isxdigit((unsigned char)s[2]) && sscanf(s + 1, "%2x", &v) == 1) { *p++ = (char)v; s += 2; }
 		else *p++ = *s;
 	}
 	*p = 0;

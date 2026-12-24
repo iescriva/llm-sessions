@@ -85,11 +85,14 @@ static int db_forget(const char *id, char *err, size_t errlen)
 	if (sqlite3_open_v2(p, &db, SQLITE_OPEN_READWRITE, NULL) != SQLITE_OK) goto fail;
 	sqlite3_busy_timeout(db, 5000);
 	if (sqlite3_exec(db, "begin immediate", NULL, NULL, NULL) != SQLITE_OK) goto fail;
-	char *tables[64];
+	char **tables = NULL;
 	size_t nt = 0;
 	if (sqlite3_prepare_v2(db, "select m.name from sqlite_master m, pragma_table_info(m.name) c "
 			       "where m.type = 'table' and c.name = 'session_id'", -1, &st, NULL) == SQLITE_OK)
-		while (nt < 64 && sqlite3_step(st) == SQLITE_ROW) tables[nt++] = xstrdup((const char *)sqlite3_column_text(st, 0));
+		while (sqlite3_step(st) == SQLITE_ROW) {
+			tables = xrealloc(tables, sizeof *tables * (nt + 1));
+			tables[nt++] = xstrdup((const char *)sqlite3_column_text(st, 0));
+		}
 	sqlite3_finalize(st);
 	for (size_t i = 0; i <= nt && !rc; i++) {
 		char *q = i < nt ? sqlite3_mprintf("delete from \"%w\" where session_id = ?", tables[i])
@@ -100,6 +103,7 @@ static int db_forget(const char *id, char *err, size_t errlen)
 		sqlite3_free(q);
 	}
 	for (size_t i = 0; i < nt; i++) free(tables[i]);
+	free(tables);
 	if (rc || sqlite3_exec(db, "commit", NULL, NULL, NULL) != SQLITE_OK) goto fail;
 	sqlite3_close(db);
 	free(p);
@@ -128,7 +132,7 @@ static void sidebar_forget(const char *id)
 			json_t *v = json_array_get(ids, i);
 			if (json_is_string(v) && !strcmp(json_string_value(v), id)) { json_array_remove(ids, i); changed = 1; }
 		}
-		if (changed) json_dump_file(j, p, JSON_INDENT(2) | JSON_PRESERVE_ORDER);
+		if (changed) json_save(j, p, JSON_INDENT(2) | JSON_PRESERVE_ORDER);
 		json_decref(j);
 		free(p);
 	}

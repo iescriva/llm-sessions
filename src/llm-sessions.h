@@ -95,6 +95,7 @@ const char *json_str(json_t *o, const char *key);
 const char *text_of(json_t *content);
 int rm_rf(const char *path);
 int mkdirs(const char *path);
+int json_save(json_t *o, const char *path, size_t flags);
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen);
 char **argv_new(const char *first, ...);
 char *oneline(const char *s);
