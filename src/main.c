@@ -137,6 +137,7 @@ int main(int argc, char **argv)
 	}
 	if (!strcmp(opt, "-h") || !strcmp(opt, "--help")) {
 		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
+			"       llm-sessions --delete ID... [--yes]\n"
 			"\n"
 			"Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex,\n"
 			"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
@@ -145,12 +146,13 @@ int main(int argc, char **argv)
 			"  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
 			"  --list=json        the same as a JSON array, with first and last prompt\n"
+			"  --delete ID...     delete sessions by id, or by its start; asks first\n"
+			"  --yes              with --delete, do not ask; needs the whole ids\n"
 			"  -h, --help         show this help\n"
 			"  -V, --version      show the version and license\n"
 			"\n"
 			"ARGS are passed to the tool when resuming a session; press a in the list to change them.\n"), stdout);
 		fputs(_("In the list, n starts a new session in the directory under the cursor and N in any other.\n"), stdout);
-		fputs(_("llm-sessions --delete ID... deletes sessions, asking first; with --yes it does not ask, and needs the whole id.\n"), stdout);
 		fputc('\n', stdout);
 		license();
 		return 0;
