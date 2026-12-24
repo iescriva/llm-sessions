@@ -12,7 +12,7 @@ Build and install (to `~/.local` by default; `PREFIX=/usr` for a system install)
 
 Needs ncursesw, sqlite3, jansson and gettext. On macOS: `brew install ncurses sqlite jansson gettext pkgconf`, then the same `make`.
 
-To build only some clients: `make TOOLS="claude codex gemini" install`. Without `agy`, `opencode` and `copilot`, sqlite3 is not needed. In the Gentoo ebuild each one is a USE flag, all enabled.
+To build only some clients: `make TOOLS="claude codex gemini" install`. Without `agy`, `opencode` and `copilot`, sqlite3 is not needed. In the Gentoo ebuild each one is a USE flag (`tool-claude`…), all enabled.
 
 Releases also carry ready-made binaries: a static one for x86_64 Linux, and one for macOS (Apple silicon) that needs the same Homebrew packages.
 
