@@ -16,6 +16,7 @@ Last run: 2026-12-24.
 | Close with `x` | simulated clients: idle (Enter = no, `y`), busy, ignoring SIGTERM; not open; no `sessions/`; on a directory | only `y` closes; messages shown; nothing on a directory |
 | Keys `?`, F1 (xterm and linux) and bottom row | 200, 100, 40 and 12 columns; 24 and 10 rows; all 10 languages at 100 (hi, si and ta checked in the raw output: pyte drops their combining vowels) | cut at whole keys, ends in `?/F1 keys`; list, or running text when it does not fit |
 | Delete an open session | real Claude Code, idle; simulated clients: idle (Enter = no, `y`), ignoring SIGTERM; directory with 3 sessions, one idle, one busy, one ignoring SIGTERM | closed, then deleted, and the real one does not come back; the ones ignoring SIGTERM are kept, with an error |
+| Six clients in the form | the 6 real ones: 100, 80 and 79 columns, first and last chosen | all shown with their numbers |
 | Small screens | 40×16, 30×6, 20×5, 12×3; resized to 50×12 and 24×8 while open; Korean at 80 | box, or the bottom row when it does not fit; no errors |
 | Text editing | `a` and `/` with Left, Backspace, `ñ`, Ctrl-U | edits at the cursor |
 | Directory gone | `n` and Enter with the session's directory renamed | message, the list stays |

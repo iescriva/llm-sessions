@@ -720,7 +720,7 @@ static void draw_form(const form *f)
 		}
 		int all_w = 0;
 		for (size_t t = 0; t < ntools; t++) all_w += (int)strlen(tools[t]->name) + 5;
-		if (i == F_TOOL && all_w <= vw) {
+		if (i == F_TOOL && all_w - 2 <= vw) {  /* no room needed for the spaces after the last one */
 			for (size_t t = 0; t < ntools; t++) {
 				int sel = (int)t == f->tool;
 				char *o = xasprintf("%s%zu %s ", sel ? "▸" : " ", t + 1, tools[t]->name);
