@@ -44,6 +44,13 @@ typedef struct client {
 	int busy;
 } client;
 
+/* somewhere to open a tool */
+typedef struct place {
+	const char *label, *cmd;
+	const char *title;  /* option that names the window, or NULL */
+	int here;           /* takes over this terminal instead of opening a window */
+} place;
+
 /* One per CLI. delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
 typedef struct tool {
 	const char *name;
@@ -81,6 +88,7 @@ char *fmt(const char *tmpl, ...);
 wchar_t *to_wide(const char *s);
 int cells(const char *s);
 wchar_t *fit(const char *s, int width);
+char **wrap(const char *s, int width);
 int contains_ci(const char *hay, const char *needle);
 char *quote_args(char **argv, int argc);
 char **split_args(const char *s);
@@ -96,7 +104,9 @@ void argv_free(char **v);
 char **launch_cmd(const tool *t, const session *s, const char *args);
 int client_alive(const client *c);
 int client_close(const client *c);
-int launch_window(const char *name, char **cmd, const char *cwd, char *err, size_t errlen);
+size_t launch_places(const place **out);
+char **place_cmd(const place *p, const char *name, char **cmd);
+int launch_window(const place *p, const char *name, char **cmd, const char *cwd, char *err, size_t errlen);
 
 /* ui.c: returns the command to run in this terminal and its directory, or NULL to just quit */
 char **ui_run(const tool **tools, size_t ntools, const char *start, char *args, size_t argslen, char **cwd);

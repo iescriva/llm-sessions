@@ -3,6 +3,7 @@
 #include "llm-sessions.h"
 
 #include <curses.h>
+#include <dirent.h>
 #include <errno.h>
 #include <locale.h>
 #include <stdio.h>
@@ -176,7 +177,26 @@ static char *pad_right(const char *s, int width)
 	return xasprintf("%s%*s", s, n < width ? width - n : 0, "");
 }
 
-static void draw(void)
+/* every key, separated by " · " */
+static const char *all_keys(void)
+{
+	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d delete · x close session · / filter · t tool · s sort · a args · r reload · q quit");
+}
+
+/* the keys that fit in width, and how to see the rest */
+static char *key_line(int width)
+{
+	char *line = xasprintf(" %s", all_keys());
+	if (cells(line) <= width) return line;
+	char *more = xasprintf(" · %s", _("? keys"));
+	for (char *cut; cells(line) + cells(more) > width && (cut = strrchr(line, '\xc2')); ) cut[-1] = 0;  /* "·" is C2 B7 */
+	char *r = strstr(line, " · ") || cells(line) + cells(more) <= width ? xasprintf("%s%s", line, more) : xasprintf(" %s", _("? keys"));
+	free(line); free(more);
+	return r;
+}
+
+/* the list, not shown until refresh() */
+static void draw_list(void)
 {
 	erase();
 	int body = LINES - 3;
@@ -228,60 +248,133 @@ static void draw(void)
 		put(LINES - 2, 0, line, 0, 2);
 		free(last); free(line);
 	}
-	put(LINES - 1, 0, msg[0] ? msg : _(" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d delete · / filter · t tool · s sort · a args · r reload · q quit"),
-	    A_REVERSE, 0);
+	char *keys = msg[0] ? xstrdup(msg) : key_line(COLS - 1);
+	put(LINES - 1, 0, keys, A_REVERSE, 0);
+	free(keys);
 	msg[0] = 0;
-	refresh();
 }
 
-static wint_t prompt(const char *text)
+static void draw(void) { draw_list(); refresh(); }
+
+static void put_in(int y, int x, int width, const char *t, attr_t attr, short pair)
 {
-	put(LINES - 1, 0, text, A_BOLD, 4);
-	refresh();
-	wint_t c;
-	return get_wch(&c) == ERR ? 0 : c;
+	wchar_t *f = fit(t, width);
+	attr_set(attr, pair, NULL);
+	mvaddwstr(y, x, f);
+	attr_set(A_NORMAL, 0, NULL);
+	free(f);
+}
+
+/* a line of text being edited */
+typedef struct { wchar_t b[1024]; size_t n, cur; } edit;
+#define EDIT_MAX 1023
+
+static void edit_set(edit *e, const char *s)
+{
+	wchar_t *w = to_wide(s);
+	e->n = wcslen(w) < EDIT_MAX ? wcslen(w) : EDIT_MAX;
+	wmemcpy(e->b, w, e->n);
+	e->b[e->n] = 0;
+	e->cur = e->n;
+	free(w);
+}
+
+/* its text without the spaces around */
+static char *edit_text(const edit *e)
+{
+	size_t a = 0, z = e->n;
+	while (a < z && e->b[a] == L' ') a++;
+	while (z > a && e->b[z - 1] == L' ') z--;
+	wchar_t w[EDIT_MAX + 1];
+	wmemcpy(w, e->b + a, z - a);
+	w[z - a] = 0;
+	return xasprintf("%ls", w);
+}
+
+static void edit_insert(edit *e, const wchar_t *w)
+{
+	size_t l = wcslen(w);
+	if (e->n + l > EDIT_MAX) return;
+	wmemmove(e->b + e->cur + l, e->b + e->cur, e->n - e->cur + 1);
+	wmemcpy(e->b + e->cur, w, l);
+	e->n += l;
+	e->cur += l;
+}
+
+static void edit_delete(edit *e, size_t from, size_t to)
+{
+	wmemmove(e->b + from, e->b + to, e->n - to + 1);
+	e->n -= to - from;
+	e->cur = from;
+}
+
+static void edit_key(edit *e, int fn, wint_t k)
+{
+	if (fn) {
+		if (k == KEY_LEFT && e->cur) e->cur--;
+		else if (k == KEY_RIGHT && e->cur < e->n) e->cur++;
+		else if (k == KEY_HOME) e->cur = 0;
+		else if (k == KEY_END) e->cur = e->n;
+		else if (k == KEY_BACKSPACE && e->cur) edit_delete(e, e->cur - 1, e->cur);
+		else if (k == KEY_DC && e->cur < e->n) edit_delete(e, e->cur, e->cur + 1);
+	}
+	else if ((k == 127 || k == 8) && e->cur) edit_delete(e, e->cur - 1, e->cur);
+	else if (k == 1) e->cur = 0;       /* Ctrl-A, E, U, W as in the shell */
+	else if (k == 5) e->cur = e->n;
+	else if (k == 21) edit_delete(e, 0, e->cur);
+	else if (k == 23) {
+		size_t i = e->cur;
+		while (i && e->b[i - 1] == L' ') i--;
+		while (i && e->b[i - 1] != L' ') i--;
+		edit_delete(e, i, e->cur);
+	}
+	else if (k >= 32 && k != 127) edit_insert(e, (wchar_t[]){ k, 0 });
+}
+
+static int span(const wchar_t *w, size_t n)
+{
+	int c = 0;
+	for (size_t i = 0; i < n; i++) if (wcwidth(w[i]) > 0) c += wcwidth(w[i]);
+	return c;
+}
+
+/* scrolled so the cursor is in sight; returns its column */
+static int put_edit(int y, int x, int width, const edit *e, attr_t attr)
+{
+	size_t from = 0;
+	while (from < e->cur && span(e->b + from, e->cur - from) > width - 1) from++;
+	char *t = xasprintf("%ls", e->b + from);
+	put_in(y, x, width, t, attr, 0);
+	free(t);
+	return x + span(e->b + from, e->cur - from);
 }
 
 /* one-line editor on the bottom row, starting from what out holds; Enter returns 1, Esc 0 (out untouched) */
 static int read_line(const char *label, char *out, size_t outlen)
 {
-	wchar_t buf[1024];
-	size_t n = mbstowcs(buf, out, 1023);
-	if (n == (size_t)-1) n = 0;
-	buf[n] = 0;
-	int ok = 0;
+	edit e;
+	edit_set(&e, out);
+	int ok = -1;
 	curs_set(1);
-	for (;;) {
-		char line[4500];
-		int l = snprintf(line, sizeof line, "%s", label);
-		/* a line wider than the screen shows its end */
-		for (wchar_t *from = buf;; from++) {
-			memset(line + l, 0, sizeof line - l);
-			wcstombs(line + l, from, sizeof line - l - 1);
-			if (!*from || cells(line) < COLS - 1) break;
-		}
-		put(LINES - 1, 0, line, 0, 0);
-		move(LINES - 1, cells(line) < COLS - 1 ? cells(line) : COLS - 1);
+	while (ok < 0) {
+		int l = cells(label) < COLS - 8 ? cells(label) : 0;
+		put(LINES - 1, 0, label, 0, 0);
+		move(LINES - 1, put_edit(LINES - 1, l, COLS - 1 - l, &e, 0));
 		refresh();
-		wint_t c;
-		int r = get_wch(&c);
+		wint_t k;
+		int r = get_wch(&k), fn = r == KEY_CODE_YES;
 		if (r == ERR) continue;
-		if ((r == OK && (c == L'\n' || c == L'\r')) || (r == KEY_CODE_YES && c == KEY_ENTER)) { ok = 1; break; }
-		if (r == OK && c == KEY_ESC) break;
-		if ((r == KEY_CODE_YES && c == KEY_BACKSPACE) || (r == OK && (c == 127 || c == 8))) { if (n) buf[--n] = 0; continue; }
-		if (r == OK && c == 21) { n = 0; buf[0] = 0; continue; }  /* Ctrl-U clears */
-		if (r == OK && c >= 32 && n < 1023) { buf[n++] = c; buf[n] = 0; }
+		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') ok = 1;
+		else if (!fn && k == KEY_ESC) ok = 0;
+		else edit_key(&e, fn, k);
 	}
 	curs_set(0);
-	if (!ok) return 0;
-	char tmp[1024];
-	if (wcstombs(tmp, buf, sizeof tmp - 1) == (size_t)-1) tmp[0] = 0;
-	tmp[sizeof tmp - 1] = 0;
-	char *a = tmp, *z = tmp + strlen(tmp);
-	while (*a == ' ') a++;
-	while (z > a && z[-1] == ' ') *--z = 0;
-	snprintf(out, outlen, "%s", a);
-	return 1;
+	if (ok) {
+		char *t = edit_text(&e);
+		snprintf(out, outlen, "%s", t);
+		free(t);
+	}
+	return ok;
 }
 
 static void ask_filter(void)
@@ -296,14 +389,80 @@ static void ask_args(void)
 	read_line(_("Arguments for the tool: "), args, args_len);
 }
 
-static int confirm(const char *q)
+/* an empty box in the middle of the screen for w × h cells of content, at *y, *x; 0 if it does not fit */
+static int draw_box(const char *title, int w, int h, int *y, int *x)
 {
-	wint_t c = prompt(q);
-	char *y = xasprintf("yY%s", _("yY"));
-	wchar_t *yes = to_wide(y);
-	int ok = c && wcschr(yes, c);
-	free(y); free(yes);
-	return ok;
+	if (w + 4 > COLS || h + 2 > LINES || cells(title) + 2 > w) return 0;
+	int left = (COLS - w - 4) / 2, top_row = (LINES - h - 2) / 2;
+	for (int i = 0; i < h + 2; i++) {
+		int first = i == 0, edge = first || i == h + 1;
+		for (int j = 0; j < w + 4; j++)
+			put_in(top_row + i, left + j, 1, j == 0 ? (first ? "┌" : edge ? "└" : "│")
+				: j == w + 3 ? (first ? "┐" : edge ? "┘" : "│") : edge ? "─" : " ", A_BOLD, 2);
+	}
+	char *t = xasprintf(" %s ", title);
+	put_in(top_row, left + 2, cells(t), t, A_BOLD, 2);
+	free(t);
+	*y = top_row + 1;
+	*x = left + 2;
+	return 1;
+}
+
+static int max(int a, int b) { return a > b ? a : b; }
+
+/* a text and, if yes is not NULL, the two buttons; on the bottom row if there is no room */
+static void draw_message(const char *title, const char *text, const char *yes, const char *no, int sel)
+{
+	const char *opts[] = { yes, no };
+	int buttons = yes ? cells(yes) + cells(no) + 11 : 0, limit = COLS - 4 < 64 ? COLS - 4 : 64, w = max(cells(title) + 2, buttons), y, x, n = 0;
+	draw_list();
+	char **lines = limit >= max(12, w) ? wrap(text, limit) : NULL;
+	for (; lines && lines[n]; n++) w = max(w, cells(lines[n]));
+	if (lines && draw_box(title, w, n + (yes ? 2 : 0), &y, &x)) {
+		for (int i = 0; i < n; i++) put_in(y + i, x, w, lines[i], 0, 0);
+		x += (w - buttons) / 2;
+		for (int i = 0; yes && i < 2; i++) {
+			char *o = xasprintf("[ %s ]", opts[i]);
+			put_in(y + n + 1, x, cells(o), o, i == sel ? A_REVERSE | A_BOLD : 0, 0);
+			x += cells(o) + 3;
+			free(o);
+		}
+	} else {
+		char *b = yes ? xasprintf(sel ? "  %s  [%s]" : " [%s]  %s ", yes, no) : xstrdup("");
+		int l = COLS - 1 - cells(b);
+		put(LINES - 1, 0, text, A_BOLD, 4);
+		if (l > 0) put(LINES - 1, l, b, A_BOLD, 4);
+		free(b);
+	}
+	argv_free(lines);
+	refresh();
+}
+
+static int one_of(const char *base, const char *local, wint_t c)
+{
+	char *s = xasprintf("%s%s", base, local);
+	wchar_t *w = to_wide(s);
+	int r = c && wcschr(w, c) != NULL;
+	free(s); free(w);
+	return r;
+}
+
+/* starts on No, so a stray Enter does nothing */
+static int confirm(const char *title, const char *text)
+{
+	for (int no = 1;;) {
+		draw_message(title, text, _("Yes"), _("No"), no);
+		wint_t k;
+		int r = get_wch(&k), fn = r == KEY_CODE_YES;
+		if (r == ERR) continue;
+		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') return !no;
+		if (fn ? k == KEY_LEFT || k == KEY_RIGHT || k == KEY_UP || k == KEY_DOWN || k == KEY_BTAB : k == L'\t') no = !no;
+		if (fn) continue;
+		/* TRANSLATORS: the keys for yes, both cases */
+		if (one_of("yY", _("yY"), k)) return 1;
+		/* TRANSLATORS: the keys for no, both cases */
+		if (k == KEY_ESC || k == L'q' || one_of("nN", _("nN"), k)) return 0;
+	}
 }
 
 static void ask_delete(void)
@@ -335,9 +494,8 @@ static void ask_delete(void)
 		what = xasprintf("«%ls»%s", w, now - r->s->mtime < ACTIVE_SECS ? _(" (ACTIVE <2 min ago)") : "");
 		free(nm); free(w);
 	}
-	/* TRANSLATORS: keep {what}; the letters in brackets must match "yY" below */
-	char *q = fmt(_(" Delete {what} and its data? [y/N]"), "what", what, NULL);
-	int ok = confirm(q);
+	char *q = fmt(_("Delete {what} and its data?"), "what", what, NULL);
+	int ok = confirm(_("Delete"), q);
 	free(q); free(what);
 	if (!ok) { free(ss); return; }
 	size_t done = 0;
@@ -386,30 +544,27 @@ static int may_open(const session *s)
 	client c;
 	int open, closed = 0;
 	while ((open = s->tool->find_open ? s->tool->find_open(s, &c) : -1) == 1) {
-		/* TRANSLATORS: the letters in brackets must match "yY" below */
-		if (!confirm(c.busy ? _(" It is WORKING and would be cut off. Close it and bring it here? [y/N]")
-				    /* TRANSLATORS: the letters in brackets must match "yY" below */
-				    : _(" This session is already open. Close it and bring it here? [y/N]"))) return 0;
-		put(LINES - 1, 0, _(" Closing the other one…"), A_BOLD, 4);
-		refresh();
+		if (!confirm(_("Session already open"), c.busy ? _("It is WORKING and would be cut off. Close it and bring it here?")
+							       : _("This session is already open. Close it and bring it here?"))) return 0;
+		draw_message(_("Session already open"), _("Closing the other one…"), NULL, NULL, 0);
 		if (client_close(&c)) { say(_("It did not close, so nothing was opened"), NULL, NULL); return 0; }
 		closed = 1;
 	}
 	time_t now = time(NULL), last = launched_at(s);
 	if (closed || (open == 0 && now - last >= STARTUP_SECS)) return 1;
 	if (open < 0 && !last && now - s->mtime >= ACTIVE_SECS) return 1;
-	/* TRANSLATORS: the letters in brackets must match "yY" below */
-	return confirm(_(" This session seems to be open already. Open it again? [y/N]"));
+	return confirm(_("Session already open"), _("This session seems to be open already. Open it again?"));
 }
 
-/* open s, or a new session if NULL, in its own window; without one, returns the command to run here */
-static char **launch(const tool *t, const session *s, const char *cwd)
+/* open s, or a new session if NULL, in p (NULL: the default place); returns the command if it is to run in this terminal */
+static char **launch(const tool *t, const session *s, const char *cwd, const char *with, const place *p)
 {
 	if (!is_dir(cwd)) { say(_("The session's directory no longer exists: {d}"), cwd, NULL); return NULL; }
 	if (s && !may_open(s)) return NULL;
-	char err[256] = "", **cmd = launch_cmd(t, s, args);
-	int r = launch_window(t->name, cmd, cwd, err, sizeof err);
-	if (!r) return cmd;
+	char err[256] = "", **cmd = launch_cmd(t, s, with);
+	if (!p) launch_places(&p);
+	if (p->here) return place_cmd(p, t->name, cmd);
+	int r = launch_window(p, t->name, cmd, cwd, err, sizeof err);
 	argv_free(cmd);
 	if (r < 0) say(_("Could not open a window: {e}"), NULL, err);
 	else {
@@ -419,52 +574,212 @@ static char **launch(const tool *t, const session *s, const char *cwd)
 	return NULL;
 }
 
-/* the tool for a new session: the filtered one, the only one, the one of the session under the cursor, or ask */
-static const tool *pick_tool(void)
+/* x: end the client that has the session under the cursor open */
+static void close_session(const session *s)
 {
-	for (size_t i = 0; i < ntools; i++)
-		if (ntools == 1 || (tool_filter && !strcmp(tools[i]->name, tool_filter))) return tools[i];
-	if (pos < nrows && !rows[pos].dir) return rows[pos].s->tool;
-	char *q = xasprintf(" %s", _("New session with:"));
-	for (size_t i = 0; i < ntools; i++) {
-		char *more = xasprintf("%s%s %zu %s", q, i ? " ·" : "", i + 1, tools[i]->name);
-		free(q);
-		q = more;
+	client c;
+	int open = s->tool->find_open ? s->tool->find_open(s, &c) : -1;
+	if (open < 0) say(_("Only Claude Code sessions, and on Linux, can be closed from here"), NULL, NULL);
+	else if (!open) say(_("This session is not open"), NULL, NULL);
+	else if (confirm(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"))) {
+		draw_message(_("Close session"), _("Closing it…"), NULL, NULL, 0);
+		say(client_close(&c) ? _("It did not close") : _("Session closed"), NULL, NULL);
 	}
-	wint_t c = prompt(q);
-	free(q);
-	return c >= '1' && c < '1' + ntools ? tools[c - '1'] : NULL;
 }
 
-/* asks for a directory, creating it if needed; NULL if cancelled */
-static char *ask_dir(void)
+static void show_keys(void)
 {
-	char in[4096];
-	snprintf(in, sizeof in, "%s", start_dir);
-	if (!read_line(_("Directory: "), in, sizeof in) || !in[0]) return NULL;
+	char *t = xstrdup(all_keys()), *list = xstrdup("");
+	for (char *p = t, *e; p; p = e) {  /* one per line */
+		if ((e = strstr(p, " · "))) { *e = 0; e += strlen(" · "); }
+		char *l = xasprintf("%s%s%s", list, *list ? "\n" : "", p);
+		free(list);
+		list = l;
+	}
+	int n = 1;
+	for (char *p = list; *p; p++) n += *p == '\n';
+	draw_message(_("Keys"), n + 2 <= LINES ? list : all_keys(), NULL, NULL, 0);
+	free(t); free(list);
+	wint_t k;
+	while (get_wch(&k) == ERR) ;
+}
+
+/* ~ and paths relative to the starting directory */
+static char *full_path(const char *in)
+{
 	char *d = in[0] == '~' && (!in[1] || in[1] == '/') ? xasprintf("%s%s", home(), in + 1)
 		: in[0] == '/' ? xstrdup(in) : path_join(start_dir, in);
 	for (size_t l = strlen(d); l > 1 && d[l - 1] == '/'; ) d[--l] = 0;
-	if (is_dir(d)) return d;
-	/* TRANSLATORS: the letters in brackets must match "yY" below */
-	char *q = fmt(_(" {d} does not exist. Create it? [y/N]"), "d", d, NULL);
-	int ok = confirm(q);
+	return d;
+}
+
+static int by_name(const void *a, const void *b) { return strcoll(*(char *const *)a, *(char *const *)b); }
+
+/* complete the directory before the cursor as the shell does; several matches are left in note */
+static void complete(edit *e, char *note, size_t len)
+{
+	wchar_t w[EDIT_MAX + 1];
+	wmemcpy(w, e->b, e->cur);
+	w[e->cur] = 0;
+	char *in = xasprintf("%ls", w), *slash = strrchr(in, '/'), **v = NULL;
+	if (!strcmp(in, "~")) { edit_insert(e, L"/"); free(in); return; }
+	char *base = xstrdup(slash ? slash + 1 : in);
+	if (slash) slash[1] = 0;
+	else in[0] = 0;
+	char *dir = full_path(in);
+	size_t n = 0, bl = strlen(base), common = 0;
+	DIR *h = opendir(dir);
+	for (struct dirent *d; h && (d = readdir(h));) {
+		if (strncmp(d->d_name, base, bl) || !strcmp(d->d_name, ".") || !strcmp(d->d_name, "..") || (d->d_name[0] == '.' && !bl)) continue;
+		char *p = path_join(dir, d->d_name);
+		if (is_dir(p)) { v = xrealloc(v, sizeof *v * (n + 1)); v[n++] = xstrdup(d->d_name); }
+		free(p);
+	}
+	if (h) closedir(h);
+	if (n) {
+		qsort(v, n, sizeof *v, by_name);
+		common = strlen(v[0]);
+		for (size_t i = 1; i < n; i++) {
+			size_t j = 0;
+			while (j < common && v[i][j] == v[0][j]) j++;
+			common = j;
+		}
+		while (common > bl && (v[0][common] & 0xC0) == 0x80) common--;  /* whole UTF-8 characters */
+		char *more = xasprintf("%.*s%s", (int)(common - bl), v[0] + bl, n == 1 ? "/" : "");
+		wchar_t *mw = to_wide(more);
+		edit_insert(e, mw);
+		free(more); free(mw);
+	}
+	if (n != 1) snprintf(note, len, "%s", n ? "" : _("no such directory"));
+	for (size_t i = 0; i < n; i++) {
+		size_t l = strlen(note);
+		if (n > 1) snprintf(note + l, len - l, "%s%s/", i ? "  " : "", v[i]);
+		free(v[i]);
+	}
+	free(v); free(in); free(base); free(dir);
+}
+
+/* the form for a new session */
+enum { F_DIR, F_TOOL, F_ARGS, F_PLACE, F_COUNT };
+typedef struct {
+	edit dir, args;
+	const place *places;
+	int nplaces, place, tool, field, editing;
+	char note[1024];  /* shown instead of the keys, until the next one */
+} form;
+
+static void draw_form(const form *f)
+{
+	const char *labels[F_COUNT] = { _("Directory:"), _("Client:"), _("Arguments:"), _("Open in:") };
+	const char *keys = f->note[0] ? f->note
+		: f->editing ? (f->field == F_DIR ? _("Tab complete · Enter done · Esc undo") : _("Enter done · Esc undo"))
+		: f->field == F_DIR || f->field == F_ARGS ? _("↑↓ Tab move · Enter edit · Esc cancel")
+		: _("↑↓ Tab move · ←→ change · Enter open · Esc cancel");
+	int w = COLS - 4 < 76 ? COLS - 4 : 76, lw = 0, y, x, cy = 0, cx = 0;
+	draw_list();
+	for (int i = 0; i < F_COUNT; i++) lw = max(lw, cells(labels[i]) + 1);
+	int boxed = w >= lw + 16 && draw_box(_("New session"), w, F_COUNT + 2, &y, &x);
+	if (!boxed) { w = COLS - 1; x = 0; }
+	for (int i = 0; i < F_COUNT; i++) {
+		if (!boxed && i != f->field) continue;  /* no room: only the current field, on the bottom row */
+		int row = boxed ? y + i : LINES - 1, l = boxed ? lw : cells(labels[i]) + 1, vx = x + l, vw = w - l;
+		attr_t a = i == f->field ? A_REVERSE : 0;
+		put_in(row, x, w, labels[i], i == f->field ? A_BOLD : 0, 0);
+		if (vw < 2) continue;
+		if (i == F_DIR || i == F_ARGS) {
+			int c = put_edit(row, vx, vw, i == F_DIR ? &f->dir : &f->args, i == f->field && f->editing ? A_UNDERLINE : a);
+			if (i == f->field) { cy = row; cx = c; }
+			continue;
+		}
+		int all_w = 0;
+		for (size_t t = 0; t < ntools; t++) all_w += (int)strlen(tools[t]->name) + 5;
+		if (i == F_TOOL && all_w <= vw) {
+			for (size_t t = 0; t < ntools; t++) {
+				int sel = (int)t == f->tool;
+				char *o = xasprintf("%s%zu %s ", sel ? "▸" : " ", t + 1, tools[t]->name);
+				put_in(row, vx, cells(o), o, sel ? a | A_BOLD : 0, 0);
+				vx += cells(o) + 1;
+				free(o);
+			}
+			continue;
+		}
+		const char *v = i == F_TOOL ? tools[f->tool]->name : f->places[f->place].label;
+		char *o = xasprintf((i == F_TOOL ? (int)ntools : f->nplaces) > 1 ? "← %s →" : "%s", v);
+		put_in(row, vx, cells(o) < vw ? cells(o) : vw, o, a, 0);
+		free(o);
+	}
+	if (boxed) put_in(y + F_COUNT + 1, x, w, keys, 0, 2);
+	curs_set(f->editing);
+	if (f->editing) move(cy, cx);
+	refresh();
+}
+
+/* the directory of the form, created if needed; NULL if there is none */
+static char *form_dir(form *f)
+{
+	char *in = edit_text(&f->dir), *d = in[0] ? full_path(in) : NULL;
+	free(in);
+	if (d && is_dir(d)) return d;
+	f->field = F_DIR;
+	if (!d) { snprintf(f->note, sizeof f->note, "%s", _("no such directory")); return NULL; }
+	char *q = fmt(_("{d} does not exist. Create it?"), "d", d, NULL);
+	int ok = confirm(_("New directory"), q);
 	free(q);
 	if (ok && !mkdirs(d)) return d;
-	if (ok) say("{d}: {e}", d, strerror(errno));
+	if (ok) snprintf(f->note, sizeof f->note, "%s", strerror(errno));
 	free(d);
 	return NULL;
 }
 
-/* n: in the directory under the cursor; N, or an empty list: in one to be typed */
+/* n: in the directory under the cursor; N, or an empty list: starts by typing one */
 static char **new_session(int ask, char **cwd)
 {
-	char *d = ask || pos >= nrows ? ask_dir() : xstrdup(groups[rows[pos].g].cwd);
-	const tool *t = d ? pick_tool() : NULL;
-	char **cmd = t ? launch(t, NULL, d) : NULL;
-	if (cmd) *cwd = d;
-	else free(d);
-	return cmd;
+	static char *last;  /* place chosen the last time */
+	form f = { .field = F_TOOL };
+	edit before;
+	f.nplaces = (int)launch_places(&f.places);
+	for (int i = 0; last && i < f.nplaces; i++) if (!strcmp(last, f.places[i].label)) f.place = i;
+	const char *want = tool_filter ? tool_filter : pos < nrows && !rows[pos].dir ? rows[pos].s->tool->name : "";
+	for (size_t i = 0; i < ntools; i++) if (!strcmp(want, tools[i]->name)) f.tool = (int)i;
+	if (pos >= nrows) ask = 1;
+	edit_set(&f.dir, ask ? start_dir : groups[rows[pos].g].cwd);
+	edit_set(&f.args, args);
+	if (ask) { f.field = F_DIR; f.editing = 1; before = f.dir; }
+	for (;;) {
+		draw_form(&f);
+		wint_t k;
+		int r = get_wch(&k), fn = r == KEY_CODE_YES, go = 0;
+		if (r == ERR) continue;
+		f.note[0] = 0;
+		int enter = fn ? k == KEY_ENTER : k == L'\n' || k == L'\r', text = f.field == F_DIR || f.field == F_ARGS;
+		if (f.editing) {
+			edit *e = f.field == F_DIR ? &f.dir : &f.args;
+			if (enter) { f.editing = 0; f.field++; }
+			else if (!fn && k == KEY_ESC) { *e = before; f.editing = 0; }
+			else if (!fn && k == L'\t') { if (f.field == F_DIR) complete(e, f.note, sizeof f.note); }
+			else edit_key(e, fn, k);
+			continue;
+		}
+		int side = (fn && k == KEY_RIGHT) || (!fn && k == L'l') ? 1 : (fn && k == KEY_LEFT) || (!fn && k == L'h') ? -1 : 0;
+		if (!fn && (k == KEY_ESC || k == L'q')) { curs_set(0); return NULL; }
+		if (enter && text) { f.editing = 1; before = f.field == F_DIR ? f.dir : f.args; }
+		else if (enter) go = 1;
+		else if (!fn && k >= L'1' && k < (wint_t)(L'1' + ntools)) { f.tool = k - L'1'; go = 1; }
+		else if (fn ? k == KEY_DOWN : k == L'\t' || k == L'j') f.field = (f.field + 1) % F_COUNT;
+		else if (fn ? k == KEY_UP || k == KEY_BTAB : k == L'k') f.field = (f.field + F_COUNT - 1) % F_COUNT;
+		else if (side && f.field == F_TOOL) f.tool = (f.tool + side + (int)ntools) % (int)ntools;
+		else if (side && f.field == F_PLACE) f.place = (f.place + side + f.nplaces) % f.nplaces;
+		char *d = go ? form_dir(&f) : NULL;
+		if (!d) continue;
+		curs_set(0);
+		const place *p = &f.places[f.place];
+		set_str(&last, p->label);
+		char *with = edit_text(&f.args), **cmd = launch(tools[f.tool], NULL, d, with, p);
+		free(with);
+		if (cmd) *cwd = d;
+		else free(d);
+		return cmd;
+	}
 }
 
 static void toggle(size_t g, int want)  /* want: 1 open, 0 close, -1 flip */
@@ -536,18 +851,20 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 			tool_filter = !tool_filter ? tools[0]->name : i + 1 < ntools ? tools[i + 1]->name : NULL;
 			reload();
 		}
+		else if (!fn && k == '?') show_keys();
 		else if (!fn && (k == 'n' || k == 'N')) cmd = new_session(k == 'N', cwd);
 		else if (!cur) ;
 		else if (((fn && k == KEY_RIGHT) || (!fn && (k == 'l' || k == ' '))) && cur->dir) toggle(cur->g, !fn && k == ' ' ? -1 : 1);
 		else if ((fn && k == KEY_ENTER) || (!fn && (k == '\n' || k == '\r'))) {
 			if (cur->dir) toggle(cur->g, -1);
-			else if ((cmd = launch(cur->s->tool, cur->s, cur->s->cwd))) *cwd = xstrdup(cur->s->cwd);
+			else if ((cmd = launch(cur->s->tool, cur->s, cur->s->cwd, args, NULL))) *cwd = xstrdup(cur->s->cwd);
 		}
 		else if ((fn && k == KEY_LEFT) || (!fn && k == 'h')) {
 			if (cur->dir) toggle(cur->g, 0);
 			else while (pos && !rows[pos].dir) pos--;
 		}
 		else if (!fn && k == 'd') ask_delete();
+		else if (!fn && k == 'x' && !cur->dir) close_session(cur->s);
 	}
 	endwin();
 	return cmd;

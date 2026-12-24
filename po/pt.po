@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 01:14+0100\n"
+"POT-Creation-Date: 2026-12-24 01:33+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -15,7 +15,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/launch.c:113
+#: src/launch.c:48 src/launch.c:57
+msgid "this terminal"
+msgstr "este terminal"
+
+#: src/launch.c:59
+msgid "tmux, in this terminal"
+msgstr "tmux, neste terminal"
+
+#: src/launch.c:60
+msgid "screen, in this terminal"
+msgstr "screen, neste terminal"
+
+#: src/launch.c:132
 msgid "It ended with an error; press Enter to close"
 msgstr "Terminou com um erro; prima Enter para fechar"
 
@@ -89,152 +101,243 @@ msgstr ""
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 
-#: src/ui.c:187 src/ui.c:207
+#: src/ui.c:183
+msgid ""
+"↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
+"delete · x close session · / filter · t tool · s sort · a args · r reload · "
+"q quit"
+msgstr "↑↓ mover · →/Enter abrir · ← fechar · Enter na sessão retomar · n/N nova · d apagar · x fechar sessão · / filtrar · t ferramenta · s ordenar · a args · r recarregar · q sair"
+
+#: src/ui.c:191 src/ui.c:193
+msgid "? keys"
+msgstr "? teclas"
+
+#: src/ui.c:207 src/ui.c:227
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} sessão"
 msgstr[1] "{n} sessões"
 
-#: src/ui.c:187
+#: src/ui.c:207
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} diretório"
 msgstr[1] "{n} diretórios"
 
-#: src/ui.c:190
+#: src/ui.c:210
 msgid "tool: {t}"
 msgstr "ferramenta: {t}"
 
-#: src/ui.c:191
+#: src/ui.c:211
 msgid "order: A–Z"
 msgstr "ordem: A–Z"
 
-#: src/ui.c:191
+#: src/ui.c:211
 msgid "order: activity"
 msgstr "ordem: atividade"
 
-#: src/ui.c:192
+#: src/ui.c:212
 msgid "args: {a}"
 msgstr "args: {a}"
 
-#: src/ui.c:193
+#: src/ui.c:213
 msgid "filter: {f}"
 msgstr "filtro: {f}"
 
-#: src/ui.c:217
+#: src/ui.c:237
 msgid "msgs"
 msgstr "msg"
 
-#: src/ui.c:227
+#: src/ui.c:247
 msgid "last"
 msgstr "último"
 
-#: src/ui.c:231
-msgid ""
-" ↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · d "
-"delete · / filter · t tool · s sort · a args · r reload · q quit"
-msgstr ""
-" ↑↓ mover · →/Enter abrir · ← fechar · Enter na sessão retomar · n/N nova · "
-"d apagar · / filtrar · t ferramenta · s ordenar · a args · r recarregar · q "
-"sair"
-
-#: src/ui.c:296
+#: src/ui.c:389
 msgid "Arguments for the tool: "
 msgstr "Argumentos para a ferramenta: "
 
-#: src/ui.c:302
+#: src/ui.c:454
+msgid "Yes"
+msgstr "Sim"
+
+#: src/ui.c:454
+msgid "No"
+msgstr "Não"
+
+#. TRANSLATORS: the keys for yes, both cases
+#: src/ui.c:462
 msgid "yY"
 msgstr "sS"
 
-#: src/ui.c:323
+#. TRANSLATORS: the keys for no, both cases
+#: src/ui.c:464
+msgid "nN"
+msgstr "nN"
+
+#: src/ui.c:482
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} ATIVA"
 msgstr[1] ", {n} ATIVAS"
 
-#: src/ui.c:325
+#: src/ui.c:484
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "a {n} sessão filtrada de {d}{w}"
 msgstr[1] "as {n} sessões filtradas de {d}{w}"
 
-#: src/ui.c:326
+#: src/ui.c:485
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "a {n} sessão de {d}{w}"
 msgstr[1] "as {n} sessões de {d}{w}"
 
-#: src/ui.c:335
+#: src/ui.c:494
 msgid " (ACTIVE <2 min ago)"
 msgstr " (ATIVA há <2 min)"
 
-#. TRANSLATORS: keep {what}; the letters in brackets must match "yY" below
-#: src/ui.c:339
-msgid " Delete {what} and its data? [y/N]"
-msgstr " Apagar {what} e os seus dados? [s/N]"
+#: src/ui.c:497
+msgid "Delete {what} and its data?"
+msgstr "Apagar {what} e os seus dados?"
 
-#: src/ui.c:347
+#: src/ui.c:498
+msgid "Delete"
+msgstr "Apagar"
+
+#: src/ui.c:505
 msgid " Error in {id}: {e}"
 msgstr " Erro em {id}: {e}"
 
-#: src/ui.c:352
+#: src/ui.c:510
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " Apagada {n}"
 msgstr[1] " Apagadas {n}"
 
-#. TRANSLATORS: the letters in brackets must match "yY" below
-#: src/ui.c:390
-msgid " It is WORKING and would be cut off. Close it and bring it here? [y/N]"
-msgstr " Está a TRABALHAR e seria interrompida. Fechá-la e trazê-la para aqui? [s/N]"
+#: src/ui.c:547 src/ui.c:549 src/ui.c:556
+msgid "Session already open"
+msgstr "Sessão já aberta"
 
-#. TRANSLATORS: the letters in brackets must match "yY" below
-#: src/ui.c:392
-msgid " This session is already open. Close it and bring it here? [y/N]"
-msgstr " Esta sessão já está aberta. Fechá-la e trazê-la para aqui? [s/N]"
+#: src/ui.c:547
+msgid "It is WORKING and would be cut off. Close it and bring it here?"
+msgstr "Está a TRABALHAR e seria interrompida. Fechá-la e trazê-la para aqui?"
 
-#: src/ui.c:393
-msgid " Closing the other one…"
-msgstr " A fechar a outra…"
+#: src/ui.c:548
+msgid "This session is already open. Close it and bring it here?"
+msgstr "Esta sessão já está aberta. Fechá-la e trazê-la para aqui?"
 
-#: src/ui.c:395
+#: src/ui.c:549
+msgid "Closing the other one…"
+msgstr "A fechar a outra…"
+
+#: src/ui.c:550
 msgid "It did not close, so nothing was opened"
 msgstr "Não fechou, por isso nada foi aberto"
 
-#. TRANSLATORS: the letters in brackets must match "yY" below
-#: src/ui.c:402
-msgid " This session seems to be open already. Open it again? [y/N]"
-msgstr " Esta sessão parece já estar aberta. Abrir outra vez? [s/N]"
+#: src/ui.c:556
+msgid "This session seems to be open already. Open it again?"
+msgstr "Esta sessão parece já estar aberta. Abrir outra vez?"
 
-#: src/ui.c:408
+#: src/ui.c:562
 msgid "The session's directory no longer exists: {d}"
 msgstr "O diretório da sessão já não existe: {d}"
 
-#: src/ui.c:414
+#: src/ui.c:569
 msgid "Could not open a window: {e}"
 msgstr "Não foi possível abrir uma janela: {e}"
 
-#: src/ui.c:416
+#: src/ui.c:571
 msgid "Opened in a new window: {d}"
 msgstr "Aberta numa janela nova: {d}"
 
-#: src/ui.c:428
-msgid "New session with:"
-msgstr "Sessão nova com:"
+#: src/ui.c:582
+msgid "Only Claude Code sessions, and on Linux, can be closed from here"
+msgstr "Daqui só se podem fechar sessões do Claude Code, e em Linux"
 
-#: src/ui.c:444
-msgid "Directory: "
-msgstr "Diretório: "
+#: src/ui.c:583
+msgid "This session is not open"
+msgstr "Esta sessão não está aberta"
 
-#. TRANSLATORS: the letters in brackets must match "yY" below
-#: src/ui.c:450
-msgid " {d} does not exist. Create it? [y/N]"
-msgstr " {d} não existe. Criar? [s/N]"
+#: src/ui.c:584 src/ui.c:585
+msgid "Close session"
+msgstr "Fechar sessão"
 
-#: src/util.c:327
+#: src/ui.c:584
+msgid "It is WORKING and would be cut off. Close it?"
+msgstr "Está a TRABALHAR e seria interrompida. Fechá-la?"
+
+#: src/ui.c:584
+msgid "Close this session, open in another window?"
+msgstr "Fechar esta sessão, aberta noutra janela?"
+
+#: src/ui.c:585
+msgid "Closing it…"
+msgstr "A fechar…"
+
+#: src/ui.c:586
+msgid "It did not close"
+msgstr "Não fechou"
+
+#: src/ui.c:586
+msgid "Session closed"
+msgstr "Sessão fechada"
+
+#: src/ui.c:601
+msgid "Keys"
+msgstr "Teclas"
+
+#: src/ui.c:653 src/ui.c:724
+msgid "no such directory"
+msgstr "esse diretório não existe"
+
+#: src/ui.c:673
+msgid "Directory:"
+msgstr "Diretório:"
+
+#: src/ui.c:673
+msgid "Client:"
+msgstr "Cliente:"
+
+#: src/ui.c:673
+msgid "Arguments:"
+msgstr "Argumentos:"
+
+#: src/ui.c:673
+msgid "Open in:"
+msgstr "Abrir em:"
+
+#: src/ui.c:675
+msgid "Tab complete · Enter done · Esc undo"
+msgstr "Tab completar · Enter terminar · Esc desfazer"
+
+#: src/ui.c:675
+msgid "Enter done · Esc undo"
+msgstr "Enter terminar · Esc desfazer"
+
+#: src/ui.c:676
+msgid "↑↓ Tab move · Enter edit · Esc cancel"
+msgstr "↑↓ Tab mover · Enter editar · Esc cancelar"
+
+#: src/ui.c:677
+msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
+msgstr "↑↓ Tab mover · ←→ mudar · Enter abrir · Esc cancelar"
+
+#: src/ui.c:681
+msgid "New session"
+msgstr "Sessão nova"
+
+#: src/ui.c:725
+msgid "{d} does not exist. Create it?"
+msgstr "{d} não existe. Criar?"
+
+#: src/ui.c:726
+msgid "New directory"
+msgstr "Diretório novo"
+
+#: src/util.c:354
 msgid "(untitled)"
 msgstr "(sem título)"
 
-#: src/util.c:327
+#: src/util.c:354
 msgid "(empty)"
 msgstr "(vazia)"

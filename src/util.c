@@ -298,6 +298,33 @@ wchar_t *fit(const char *s, int width)
 	return o;
 }
 
+/* lines of at most width cells, cut at newlines and at spaces when there are; NULL-terminated */
+char **wrap(const char *s, int width)
+{
+	wchar_t *w = to_wide(s), *p = w;
+	char **v = NULL;
+	size_t n = 0;
+	do {
+		wchar_t *e = p, *sp = NULL;
+		for (int c = 0; *e && *e != L'\n' && c + wcell(*e) <= width; c += wcell(*e++)) if (*e == L' ') sp = e;
+		if (*e == L' ') sp = e;
+		wchar_t *cut = *e && *e != L'\n' && sp && sp > p ? sp : e;
+		if (cut == p && *p && *p != L'\n') cut++;
+		v = xrealloc(v, sizeof *v * (n + 2));
+		size_t len = cut - p;
+		wchar_t *line = xmalloc(sizeof *line * (len + 1));
+		wmemcpy(line, p, len);
+		line[len] = 0;
+		v[n++] = xasprintf("%ls", line);
+		free(line);
+		for (p = cut; *p == L' ';) p++;
+		if (*p == L'\n') p++;
+	} while (*p);
+	v[n] = NULL;
+	free(w);
+	return v;
+}
+
 int contains_ci(const char *hay, const char *needle)
 {
 	wchar_t *h = to_wide(hay), *n = to_wide(needle);
