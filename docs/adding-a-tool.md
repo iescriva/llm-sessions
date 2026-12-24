@@ -81,6 +81,29 @@ REGISTER_TOOL(example, .title = "Example", .order = 70,
 	.home_var = "EXAMPLE_HOME", .home = ".example", .store = "sessions")
 ```
 
+## What `REGISTER_TOOL` does
+
+The compiler turns the one above into this:
+
+```c
+static const tool tool_example = {
+	.name = "example",
+	.scan = scan, .delete = delete, .resume = resume,
+	.title = "Example", .order = 70,
+	.home_var = "EXAMPLE_HOME", .home = ".example", .store = "sessions"
+};
+
+__attribute__((constructor))
+static void register_tool_example(void)
+{
+	tool_register(&tool_example);
+}
+```
+
+- `#id` makes a string of the name, and `##` joins: `tool_##id` is `tool_example`.
+- `...` and `__VA_ARGS__`: whatever follows the id is copied as is.
+- `constructor` runs the function before `main()`, so the tool is in the list when the program starts. It is a gcc and clang extension.
+
 ## Fields
 
 | Field | What | If missing |

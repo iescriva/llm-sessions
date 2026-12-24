@@ -73,7 +73,8 @@ void tool_register(const tool *t);
 char *tool_path(const tool *t, const char *sub);
 int tool_detect(const tool *t);
 char *tool_titles(int closable);
-/* defines tool_<id>; its file must have scan, delete and resume, or it does not compile. The rest are fields: .title = "…", … */
+/* defines tool_<id>; its file must have scan, delete and resume, or it does not compile. The rest are fields: .title = "…", …
+   Written out in docs/adding-a-tool.md */
 #define REGISTER_TOOL(id, ...) \
 	static const tool tool_##id = { .name = #id, .scan = scan, .delete = delete, .resume = resume, __VA_ARGS__ }; \
 	__attribute__((constructor)) static void register_tool_##id(void) { tool_register(&tool_##id); }
