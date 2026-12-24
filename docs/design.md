@@ -4,9 +4,9 @@
 
 - `src/main.c`: arguments, translations, `--list`, and running the tool in this terminal when there is no window to open (change to the directory and `exec`).
 - `src/ui.c`: the foldable list.
-- `src/launch.c`: opening the tool in a new window.
+- `src/launch.c`: opening the tool in a new window, and closing a running client.
 - `src/util.c`: strings, JSON, files, screen width.
-- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with `detect`, `scan`, `delete` and `resume` (which starts a new session if given none). To support another CLI, add a file there and add it to the list in `main.c`.
+- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with `detect`, `scan`, `delete` and `resume` (which starts a new session if given none), and optionally `find_open` (the running client that has a session open; only Claude Code). To support another CLI, add a file there and add it to the list in `main.c`.
 
 ## Where each tool keeps its sessions
 
@@ -21,13 +21,13 @@
 
 ## Details
 
-- **Detection:** a tool is used when its data directory exists and its program is in `PATH`; without the program its sessions are not listed, because they could not be resumed.
+- **Detection:** a tool is used when its data directory exists and its program is in `PATH`; without the program its sessions are not listed, because they could not be resumed. A tool never used has no data directory, so it is not offered for new sessions either.
 - **Copilot CLI:** sessions without `events.jsonl` (opened and closed without a prompt) are not listed. `COPILOT_HOME` replaces `~/.copilot` if set.
 - **opencode and `/tmp` noexec:** opencode is run with `TMPDIR=~/.cache/opencode/tmp`, because Bun loads native libraries from `$TMPDIR`.
 - **opencode service:** with `opencode serve --service` running, `opencode session delete` goes through it, so it acts on the real database. To test on a copy, run opencode with `--standalone`.
 - **Claude Code prefilter:** lines are matched on compact JSON (`"type":"user"`) before parsing, which is how Claude Code writes them; it keeps large sessions fast.
 - **Starting directory:** the group of the current directory (`$PWD`, compared by real path) starts open with the cursor on it; otherwise the newest group.
-- **Resume arguments:** command-line arguments are kept as one shell-quoted line, shown in the header and editable with `a`; on resume they are split again like the shell does (spaces, `'…'`, `"…"`, `\`).
+- **Arguments for the tool:** command-line arguments are kept as one shell-quoted line, shown in the header and editable with `a`; on resuming or starting a session they are split again like the shell does (spaces, `'…'`, `"…"`, `\`).
 - **New session:** the tool is the one of the `t` filter, the only one installed, the one of the session under the cursor, or asked for. Relative paths start at the starting directory; `~` is expanded.
 - **New window:** in order, `LLM_SESSIONS_TERMINAL`, tmux (`TMUX`), screen (`STY`), then with `WAYLAND_DISPLAY` or `DISPLAY` and no `SSH_CONNECTION`, the terminal in use (by the variable it sets) or the first one found in `PATH`. Otherwise the tool runs in the same terminal.
 - **Window errors:** the tool runs under `sh`, which keeps the window open if it fails (except 130, Ctrl-C, and 143, closed from the list). A terminal that fails within 0.3 s is reported in the list; a later failure is not seen.
