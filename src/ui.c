@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /* The foldable directory list: directories with their sessions, newest first. */
 #include "llm-sessions.h"
+#include <limits.h>
 
 #include <curses.h>
 #include <dirent.h>
@@ -196,6 +197,29 @@ static char *key_line(int width)
 	return r;
 }
 
+static int span(const wchar_t *w, size_t n)
+{
+	int c = 0;
+	for (size_t i = 0; i < n; i++) if (wcwidth(w[i]) > 0) c += wcwidth(w[i]);
+	return c;
+}
+
+/* the path as shown in the list: ~ for the home directory, and cut with "…" to fit in width */
+static char *short_path(const char *p, int width)
+{
+	size_t h = strlen(home());
+	char *s = h > 1 && !strncmp(p, home(), h) && (!p[h] || p[h] == '/') ? xasprintf("~%s", p + h) : xstrdup(p);
+	if (cells(s) <= width) return s;
+	wchar_t *w = to_wide(s);
+	size_t n = 0;
+	for (int c = 0; w[n] && (c += span(w + n, 1)) < width; ) n++;
+	w[n] = 0;
+	free(s);
+	s = xasprintf("%ls…", w);
+	free(w);
+	return s;
+}
+
 /* the list, not shown until refresh() */
 static void draw_list(void)
 {
@@ -226,7 +250,10 @@ static void draw_list(void)
 			for (size_t j = 0; j < g->n && !newest; j++) if (matches(g->v[j])) newest = g->v[j];
 			when(newest ? newest->mtime : 0, w, sizeof w);
 			char *n = ncount("{n} session", "{n} sessions", r->nmatch), *right = xasprintf("%s · %s", n, w);
-			char *left = xasprintf("%s %s", query[0] || is_open(g->cwd) ? "▾" : "▸", g->cwd);
+			int room = COLS - 1 - cells(right) - 4;  /* the arrow and the gap */
+			char *path = short_path(g->cwd, room >= 20 ? room : INT_MAX);  /* too narrow for both: the path */
+			char *left = xasprintf("%s %s", query[0] || is_open(g->cwd) ? "▾" : "▸", path);
+			free(path);
 			int sp = COLS - 1 - cells(left) - cells(right);
 			char *line = xasprintf("%s%*s%s", left, sp > 2 ? sp : 2, "", right);
 			put(i + 1, 0, line, A_BOLD | rev, 1);
@@ -330,13 +357,6 @@ static void edit_key(edit *e, int fn, wint_t k)
 		edit_delete(e, i, e->cur);
 	}
 	else if (k >= 32 && k != 127) edit_insert(e, (wchar_t[]){ k, 0 });
-}
-
-static int span(const wchar_t *w, size_t n)
-{
-	int c = 0;
-	for (size_t i = 0; i < n; i++) if (wcwidth(w[i]) > 0) c += wcwidth(w[i]);
-	return c;
 }
 
 /* scrolled so the cursor is in sight; returns its column */
