@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:38+0100\n"
+"POT-Creation-Date: 2026-12-24 16:53+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -93,7 +93,7 @@ msgstr "--yes はディレクトリには使えません。id を指定してく
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes には完全な ID が必要です: {id}"
 
-#: src/main.c:187
+#: src/main.c:200
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,15 +103,15 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:189
+#: src/main.c:202
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
 msgstr ""
-"見つかったターミナル用 LLM クライアント ({tools}) のセッションをディレクトリ別"
-"に表示し、再開または削除します。"
+"見つかったターミナル用 LLM クライアント ({tools}) のセッションをディレクトリ"
+"別に表示し、再開または削除します。"
 
-#: src/main.c:194
+#: src/main.c:207
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -140,7 +140,7 @@ msgstr ""
 "ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できま"
 "す。\n"
 
-#: src/main.c:203
+#: src/main.c:216
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -148,7 +148,11 @@ msgstr ""
 "一覧では、n でカーソル位置のディレクトリに、N で別のディレクトリに新しいセッ"
 "ションを開始します。\n"
 
-#: src/main.c:212
+#: src/main.c:223
+msgid "Unexpected argument: {id}"
+msgstr "不要な引数です: {id}"
+
+#: src/main.c:230
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -156,7 +160,7 @@ msgstr ""
 "セッションが見つかりません。プログラムが PATH にあり、次の場所にセッションが"
 "あるクライアントが表示されます:"
 
-#: src/main.c:232
+#: src/main.c:249
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "不明な形式: {f} (tsv または json)"
 

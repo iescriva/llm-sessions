@@ -5,7 +5,7 @@ Last run: 2026-12-24.
 | Scenario | How | Result |
 |---|---|---|
 | Reading sessions | `--list` on real data: 19 Claude Code, 1 Codex, 1 Gemini CLI, 1 agy, 1 opencode | all listed with directory, title, messages, size and date |
-| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 94/94 in every language |
+| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 95/95 in every language |
 | Render, fold, filter (UTF-8 `ñ`, backspace), Esc, tool cycle `t` ×3, reload, PgUp/PgDn/Home/End | pty, real sessions, `LANG=es_ES.UTF-8`, 100 columns | ok |
 | Korean at 40 columns | pty, `LANGUAGE=ko` | ok |
 | Starting directory | started in two directories with sessions, through a symlink to one of them, and in a subdirectory without sessions | its group open with the cursor on it; without sessions, the newest group |
@@ -22,6 +22,7 @@ Last run: 2026-12-24.
 | Registering tools | a made-up tool added as a file only; three with order 25, 30 (same as Gemini) and none, objects linked in both orders; static musl build | found with nothing else changed; same order both ways |
 | Incomplete tool | a made-up one without each of `title`, `home`, `store`, `scan`, `delete`, `resume`; and without the three optional ones | does not compile without a function; `-V` exits with 1 and names the field; with only the optional ones missing it starts |
 | Texts that name the tools | help, no sessions and `x` on a Codex session; with the 6 tools and with a made-up seventh that has `find_open` | the seventh appears in all three; `x` names only those with `find_open` |
+| Options | `-h -V`, `-V -h`, `-l -h`, `--list=json -V`, `-d ID -h`, `-h x`; `-l x`, `--list=json x`; for the tool: `--model opus -h`, `-- -h`, `-l` after another argument | the first of `-h` and `-V` wins and nothing is deleted; `-l` with something else exits with 2; the tool gets its arguments unchanged |
 | Forgetting old names | one name for an existing session, one for a gone one, and one of a tool without sessions; opened, `--list`, with `CLAUDE_CONFIG_DIR` and `GEMINI_CLI_HOME` set, without sessions, with the file unchanged | only the gone one is removed, and only when opened normally; an up-to-date file is not rewritten |
 | Session details in questions | delete, close, bring here, open again; 100×24, 80×12, 40×16, 30×6 | name, client, directory, id and activity; only the question when they do not fit |
 | Information `i` | session: renamed and not, idle, busy, not open, state unknown, prompts of 300 characters and with newlines; directory: 3 sessions of 2 clients with one open, one session, a directory that is gone; 100×30, 100×24, 40×16, 30×8, 30×6; the real data | rows as expected, unknown ones left out, long texts cut with "…"; any key closes it |

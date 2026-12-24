@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:38+0100\n"
+"POT-Creation-Date: 2026-12-24 16:53+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Tamil\n"
@@ -93,7 +93,7 @@ msgstr "--yes கோப்புறையுடன் வேலை செய்�
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes-க்கு முழு id தேவை: {id}"
 
-#: src/main.c:187
+#: src/main.c:200
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:189
+#: src/main.c:202
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "கண்டறிந்த முனைய LLM கிளையண்டுகளின் ({tools}) அமர்வுகளை கோப்புறை வாரியாகக் "
 "காட்டுகிறது, மீண்டும் தொடர அல்லது நீக்க."
 
-#: src/main.c:194
+#: src/main.c:207
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -138,7 +138,7 @@ msgstr ""
 "\n"
 "அமர்வை மீண்டும் தொடரும்போது ARGS கருவிக்கு அனுப்பப்படும்; பட்டியலில் a மூலம் மாற்றலாம்.\n"
 
-#: src/main.c:203
+#: src/main.c:216
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -146,7 +146,11 @@ msgstr ""
 "பட்டியலில் n சுட்டி உள்ள கோப்பகத்திலும் N வேறு எந்தக் கோப்பகத்திலும் புதிய அமர்வைத் "
 "தொடங்கும்.\n"
 
-#: src/main.c:212
+#: src/main.c:223
+msgid "Unexpected argument: {id}"
+msgstr "எதிர்பாராத அளவுரு: {id}"
+
+#: src/main.c:230
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -154,7 +158,7 @@ msgstr ""
 "அமர்வுகள் எதுவும் இல்லை. நிரல் PATH-இல் இருந்து, இங்கு அமர்வுகள் உள்ள கிளையண்டுகள் "
 "காட்டப்படும்:"
 
-#: src/main.c:232
+#: src/main.c:249
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "தெரியாத வடிவம்: {f} (tsv அல்லது json)"
 

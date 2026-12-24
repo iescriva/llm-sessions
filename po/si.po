@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:38+0100\n"
+"POT-Creation-Date: 2026-12-24 16:53+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -93,7 +93,7 @@ msgstr "--yes ෆෝල්ඩරයක් සමඟ ක්‍රියා නො
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes සඳහා සම්පූර්ණ id අවශ්‍යයි: {id}"
 
-#: src/main.c:187
+#: src/main.c:200
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:189
+#: src/main.c:202
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "හමු වූ ටර්මිනල් LLM සේවාලාභීන්ගේ ({tools}) සැසි ෆෝල්ඩරය අනුව පෙන්වයි, නැවත ආරම්භ කිරීමට හෝ "
 "මකා දැමීමට."
 
-#: src/main.c:194
+#: src/main.c:207
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -136,19 +136,23 @@ msgstr ""
 "\n"
 "සැසියක් නැවත ආරම්භ කරන විට ARGS මෙවලමට ලබා දේ; ලැයිස්තුවේ a මගින් ඒවා වෙනස් කරන්න.\n"
 
-#: src/main.c:203
+#: src/main.c:216
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "ලැයිස්තුවේ n මගින් කර්සරය ඇති නාමාවලියේද N මගින් වෙනත් නාමාවලියකද නව සැසියක් අරඹයි.\n"
 
-#: src/main.c:212
+#: src/main.c:223
+msgid "Unexpected argument: {id}"
+msgstr "අනපේක්ෂිත තර්කයක්: {id}"
+
+#: src/main.c:230
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "සැසි හමු නොවීය. වැඩසටහන PATH හි ඇති සහ මෙහි සැසි ඇති සේවාලාභීන් පෙන්වයි:"
 
-#: src/main.c:232
+#: src/main.c:249
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "නොදන්නා ආකෘතිය: {f} (tsv හෝ json)"
 

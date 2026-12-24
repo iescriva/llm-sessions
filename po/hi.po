@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 16:38+0100\n"
+"POT-Creation-Date: 2026-12-24 16:53+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -93,7 +93,7 @@ msgstr "--yes डायरेक्टरी के साथ काम नह�
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes के लिए पूरी id चाहिए: {id}"
 
-#: src/main.c:187
+#: src/main.c:200
 msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:189
+#: src/main.c:202
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "मिले हुए टर्मिनल LLM क्लाइंट ({tools}) के सत्र डायरेक्टरी के अनुसार दिखाता है, ताकि उन्हें "
 "फिर शुरू या हटाया जा सके।"
 
-#: src/main.c:194
+#: src/main.c:207
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -137,13 +137,17 @@ msgstr ""
 "\n"
 "सत्र फिर शुरू करते समय ARGS टूल को दिए जाते हैं; सूची में a से इन्हें बदलें।\n"
 
-#: src/main.c:203
+#: src/main.c:216
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "सूची में n कर्सर वाली निर्देशिका में और N किसी अन्य में नया सत्र शुरू करता है।\n"
 
-#: src/main.c:212
+#: src/main.c:223
+msgid "Unexpected argument: {id}"
+msgstr "अनपेक्षित आर्गुमेंट: {id}"
+
+#: src/main.c:230
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -151,7 +155,7 @@ msgstr ""
 "कोई सत्र नहीं मिला। क्लाइंट तभी दिखता है जब उसका प्रोग्राम PATH में हो और उसके सत्र यहाँ "
 "हों:"
 
-#: src/main.c:232
+#: src/main.c:249
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "अज्ञात प्रारूप: {f} (tsv या json)"
 

@@ -169,6 +169,19 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 	return rc;
 }
 
+static int is_opt(const char *a, const char *brief, const char *full) { return !strcmp(a, brief) || !strcmp(a, full); }
+
+/* Our option, or "" if the arguments are for the tool. Only the first can be ours, but then -h or -V after it win, the first of them. */
+static const char *our_option(int argc, char **argv)
+{
+	const char *first = argc > 1 ? argv[1] : "";
+	if (!is_opt(first, "-l", "--list") && strncmp(first, "--list=", 7) && !is_opt(first, "-d", "--delete")
+		&& !is_opt(first, "-h", "--help") && !is_opt(first, "-V", "--version")) return "";
+	for (int i = 1; i < argc && strcmp(argv[i], "--"); i++)
+		if (is_opt(argv[i], "-h", "--help") || is_opt(argv[i], "-V", "--version")) return argv[i];
+	return first;
+}
+
 int main(int argc, char **argv)
 {
 	setlocale(LC_ALL, "");
@@ -177,13 +190,13 @@ int main(int argc, char **argv)
 	free(ldir);
 	textdomain("llm-sessions");
 
-	const char *opt = argc > 1 ? argv[1] : "";
-	if (!strcmp(opt, "-V") || !strcmp(opt, "--version")) {
+	const char *opt = our_option(argc, argv);
+	if (is_opt(opt, "-V", "--version")) {
 		printf("llm-sessions %s\n", VERSION);
 		license();
 		return 0;
 	}
-	if (!strcmp(opt, "-h") || !strcmp(opt, "--help")) {
+	if (is_opt(opt, "-h", "--help")) {
 		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
 			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"), stdout);
 		char *names = tool_titles(0), *text = fmt(_("Lists the sessions of the LLM command-line clients it finds ({tools}) by directory, to resume or delete them."), "tools", names, NULL), **lines = wrap(text, 80);
@@ -205,6 +218,11 @@ int main(int argc, char **argv)
 		license();
 		return 0;
 	}
+	const char *format = is_opt(opt, "-l", "--list") ? "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;
+	if (format && argc > 2) {
+		complain(_("Unexpected argument: {id}"), argv[2], "");
+		return 2;
+	}
 	const tool *found[nall_tools + 1];
 	size_t n = 0;
 	for (size_t i = 0; i < nall_tools; i++) if (tool_detect(all_tools[i])) found[n++] = all_tools[i];
@@ -217,8 +235,7 @@ int main(int argc, char **argv)
 		}
 		return 1;
 	}
-	const char *format = !strcmp(opt, "-l") || !strcmp(opt, "--list") ? "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;
-	if (!strcmp(opt, "-d") || !strcmp(opt, "--delete")) {
+	if (is_opt(opt, "-d", "--delete")) {
 		sessions ss = {0};
 		for (size_t i = 0; i < n; i++) found[i]->scan(&ss);
 		names_apply(&ss);
