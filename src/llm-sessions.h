@@ -106,6 +106,7 @@ int cells(const char *s);
 wchar_t *fit(const char *s, int width);
 char **wrap(const char *s, int width);
 int contains_ci(const char *hay, const char *needle);
+char *args_too_long(void);
 char *quote_args(char **argv, int argc);
 char **split_args(const char *s);
 
@@ -135,6 +136,7 @@ void when(double t, char *buf, size_t len);
 char *session_about(const session *s, int more);
 int session_close(const session *s);
 /* returns the command to run in this terminal and its directory, or NULL to just quit */
+#define ARGS_MAX 8192  /* bytes of the arguments for the tool, and of a line being edited */
 char **ui_run(const tool **tools, size_t ntools, const char *start, char *args, size_t argslen, char **cwd);
 
 #endif

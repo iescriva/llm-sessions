@@ -395,6 +395,13 @@ void sessions_clear(sessions *ss)
 	ss->n = ss->cap = 0;
 }
 
+char *args_too_long(void)
+{
+	char n[16];
+	snprintf(n, sizeof n, "%d", ARGS_MAX - 1);
+	return fmt(_("Arguments too long: at most {n} bytes"), "n", n, NULL);
+}
+
 /* argv as one shell-like line: words with spaces or quotes go in single quotes */
 char *quote_args(char **argv, int argc)
 {

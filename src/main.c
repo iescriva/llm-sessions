@@ -95,7 +95,7 @@ static char *dir_arg(const char *in)
 	const char *pwd = getenv("PWD");
 	char *cwd = pwd && *pwd == '/' ? xstrdup(pwd) : getcwd(NULL, 0);
 	char *d = in[0] == '~' && (!in[1] || in[1] == '/') ? xasprintf("%s%s", home(), in + 1) : in[0] == '/' ? xstrdup(in) : path_join(cwd ? cwd : "/", in);
-	char *out = xstrdup(d), *save = NULL, *slash;
+	char *out = xmalloc(strlen(d) + 2), *save = NULL, *slash;  /* one more "/" if HOME has none */
 	*out = 0;
 	for (char *p = strtok_r(d, "/", &save); p; p = strtok_r(NULL, "/", &save)) {
 		if (!strcmp(p, ".")) continue;
@@ -274,10 +274,15 @@ int main(int argc, char **argv)
 	}
 	const char *pwd = getenv("PWD");  /* the path as typed, symlinks kept; getcwd() resolves them */
 	char *cwd = pwd && *pwd == '/' ? xstrdup(pwd) : getcwd(NULL, 0);
-	char args[1024];
+	char args[ARGS_MAX];
 	int skip = argc > 1 && !strcmp(argv[1], "--") ? 2 : 1;  /* "--" ends our options: what follows is for the tool */
 	char *given = quote_args(argv + skip, argc - skip);
-	snprintf(args, sizeof args, "%s", given);
+	if (strlen(given) >= sizeof args) {
+		char *m = args_too_long();
+		fprintf(stderr, "%s\n", m);
+		return 2;
+	}
+	strcpy(args, given);
 	free(given);
 	char *dir = NULL;
 	char **cmd = ui_run(found, n, cwd ? cwd : "", args, sizeof args, &dir);

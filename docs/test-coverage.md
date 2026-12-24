@@ -5,7 +5,7 @@ Last run: 2026-12-24.
 | Scenario | How | Result |
 |---|---|---|
 | Reading sessions | `--list` on real data: 19 Claude Code, 1 Codex, 1 Gemini CLI, 1 agy, 1 opencode | all listed with directory, title, messages, size and date |
-| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 95/95 in every language |
+| Messages match translations | `xgettext` (keywords `_`, `ngettext:1,2`, `ncount:1,2`) and `msgcmp` for es, pt, et, ko, hi, si, ta, ru, ja, zh_CN | 97/97 in every language |
 | Render, fold, filter (UTF-8 `ñ`, backspace), Esc, tool cycle `t` ×3, reload, PgUp/PgDn/Home/End | pty, real sessions, `LANG=es_ES.UTF-8`, 100 columns | ok |
 | Korean at 40 columns | pty, `LANGUAGE=ko` | ok |
 | Starting directory | started in two directories with sessions, through a symlink to one of them, and in a subdirectory without sessions | its group open with the cursor on it; without sessions, the newest group |
@@ -24,6 +24,9 @@ Last run: 2026-12-24.
 | Percent-decoding of agy directories | `%41`, `%C3%B1`, ending in `%`, `%a`, and `%zz`, with ASan | the first two decoded, the rest left as they are |
 | `make TOOLS=…` | all, `gemini claude`, `codex`, one file removed, unknown `cursor`, empty; a change between them without `make clean` | links again with only those; no SQLite without `agy`, `opencode` and `copilot`; unknown or none stops with the list |
 | Libraries per tool (`src/tools/<id>.mk`) | `sqlite3` with `agy`, `opencode` and `copilot`, one by one; a made-up tool with `zlib`, `.mk` added after a build; `noexiste` | linked only with those tools; the new `.mk` rebuilds; a missing library stops the build and pkg-config names it, `make clean` and the other tools still work |
+| Long arguments | given: 1103, 8191 and 8192 bytes; typed with `a`: 3000 `x`, 5000 `ñ` (10000 bytes) | up to 8191 bytes arrive whole; more is refused, never cut |
+| `-d ~` with a relative `HOME` (`a`), ASan | one session in `/a` | found, no overflow (it wrote one byte too many) |
+| Delete a directory, some fail | 3 sessions, 2 in a read-only folder; 1 alone read-only; 2 fine | says how many were deleted, how many not and the first error |
 | Example of `adding-a-tool.md` | taken from the document and built with ASan/UBSan: a session with 2 prompts, an empty file, a broken one, a `.txt`; list, resume, new and delete | no warnings; listed, resumed with the arguments, and only that session deleted |
 | Incomplete tool | a made-up one without each of `title`, `home`, `store`, `scan`, `delete`, `resume`; and without the three optional ones | does not compile without a function; `-V` exits with 1 and names the field; with only the optional ones missing it starts |
 | Texts that name the tools | help, no sessions and `x` on a Codex session; with the 6 tools and with a made-up seventh that has `find_open` | the seventh appears in all three; `x` names only those with `find_open` |

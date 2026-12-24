@@ -267,8 +267,8 @@ static void put_in(int y, int x, int width, const char *t, attr_t attr, short pa
 }
 
 /* a line of text being edited */
-typedef struct { wchar_t b[1024]; size_t n, cur; } edit;
-#define EDIT_MAX 1023
+#define EDIT_MAX (ARGS_MAX - 1)
+typedef struct { wchar_t b[EDIT_MAX + 1]; size_t n, cur; } edit;
 
 static void edit_set(edit *e, const char *s)
 {
@@ -342,8 +342,8 @@ static int span(const wchar_t *w, size_t n)
 /* scrolled so the cursor is in sight; returns its column */
 static int put_edit(int y, int x, int width, const edit *e, attr_t attr)
 {
-	size_t from = 0;
-	while (from < e->cur && span(e->b + from, e->cur - from) > width - 1) from++;
+	size_t from = e->cur;
+	for (int c = 0; from && (c += span(e->b + from - 1, 1)) < width; ) from--;
 	char *t = xasprintf("%ls", e->b + from);
 	put_in(y, x, width, t, attr, 0);
 	free(t);
@@ -372,7 +372,12 @@ static int read_line(const char *label, char *out, size_t outlen)
 	curs_set(0);
 	if (ok) {
 		char *t = edit_text(&e);
-		snprintf(out, outlen, "%s", t);
+		if (strlen(t) < outlen) strcpy(out, t);
+		else {  /* never cut: kept as it was */
+			char *m = args_too_long();
+			snprintf(msg, sizeof msg, " %s", m);
+			free(m);
+		}
 		free(t);
 	}
 	return ok;
@@ -624,6 +629,7 @@ static void ask_delete(void)
 	if (!ok) { free(ss); return; }
 	if (nopen) draw_message(_("Delete"), _("Closing it…"), NULL, NULL, 0);
 	size_t done = 0;
+	char *error = NULL;  /* the first one */
 	for (size_t i = 0; i < n; i++) {
 		char err[256] = "";
 		if (session_close(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
@@ -633,12 +639,16 @@ static void ask_delete(void)
 			done++;
 			continue;
 		}
-		char *m = fmt(_(" Error in {id}: {e}"), "id", ss[i]->id, "e", err, NULL);
-		snprintf(msg, sizeof msg, "%s", m);
-		free(m);
+		if (!error) error = fmt(_(" Error in {id}: {e}"), "id", ss[i]->id, "e", err, NULL);
 	}
 	free(ss);
-	if (!msg[0]) { char *m = ncount(" Deleted {n}", " Deleted {n}", done); snprintf(msg, sizeof msg, "%s", m); free(m); }
+	char *m = ncount(" Deleted {n}", " Deleted {n}", done), nb[32];
+	snprintf(nb, sizeof nb, "%zu", n - done);
+	char *bad = fmt(_("Not deleted: {n}"), "n", nb, NULL);
+	if (!error) snprintf(msg, sizeof msg, "%s", m);
+	else if (n == 1) snprintf(msg, sizeof msg, "%s", error);
+	else snprintf(msg, sizeof msg, "%s · %s ·%s", m, bad, error);
+	free(m); free(bad); free(error);
 	reload();
 }
 
