@@ -37,7 +37,21 @@ Sessions open in a new window, and the list stays: a tmux or screen window when 
 
 `LLM_SESSIONS_TERMINAL` sets the command that opens the window (`LLM_SESSIONS_TERMINAL="st -e"`); set but empty, it always uses the same terminal.
 
-A new session opens a form with the directory (completed with Tab, created if needed), the client, its arguments (for this session only) and where to open it: a window, this terminal, or tmux or screen in this terminal. ↑↓ or Tab move, ←→ change, Enter edits a text or opens the session, a number opens it with that client, Esc cancels. While editing, Enter finishes and Esc undoes.
+A new session opens a form with:
+
+- **Directory:** `Tab` completes it, and it is created if needed.
+- **Client:** the ones installed, with their numbers.
+- **Arguments:** for this session only.
+- **Open in:** a window, this terminal, or tmux or screen in this terminal.
+
+Keys in the form:
+
+- `↑` `↓` or `Tab`: move between fields.
+- `←` `→`: change the client or where to open it.
+- `Enter`: edit the directory or the arguments; on the other fields, open the session.
+- `1`, `2`…: open it with that client right away.
+- `Esc`: cancel.
+- While editing a text, `Enter` finishes and `Esc` undoes.
 
 Options:
 

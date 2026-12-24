@@ -37,7 +37,21 @@ Las sesiones se abren en una ventana nueva y la lista se queda: una ventana de t
 
 `LLM_SESSIONS_TERMINAL` define la orden que abre la ventana (`LLM_SESSIONS_TERMINAL="st -e"`); definida pero vacía, usa siempre el mismo terminal.
 
-Una sesión nueva abre un formulario con el directorio (se completa con Tab y se crea si hace falta), el cliente, sus argumentos (solo para esa sesión) y dónde abrirla: una ventana, este terminal, o tmux o screen en este terminal. ↑↓ o Tab mueven, ←→ cambian, Enter edita un texto o abre la sesión, un número la abre con ese cliente y Esc cancela. Mientras editas, Enter termina y Esc deshace.
+Una sesión nueva abre un formulario con:
+
+- **Directorio:** `Tab` lo completa, y se crea si hace falta.
+- **Cliente:** los que tengas instalados, con su número.
+- **Argumentos:** solo para esa sesión.
+- **Abrir en:** una ventana, este terminal, o tmux o screen en este terminal.
+
+Teclas del formulario:
+
+- `↑` `↓` o `Tab`: moverse entre los campos.
+- `←` `→`: cambiar el cliente o dónde abrirla.
+- `Enter`: editar el directorio o los argumentos; en los demás campos, abrir la sesión.
+- `1`, `2`…: abrirla directamente con ese cliente.
+- `Esc`: cancelar.
+- Mientras editas un texto, `Enter` termina y `Esc` deshace.
 
 Opciones:
 
