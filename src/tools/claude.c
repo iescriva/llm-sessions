@@ -96,7 +96,8 @@ static int delete(const session *s, char *err, size_t errlen)
 	DIR *d = opendir(todos);
 	struct dirent *e;
 	while (!rc && d && (e = readdir(d))) {
-		if (strncmp(e->d_name, s->id, strlen(s->id))) continue;
+		size_t l = strlen(s->id);
+		if (strncmp(e->d_name, s->id, l) || !strchr("-.", e->d_name[l])) continue;
 		char *p = path_join(todos, e->d_name);
 		if (rm_rf(p)) { snprintf(err, errlen, "%s: %m", p); rc = -1; }
 		free(p);

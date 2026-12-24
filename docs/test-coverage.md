@@ -27,6 +27,10 @@ Last run: 2026-12-24.
 | Long arguments | given: 1103, 8191 and 8192 bytes; typed with `a`: 3000 `x`, 5000 `ñ` (10000 bytes) | up to 8191 bytes arrive whole; more is refused, never cut |
 | `-d ~` with a relative `HOME` (`a`), ASan | one session in `/a` | found, no overflow (it wrote one byte too many) |
 | Delete a directory, some fail | 3 sessions, 2 in a read-only folder; 1 alone read-only; 2 fine | says how many were deleted, how many not and the first error |
+| Odd session ids, deleting a Gemini one | `.`, `..`, `../../../victima`, `-foo`, `chats`, a UUID | the first four are not listed (before: `.` and `..` emptied the project, `../../../victima` deleted a folder in `$HOME`); `chats` and the UUID only delete their own |
+| Check before deleting (`plain_path`, `session_delete`; strings only) | paths `k/.`, `k/..`, `k/`, `./k`, `../d/k`, `k/../k`, `/a/b/../../c`, `/`, empty; `k/.oculto`, `k/..raro`, `k/...`, `/a/b/c`; ids empty, `.`, `../x`, `a/b`, `-f`, `a b`; `abc`, `ses_1.2-B` | the odd ones are refused, the rest pass |
+| Claude todos with a shared prefix | delete `abc` with `abc-agent-1`, `abc`, `abcd-agent-2` | `abcd-agent-2` stays |
+| Quoting in a new window | `LLM_SESSIONS_TERMINAL` with a space in its path, a directory and arguments with spaces, quotes, `\\`, `$HOME`, `` `id` ``, `;`, `*`, an empty one and a line break | arrive as given |
 | Example of `adding-a-tool.md` | taken from the document and built with ASan/UBSan: a session with 2 prompts, an empty file, a broken one, a `.txt`; list, resume, new and delete | no warnings; listed, resumed with the arguments, and only that session deleted |
 | Incomplete tool | a made-up one without each of `title`, `home`, `store`, `scan`, `delete`, `resume`; and without the three optional ones | does not compile without a function; `-V` exits with 1 and names the field; with only the optional ones missing it starts |
 | Texts that name the tools | help, no sessions and `x` on a Codex session; with the 6 tools and with a made-up seventh that has `find_open` | the seventh appears in all three; `x` names only those with `find_open` |

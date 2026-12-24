@@ -93,6 +93,7 @@ const char *nz(const char *s);
 void set_str(char **dst, const char *src);
 const char *json_str(json_t *o, const char *key);
 const char *text_of(json_t *content);
+int plain_path(const char *p);
 int rm_rf(const char *path);
 int mkdirs(const char *path);
 int json_save(json_t *o, const char *path, size_t flags);
@@ -113,6 +114,7 @@ char **split_args(const char *s);
 session *session_new(const tool *t, const char *id, const char *path, const char *cwd, double mtime, long long size);
 void session_named(session *s);
 void session_free(session *s);
+int session_delete(const session *s, char *err, size_t errlen);
 void sessions_push(sessions *ss, session *s);
 void sessions_clear(sessions *ss);
 

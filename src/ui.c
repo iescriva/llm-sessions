@@ -633,7 +633,7 @@ static void ask_delete(void)
 	for (size_t i = 0; i < n; i++) {
 		char err[256] = "";
 		if (session_close(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
-		else if (ss[i]->tool->delete(ss[i], err, sizeof err) == 0) {
+		else if (session_delete(ss[i], err, sizeof err) == 0) {
 			char ignored[256];
 			name_set(ss[i], NULL, ignored, sizeof ignored);
 			done++;

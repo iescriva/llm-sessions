@@ -114,9 +114,21 @@ static int rm_cb(const char *p, const struct stat *sb, int flag, struct FTW *f)
 }
 
 /* remove a file or a whole tree; a missing path is fine */
+/* no "." or ".." in it, nor "/" at the end: it could be more than what was meant */
+int plain_path(const char *p)
+{
+	for (const char *c = p; c; c = strchr(c, '/')) {
+		if (*c == '/') c++;
+		size_t l = strcspn(c, "/");
+		if (!*c || (l == 1 && *c == '.') || (l == 2 && !strncmp(c, "..", 2))) return 0;
+	}
+	return 1;
+}
+
 int rm_rf(const char *p)
 {
 	struct stat st;
+	if (!plain_path(p)) { errno = EINVAL; return -1; }
 	if (lstat(p, &st) != 0) return errno == ENOENT ? 0 : -1;
 	if (S_ISDIR(st.st_mode)) return nftw(p, rm_cb, 16, FTW_DEPTH | FTW_PHYS);
 	return unlink(p);
@@ -378,8 +390,24 @@ void session_free(session *s)
 	free(s);
 }
 
+/* ids come from files and end up in paths to delete and in command lines: no "/", nor "." or "-" at the start */
+static int safe_id(const char *id)
+{
+	return nz(id) && *id != '.' && *id != '-' && !id[strspn(id, "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._-")];
+}
+
+/* the only way to delete one: its id is checked again here */
+int session_delete(const session *s, char *err, size_t errlen)
+{
+	if (safe_id(s->id)) return s->tool->delete(s, err, errlen);
+	snprintf(err, errlen, "%s", strerror(EINVAL));
+	return -1;
+}
+
+/* a session with an odd id is left out */
 void sessions_push(sessions *ss, session *s)
 {
+	if (!safe_id(s->id)) { session_free(s); return; }
 	if (ss->n == ss->cap) {
 		ss->cap = ss->cap ? ss->cap * 2 : 64;
 		ss->v = xrealloc(ss->v, sizeof *ss->v * ss->cap);

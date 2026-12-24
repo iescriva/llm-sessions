@@ -73,7 +73,7 @@ static int delete_one(const session *s, int yes)
 	}
 	char err[256] = "", ignored[256];
 	if (session_close(s)) snprintf(err, sizeof err, "%s", _("It did not close"));
-	else if (!s->tool->delete(s, err, sizeof err)) {
+	else if (!session_delete(s, err, sizeof err)) {
 		name_set(s, NULL, ignored, sizeof ignored);
 		printf("%s\n", s->id);
 		return 0;

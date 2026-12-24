@@ -92,9 +92,10 @@ static int delete(const session *s, char *err, size_t errlen)
 	*strrchr(tmp, '/') = 0;
 	char *paths[] = { xstrdup(s->path), xasprintf("%s/logs/session-%s.jsonl", tmp, s->id),
 			  xasprintf("%s/tool-outputs/session-%s", tmp, s->id), path_join(tmp, s->id) };
+	int uuid = strlen(s->id) == 36 && strspn(s->id, "0123456789abcdefABCDEF-") == 36;  /* tmp also has chats/, logs/… */
 	int rc = 0;
 	for (size_t i = 0; i < sizeof paths / sizeof *paths; i++) {
-		if (!rc && rm_rf(paths[i])) { snprintf(err, errlen, "%s: %m", paths[i]); rc = -1; }
+		if (!rc && (uuid || i < 3) && rm_rf(paths[i])) { snprintf(err, errlen, "%s: %m", paths[i]); rc = -1; }
 		free(paths[i]);
 	}
 	free(chats); free(tmp);

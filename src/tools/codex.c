@@ -54,7 +54,7 @@ static session *read_one(const char *path)
 		json_t *p = json_object_get(meta, "payload");
 		const char *id = nz(json_str(p, "id")) ? json_str(p, "id") : json_str(p, "session_id");
 		const char *cwd = nz(json_str(p, "cwd")) ? json_str(p, "cwd") : "?";
-		s = session_new(&tool_codex, id, path, cwd, st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
+		if (id) s = session_new(&tool_codex, id, path, cwd, st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
 	}
 	json_decref(meta);
 	while (s && getline(&line, &cap, f) > 0) {
