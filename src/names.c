@@ -78,7 +78,6 @@ int name_set(const session *s, const char *name, char *err, size_t errlen)
    to read them, and one with its data directory changed has others: their names stay. */
 void names_prune(const sessions *ss)
 {
-	const struct { const char *tool, *var; } moved[] = { { "claude", "CLAUDE_CONFIG_DIR" }, { "codex", "CODEX_HOME" }, { "copilot", "COPILOT_HOME" } };
 	char err[256];
 	json_t *o = load(err, sizeof err), *t, *v;
 	const char *tool, *id;
@@ -87,8 +86,8 @@ void names_prune(const sessions *ss)
 	json_object_foreach(o, tool, t) {
 		size_t seen = 0;
 		for (size_t i = 0; i < ss->n; i++) seen += !strcmp(ss->v[i]->tool->name, tool);
-		for (size_t i = 0; i < sizeof moved / sizeof *moved; i++)
-			if (!strcmp(moved[i].tool, tool) && nz(getenv(moved[i].var))) seen = 0;
+		for (size_t i = 0; i < nall_tools; i++)
+			if (!strcmp(all_tools[i]->name, tool) && all_tools[i]->home_var && nz(getenv(all_tools[i]->home_var))) seen = 0;
 		if (!seen) continue;
 		json_object_foreach_safe(t, tmp, id, v) {
 			size_t i = 0;

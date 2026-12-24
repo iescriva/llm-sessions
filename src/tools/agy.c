@@ -9,20 +9,7 @@
 #include <sys/stat.h>
 #include <time.h>
 
-static char *dir(const char *sub)
-{
-	char *h = path_join(home(), ".gemini/antigravity-cli"), *d = sub ? path_join(h, sub) : xstrdup(h);
-	free(h);
-	return d;
-}
-
-static int detect(void)
-{
-	char *p = dir("conversation_summaries.db");
-	int r = is_file(p) && in_path("agy");
-	free(p);
-	return r;
-}
+static const tool tool_agy;
 
 /* percent-decoding for file:// URIs */
 static char *unquote(const char *s)
@@ -53,7 +40,7 @@ static double parse_time(const char *t)
 /* add the typed prompts (slash commands left out) to every session of ours they belong to */
 static void prompts(sessions *out, size_t from)
 {
-	char *p = dir("history.jsonl"), *line = NULL;
+	char *p = tool_path(&tool_agy, "history.jsonl"), *line = NULL;
 	FILE *f = fopen(p, "r");
 	size_t cap = 0;
 	while (f && getline(&line, &cap, f) > 0) {
@@ -76,7 +63,7 @@ static void prompts(sessions *out, size_t from)
 
 static void scan(sessions *out)
 {
-	char *idx = dir("conversation_summaries.db"), *uri = xasprintf("file:%s?mode=ro", idx), *convs = dir("conversations");
+	char *idx = tool_path(&tool_agy, "conversation_summaries.db"), *uri = xasprintf("file:%s?mode=ro", idx), *convs = tool_path(&tool_agy, "conversations");
 	sqlite3 *db = NULL;
 	sqlite3_stmt *st = NULL;
 	size_t from = out->n;
@@ -126,4 +113,8 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("agy", s ? "--conversation" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_agy = { "agy", detect, scan, delete, resume, NULL };
+static const tool tool_agy = {
+	.name = "agy", .title = "Antigravity", .order = 40, .home = ".gemini/antigravity-cli", .store = "conversation_summaries.db",
+	.scan = scan, .delete = delete, .resume = resume,
+};
+REGISTER_TOOL(tool_agy)

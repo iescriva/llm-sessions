@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 10:01+0100\n"
+"POT-Creation-Date: 2026-12-24 16:38+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -61,7 +61,7 @@ msgstr "nN"
 msgid "Delete this session and its data?"
 msgstr "Apagar esta sessão e os seus dados?"
 
-#: src/main.c:75 src/ui.c:629 src/ui.c:717
+#: src/main.c:75 src/ui.c:629 src/ui.c:721
 msgid "It did not close"
 msgstr "Não fechou"
 
@@ -98,12 +98,21 @@ msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
-"\n"
-"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
-"Codex,\n"
-"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
-"delete them.\n"
-"\n"
+msgstr ""
+"Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
+
+#: src/main.c:189
+msgid ""
+"Lists the sessions of the LLM command-line clients it finds ({tools}) by "
+"directory, to resume or delete them."
+msgstr ""
+"Lista por diretório as sessões dos clientes de LLM de terminal que encontra "
+"({tools}) para retomá-las ou apagá-las."
+
+#: src/main.c:194
+msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
@@ -117,14 +126,6 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"Uso: llm-sessions [-l | --list[=FORMATO]] [-h | --help] [-V | --version] "
-"[--] [ARGS...]\n"
-"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
-"\n"
-"Lista por diretório as sessões dos clientes de LLM de terminal que encontra\n"
-"(Claude Code, Codex, Gemini CLI, Antigravity, opencode, Copilot CLI) para "
-"retomá-las ou apagá-las.\n"
-"\n"
 "  -l, --list         mostra todas as sessões separadas por tabulações: "
 "ferramenta,\n"
 "                     id, diretório, mensagens, tamanho, data, título\n"
@@ -147,15 +148,15 @@ msgstr ""
 "Na lista, n inicia uma sessão nova no diretório do cursor e N em qualquer "
 "outro.\n"
 
-#: src/main.c:213
+#: src/main.c:212
 msgid ""
-"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"No sessions found. A client is listed if its program is in PATH and it has "
+"sessions in:"
 msgstr ""
-"Nenhuma sessão encontrada (Claude Code: ~/.claude, Codex: ~/.codex, Gemini "
-"CLI e Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"Nenhuma sessão encontrada. Um cliente é listado se o seu programa estiver no "
+"PATH e tiver sessões em:"
 
-#: src/main.c:228
+#: src/main.c:232
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 
@@ -237,7 +238,7 @@ msgstr "aberta, a trabalhar"
 msgid "open"
 msgstr "aberta"
 
-#: src/ui.c:524 src/ui.c:735 src/ui.c:736
+#: src/ui.c:524 src/ui.c:739 src/ui.c:740
 msgid "Name:"
 msgstr "Nome:"
 
@@ -245,11 +246,11 @@ msgstr "Nome:"
 msgid "Original:"
 msgstr "Original:"
 
-#: src/ui.c:524 src/ui.c:862
+#: src/ui.c:524 src/ui.c:866
 msgid "Client:"
 msgstr "Cliente:"
 
-#: src/ui.c:524 src/ui.c:558 src/ui.c:862
+#: src/ui.c:524 src/ui.c:558 src/ui.c:866
 msgid "Directory:"
 msgstr "Diretório:"
 
@@ -323,7 +324,7 @@ msgstr "A TRABALHAR, serão interrompidas: {n}"
 msgid "Delete"
 msgstr "Apagar"
 
-#: src/ui.c:625 src/ui.c:716
+#: src/ui.c:625 src/ui.c:720
 msgid "Closing it…"
 msgstr "A fechar…"
 
@@ -373,83 +374,83 @@ msgstr "Não foi possível abrir uma janela: {e}"
 msgid "Opened in a new window: {d}"
 msgstr "Aberta numa janela nova: {d}"
 
-#: src/ui.c:713
-msgid "Only Claude Code sessions, and on Linux, can be closed from here"
-msgstr "Daqui só se podem fechar sessões do Claude Code, e em Linux"
-
 #: src/ui.c:714
+msgid "Only sessions of {tools}, and on Linux, can be closed from here"
+msgstr "Daqui só se podem fechar sessões do {tools}, e em Linux"
+
+#: src/ui.c:718
 msgid "This session is not open"
 msgstr "Esta sessão não está aberta"
 
-#: src/ui.c:715 src/ui.c:716
+#: src/ui.c:719 src/ui.c:720
 msgid "Close session"
 msgstr "Fechar sessão"
 
-#: src/ui.c:715
+#: src/ui.c:719
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "Está a TRABALHAR e seria interrompida. Fechá-la?"
 
-#: src/ui.c:715
+#: src/ui.c:719
 msgid "Close this session, open in another window?"
 msgstr "Fechar esta sessão, aberta noutra janela?"
 
-#: src/ui.c:717
+#: src/ui.c:721
 msgid "Session closed"
 msgstr "Sessão fechada"
 
-#: src/ui.c:732
+#: src/ui.c:736
 msgid "Rename session"
 msgstr "Renomear sessão"
 
-#: src/ui.c:732 src/ui.c:864
+#: src/ui.c:736 src/ui.c:868
 msgid "Enter done · Esc undo"
 msgstr "Enter terminar · Esc desfazer"
 
-#: src/ui.c:751
+#: src/ui.c:755
 msgid "Could not save the name: {e}"
 msgstr "Não foi possível guardar o nome: {e}"
 
-#: src/ui.c:774
+#: src/ui.c:778
 msgid "Keys"
 msgstr "Teclas"
 
-#: src/ui.c:791
+#: src/ui.c:795
 msgid "Information"
 msgstr "Informação"
 
-#: src/ui.c:842 src/ui.c:913
+#: src/ui.c:846 src/ui.c:917
 msgid "no such directory"
 msgstr "esse diretório não existe"
 
-#: src/ui.c:862
+#: src/ui.c:866
 msgid "Arguments:"
 msgstr "Argumentos:"
 
-#: src/ui.c:862
+#: src/ui.c:866
 msgid "Open in:"
 msgstr "Abrir em:"
 
-#: src/ui.c:864
+#: src/ui.c:868
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab completar · Enter terminar · Esc desfazer"
 
-#: src/ui.c:865
+#: src/ui.c:869
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab mover · Enter editar · Esc cancelar"
 
-#: src/ui.c:866
+#: src/ui.c:870
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab mover · ←→ mudar · Enter abrir · Esc cancelar"
 
-#: src/ui.c:870
+#: src/ui.c:874
 msgid "New session"
 msgstr "Sessão nova"
 
-#: src/ui.c:914
+#: src/ui.c:918
 msgid "{d} does not exist. Create it?"
 msgstr "{d} não existe. Criar?"
 
-#: src/ui.c:915
+#: src/ui.c:919
 msgid "New directory"
 msgstr "Diretório novo"
 

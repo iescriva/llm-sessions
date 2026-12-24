@@ -7,7 +7,8 @@
 - `src/launch.c`: opening the tool in a new window, and closing a running client.
 - `src/names.c`: the names given with F2.
 - `src/util.c`: strings, JSON, files, screen width.
-- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with `detect`, `scan`, `delete` and `resume` (which starts a new session if given none), and optionally `find_open` (the running client that has a session open; only Claude Code). To support another CLI, add a file there and add it to the list in `main.c`.
+- `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with its name and title (what the help and messages show), where its data is (`home_var`, `home`, `store`), `scan`, `delete` and `resume` (which starts a new session if given none), and optionally `find_open` (the running client that has a session open; only Claude Code). To support another CLI, add a file there: it registers itself (`REGISTER_TOOL`, a constructor that runs before `main()`), and `order` sets its place in menus.
+- `src/tools.c`: the registered CLIs, their paths and `tool_detect()`.
 
 ## Where each tool keeps its sessions
 
@@ -22,7 +23,7 @@
 
 ## Details
 
-- **Detection:** a tool is used when its data directory exists and its program is in `PATH`; without the program its sessions are not listed, because they could not be resumed. A tool never used has no data directory, so it is not offered for new sessions either.
+- **Detection:** `tool_detect()`, the same for all: a tool is used when its `store` exists and its program is in `PATH`; without the program its sessions are not listed, because they could not be resumed. A tool never used has no data directory, so it is not offered for new sessions either.
 - **Copilot CLI:** sessions without `events.jsonl` (opened and closed without a prompt) are not listed. `COPILOT_HOME` replaces `~/.copilot` if set.
 - **opencode and `/tmp` noexec:** opencode is run with `TMPDIR=~/.cache/opencode/tmp`, because Bun loads native libraries from `$TMPDIR`.
 - **opencode service:** with `opencode serve --service` running, `opencode session delete` goes through it, so it acts on the real database. To test on a copy, run opencode with `--standalone`.
@@ -36,7 +37,7 @@
 - **Already open:** Claude Code on Linux keeps `~/.claude/sessions/<pid>.json` for each running client. Enter looks for the session there, checks the process start time (`procStart` against `/proc/<pid>/stat`, so a reused pid is never touched) and offers to close it: SIGTERM, up to 5 s, never SIGKILL; if it stays, nothing is opened. Any `status` but `idle` counts as working. Only `interactive` clients are closed.
 - **Closing with `x`:** the same lookup and SIGTERM, without opening anything.
 - **Deleting an open session:** its client would write the history back, so it is closed first, after saying so in the question; if it does not close, the session is not deleted. For tools without `find_open` there is only the "ACTIVE" warning.
-- **Names:** `names.json` in `$XDG_DATA_HOME/llm-sessions` (`~/.local/share`), as `{ tool: { id: name } }`. Ours, so it works for every tool, even with the session open, and wins over the client's title. It is read again before each change and replaced with a rename; if it is not valid JSON it is left alone and the error shown. Deleting a session deletes its name, and opening the list forgets those of sessions that are gone. That skips tools with no sessions read (missing program, failed read) or with `CLAUDE_CONFIG_DIR`, `CODEX_HOME` or `COPILOT_HOME` set; `--list` never changes the file.
+- **Names:** `names.json` in `$XDG_DATA_HOME/llm-sessions` (`~/.local/share`), as `{ tool: { id: name } }`. Ours, so it works for every tool, even with the session open, and wins over the client's title. It is read again before each change and replaced with a rename; if it is not valid JSON it is left alone and the error shown. Deleting a session deletes its name, and opening the list forgets those of sessions that are gone. That skips tools with no sessions read (missing program, failed read) or with its `home_var` set; `--list` never changes the file.
 - **Questions about a session** show its name, client, directory, id and activity below a blank line; without room, only what is before it. `i` shows the same and more; the state is only known where `find_open` works, and is left out otherwise. A directory counts every session of the clients shown, not only those that match the filter.
 - **Bottom row:** the keys that fit, ending in `?/F1 keys`; `?` or F1 lists them all. Both come from one message, split at ` · `, so translations must keep that separator.
 - **Already open, other cases:** for the other tools, macOS, or if that file cannot be understood, Enter only asks whether to open it again, if it was opened in a window from this list (even if closed since) or changed in the last 2 minutes (`●`). One opened elsewhere and idle for longer is not detected. It also asks during the 10 s after opening a Claude Code session, which may not be registered yet.

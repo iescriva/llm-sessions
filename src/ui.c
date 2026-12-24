@@ -710,7 +710,11 @@ static void close_session(const session *s)
 {
 	client c;
 	int open = find_open(s, &c);
-	if (open < 0) say(_("Only Claude Code sessions, and on Linux, can be closed from here"), NULL, NULL);
+	if (open < 0) {
+		char *names = tool_titles(1), *m = fmt(_("Only sessions of {tools}, and on Linux, can be closed from here"), "tools", names, NULL);
+		say("{d}", m, NULL);
+		free(names); free(m);
+	}
 	else if (!open) say(_("This session is not open"), NULL, NULL);
 	else if (confirm_session(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"), s)) {
 		draw_message(_("Close session"), _("Closing it…"), NULL, NULL, 0);

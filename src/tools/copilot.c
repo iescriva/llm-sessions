@@ -9,20 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-static char *dir(const char *sub)
-{
-	char *h = env_path("COPILOT_HOME", ".copilot"), *d = sub ? path_join(h, sub) : xstrdup(h);
-	free(h);
-	return d;
-}
-
-static int detect(void)
-{
-	char *p = dir("session-state");
-	int r = is_dir(p) && in_path("copilot");
-	free(p);
-	return r;
-}
+static const tool tool_copilot;
 
 /* value of a top-level "key: value" line of workspace.yaml */
 static char *yaml_get(const char *path, const char *key)
@@ -73,7 +60,7 @@ static session *read_one(const char *sdir, const char *id)
 
 static void scan(sessions *out)
 {
-	char *sd = dir("session-state");
+	char *sd = tool_path(&tool_copilot, "session-state");
 	DIR *d = opendir(sd);
 	struct dirent *e;
 	while (d && (e = readdir(d))) {
@@ -90,7 +77,7 @@ static void scan(sessions *out)
 /* the CLI has no delete command: drop its rows from session-store.db (every table with a session_id column) */
 static int db_forget(const char *id, char *err, size_t errlen)
 {
-	char *p = dir("session-store.db");
+	char *p = tool_path(&tool_copilot, "session-store.db");
 	sqlite3 *db = NULL;
 	sqlite3_stmt *st = NULL;
 	int rc = 0;
@@ -128,7 +115,7 @@ fail:
 /* drop the id from the per-directory sidebar lists */
 static void sidebar_forget(const char *id)
 {
-	char *sd = dir("sidebar-sessions-state");
+	char *sd = tool_path(&tool_copilot, "sidebar-sessions-state");
 	DIR *d = opendir(sd);
 	struct dirent *e;
 	while (d && (e = readdir(d))) {
@@ -153,7 +140,7 @@ static int delete(const session *s, char *err, size_t errlen)
 {
 	if (db_forget(s->id, err, errlen)) return -1;
 	sidebar_forget(s->id);
-	char *name = xasprintf("session-state/.session-operation-locks/%s.lock", s->id), *lock = dir(name);
+	char *name = xasprintf("session-state/.session-operation-locks/%s.lock", s->id), *lock = tool_path(&tool_copilot, name);
 	remove(lock);
 	free(lock); free(name);
 	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); return -1; }
@@ -162,4 +149,8 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("copilot", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_copilot = { "copilot", detect, scan, delete, resume, NULL };
+static const tool tool_copilot = {
+	.name = "copilot", .title = "Copilot CLI", .order = 60, .home_var = "COPILOT_HOME", .home = ".copilot", .store = "session-state",
+	.scan = scan, .delete = delete, .resume = resume,
+};
+REGISTER_TOOL(tool_copilot)

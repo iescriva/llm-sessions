@@ -52,17 +52,27 @@ typedef struct place {
 	int here;           /* takes over this terminal instead of opening a window */
 } place;
 
-/* One per CLI. delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
+/* One per CLI, in its own file in tools/, which ends in REGISTER_TOOL. It is used if its store exists and its program, called as name, is in PATH.
+   delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
 typedef struct tool {
-	const char *name;
-	int (*detect)(void);
+	const char *name, *title;     /* its program, and what people call it */
+	int order;                    /* place among the others in menus */
+	const char *home_var, *home;  /* its data directory: $home_var (may be NULL) if set, else ~/home */
+	const char *store;            /* where its sessions are, in that directory */
 	void (*scan)(sessions *out);
 	int (*delete)(const session *s, char *err, size_t errlen);
 	char **(*resume)(const session *s);
 	int (*find_open)(const session *s, client *c);  /* 1 open in c, 0 not open, -1 unknown; NULL if the CLI does not tell */
 } tool;
 
-extern const tool tool_claude, tool_codex, tool_gemini, tool_agy, tool_opencode, tool_copilot;
+/* tools.c */
+extern const tool **all_tools;
+extern size_t nall_tools;
+void tool_register(const tool *t);
+char *tool_path(const tool *t, const char *sub);
+int tool_detect(const tool *t);
+char *tool_titles(int closable);
+#define REGISTER_TOOL(t) __attribute__((constructor)) static void register_##t(void) { tool_register(&t); }
 
 /* util.c */
 void *xmalloc(size_t n);

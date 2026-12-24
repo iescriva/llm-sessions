@@ -9,20 +9,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-static char *dir(const char *sub)
-{
-	char *h = env_path("CLAUDE_CONFIG_DIR", ".claude"), *d = sub ? path_join(h, sub) : xstrdup(h);
-	free(h);
-	return d;
-}
-
-static int detect(void)
-{
-	char *p = dir("projects");
-	int r = is_dir(p);
-	free(p);
-	return r;
-}
+static const tool tool_claude;
 
 static session *read_one(const char *path, const char *proj)
 {
@@ -73,7 +60,7 @@ static session *read_one(const char *path, const char *proj)
 
 static void scan(sessions *out)
 {
-	char *projects = dir("projects");
+	char *projects = tool_path(&tool_claude, "projects");
 	DIR *pd = opendir(projects);
 	struct dirent *pe, *e;
 	while (pd && (pe = readdir(pd))) {
@@ -98,8 +85,8 @@ static void scan(sessions *out)
 /* the .jsonl plus what the session leaves behind: subagents, file history, env, todos */
 static int delete(const session *s, char *err, size_t errlen)
 {
-	char *projects = dir("projects"), *pdir = path_join(projects, s->proj);
-	char *fh = dir("file-history"), *se = dir("session-env"), *todos = dir("todos");
+	char *projects = tool_path(&tool_claude, "projects"), *pdir = path_join(projects, s->proj);
+	char *fh = tool_path(&tool_claude, "file-history"), *se = tool_path(&tool_claude, "session-env"), *todos = tool_path(&tool_claude, "todos");
 	char *paths[] = { xstrdup(s->path), path_join(pdir, s->id), path_join(fh, s->id), path_join(se, s->id) };
 	int rc = 0;
 	for (size_t i = 0; i < sizeof paths / sizeof *paths; i++) {
@@ -125,7 +112,7 @@ static char **resume(const session *s) { return argv_new("claude", s ? "--resume
 /* every running Claude Code keeps sessions/<pid>.json, with its session and start time (internal format: anything odd is "unknown") */
 static int find_open(const session *s, client *c)
 {
-	char *d = dir("sessions");
+	char *d = tool_path(&tool_claude, "sessions");
 	DIR *h = opendir(d);
 	int r = h ? 0 : -1;
 	for (struct dirent *e; h && r != 1 && (e = readdir(h));) {
@@ -149,4 +136,8 @@ static int find_open(const session *s, client *c)
 	return r;
 }
 
-const tool tool_claude = { "claude", detect, scan, delete, resume, find_open };
+static const tool tool_claude = {
+	.name = "claude", .title = "Claude Code", .order = 10, .home_var = "CLAUDE_CONFIG_DIR", .home = ".claude", .store = "projects",
+	.scan = scan, .delete = delete, .resume = resume, .find_open = find_open,
+};
+REGISTER_TOOL(tool_claude)

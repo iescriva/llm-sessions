@@ -185,13 +185,13 @@ int main(int argc, char **argv)
 	}
 	if (!strcmp(opt, "-h") || !strcmp(opt, "--help")) {
 		fputs(_("Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
-			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
-			"\n"
-			"Lists the sessions of the LLM command-line clients it finds (Claude Code, Codex,\n"
-			"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
-			"delete them.\n"
-			"\n"
-			"  -l, --list         print every session, tab-separated: tool, id, directory,\n"
+			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"), stdout);
+		char *names = tool_titles(0), *text = fmt(_("Lists the sessions of the LLM command-line clients it finds ({tools}) by directory, to resume or delete them."), "tools", names, NULL), **lines = wrap(text, 80);
+		fputc('\n', stdout);
+		for (int i = 0; lines[i]; i++) puts(lines[i]);
+		fputc('\n', stdout);
+		argv_free(lines); free(text); free(names);
+		fputs(_("  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
 			"  --list=json        the same as a JSON array, with first and last prompt\n"
 			"  -d, --delete ID... delete sessions by id, its start or directory (.); asks first\n"
@@ -205,12 +205,16 @@ int main(int argc, char **argv)
 		license();
 		return 0;
 	}
-	const tool *all[] = { &tool_claude, &tool_codex, &tool_gemini, &tool_agy, &tool_opencode, &tool_copilot };
-	const tool *found[sizeof all / sizeof *all];
+	const tool *found[nall_tools + 1];
 	size_t n = 0;
-	for (size_t i = 0; i < sizeof all / sizeof *all; i++) if (all[i]->detect()) found[n++] = all[i];
+	for (size_t i = 0; i < nall_tools; i++) if (tool_detect(all_tools[i])) found[n++] = all_tools[i];
 	if (!n) {
-		fprintf(stderr, "%s\n", _("No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"));
+		fprintf(stderr, "%s\n", _("No sessions found. A client is listed if its program is in PATH and it has sessions in:"));
+		for (size_t i = 0; i < nall_tools; i++) {
+			char *p = tool_path(all_tools[i], all_tools[i]->store);
+			fprintf(stderr, "  %s (%s): %s\n", all_tools[i]->title, all_tools[i]->name, p);
+			free(p);
+		}
 		return 1;
 	}
 	const char *format = !strcmp(opt, "-l") || !strcmp(opt, "--list") ? "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;

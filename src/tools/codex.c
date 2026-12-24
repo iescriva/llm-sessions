@@ -8,26 +8,13 @@
 #include <string.h>
 #include <sys/stat.h>
 
-static char *dir(const char *sub)
-{
-	char *h = env_path("CODEX_HOME", ".codex"), *d = path_join(h, sub);
-	free(h);
-	return d;
-}
-
-static int detect(void)
-{
-	char *p = dir("sessions");
-	int r = is_dir(p) && in_path("codex");
-	free(p);
-	return r;
-}
+static const tool tool_codex;
 
 typedef struct { char **id, **name; size_t n, cap; } titles;
 
 static void titles_load(titles *t)
 {
-	char *p = dir("session_index.jsonl"), *line = NULL;
+	char *p = tool_path(&tool_codex, "session_index.jsonl"), *line = NULL;
 	FILE *f = fopen(p, "r");
 	size_t cap = 0;
 	while (f && getline(&line, &cap, f) > 0) {
@@ -113,7 +100,7 @@ static int walk(const char *p, const struct stat *sb, int flag, struct FTW *w)
 
 static void scan(sessions *out)
 {
-	char *p = dir("sessions");
+	char *p = tool_path(&tool_codex, "sessions");
 	titles t = {0};
 	titles_load(&t);
 	walk_out = out;
@@ -132,4 +119,8 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("codex", s ? "resume" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_codex = { "codex", detect, scan, delete, resume, NULL };
+static const tool tool_codex = {
+	.name = "codex", .title = "Codex", .order = 20, .home_var = "CODEX_HOME", .home = ".codex", .store = "sessions",
+	.scan = scan, .delete = delete, .resume = resume,
+};
+REGISTER_TOOL(tool_codex)

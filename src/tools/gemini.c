@@ -9,20 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-static char *tmpdir(void)
-{
-	char *h = env_path("GEMINI_CLI_HOME", ""), *g = path_join(h, ".gemini"), *t = path_join(g, "tmp");
-	free(h); free(g);
-	return t;
-}
-
-static int detect(void)
-{
-	char *t = tmpdir();
-	int r = is_dir(t) && in_path("gemini");
-	free(t);
-	return r;
-}
+static const tool tool_gemini;
 
 static session *read_one(const char *path, const char *cwd)
 {
@@ -62,7 +49,7 @@ static session *read_one(const char *path, const char *cwd)
 
 static void scan(sessions *out)
 {
-	char *tmp = tmpdir();
+	char *tmp = tool_path(&tool_gemini, tool_gemini.store);
 	DIR *td = opendir(tmp);
 	struct dirent *pe, *e;
 	while (td && (pe = readdir(td))) {
@@ -116,4 +103,8 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("gemini", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
-const tool tool_gemini = { "gemini", detect, scan, delete, resume, NULL };
+static const tool tool_gemini = {
+	.name = "gemini", .title = "Gemini CLI", .order = 30, .home_var = "GEMINI_CLI_HOME", .home = "", .store = ".gemini/tmp",
+	.scan = scan, .delete = delete, .resume = resume,
+};
+REGISTER_TOOL(tool_gemini)

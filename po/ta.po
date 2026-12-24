@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 10:01+0100\n"
+"POT-Creation-Date: 2026-12-24 16:38+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Tamil\n"
@@ -61,7 +61,7 @@ msgstr "nN"
 msgid "Delete this session and its data?"
 msgstr "இந்த அமர்வையும் அதன் தரவையும் நீக்கவா?"
 
-#: src/main.c:75 src/ui.c:629 src/ui.c:717
+#: src/main.c:75 src/ui.c:629 src/ui.c:721
 msgid "It did not close"
 msgstr "அது மூடப்படவில்லை"
 
@@ -98,12 +98,21 @@ msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
-"\n"
-"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
-"Codex,\n"
-"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
-"delete them.\n"
-"\n"
+msgstr ""
+"பயன்பாடு: llm-sessions [-l | --list[=வடிவம்]] [-h | --help] [-V | --version] "
+"[--] [ARGS...]\n"
+"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
+
+#: src/main.c:189
+msgid ""
+"Lists the sessions of the LLM command-line clients it finds ({tools}) by "
+"directory, to resume or delete them."
+msgstr ""
+"கண்டறிந்த முனைய LLM கிளையண்டுகளின் ({tools}) அமர்வுகளை கோப்புறை வாரியாகக் "
+"காட்டுகிறது, மீண்டும் தொடர அல்லது நீக்க."
+
+#: src/main.c:194
+msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
@@ -117,14 +126,6 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"பயன்பாடு: llm-sessions [-l | --list[=வடிவம்]] [-h | --help] [-V | --version] "
-"[--] [ARGS...]\n"
-"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
-"\n"
-"கண்டறிந்த முனைய LLM கிளையண்டுகளின் (Claude Code, Codex, Gemini CLI, Antigravity, "
-"opencode, Copilot CLI)\n"
-"அமர்வுகளை கோப்புறை வாரியாகக் காட்டுகிறது, மீண்டும் தொடர அல்லது நீக்க.\n"
-"\n"
 "  -l, --list         எல்லா அமர்வுகளையும் தத்தல் பிரிப்புடன் காட்டுகிறது: கருவி, id, "
 "கோப்புறை,\n"
 "                     செய்திகள், அளவு, தேதி, தலைப்பு\n"
@@ -145,15 +146,15 @@ msgstr ""
 "பட்டியலில் n சுட்டி உள்ள கோப்பகத்திலும் N வேறு எந்தக் கோப்பகத்திலும் புதிய அமர்வைத் "
 "தொடங்கும்.\n"
 
-#: src/main.c:213
+#: src/main.c:212
 msgid ""
-"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"No sessions found. A client is listed if its program is in PATH and it has "
+"sessions in:"
 msgstr ""
-"அமர்வுகள் எதுவும் இல்லை (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI "
-"மற்றும் Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"அமர்வுகள் எதுவும் இல்லை. நிரல் PATH-இல் இருந்து, இங்கு அமர்வுகள் உள்ள கிளையண்டுகள் "
+"காட்டப்படும்:"
 
-#: src/main.c:228
+#: src/main.c:232
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "தெரியாத வடிவம்: {f} (tsv அல்லது json)"
 
@@ -235,7 +236,7 @@ msgstr "திறந்துள்ளது, வேலை செய்கிற
 msgid "open"
 msgstr "திறந்துள்ளது"
 
-#: src/ui.c:524 src/ui.c:735 src/ui.c:736
+#: src/ui.c:524 src/ui.c:739 src/ui.c:740
 msgid "Name:"
 msgstr "பெயர்:"
 
@@ -243,11 +244,11 @@ msgstr "பெயர்:"
 msgid "Original:"
 msgstr "அசல்:"
 
-#: src/ui.c:524 src/ui.c:862
+#: src/ui.c:524 src/ui.c:866
 msgid "Client:"
 msgstr "கிளையன்ட்:"
 
-#: src/ui.c:524 src/ui.c:558 src/ui.c:862
+#: src/ui.c:524 src/ui.c:558 src/ui.c:866
 msgid "Directory:"
 msgstr "கோப்பகம்:"
 
@@ -321,7 +322,7 @@ msgstr "வேலை செய்கிறது, இடையில் நி�
 msgid "Delete"
 msgstr "நீக்கு"
 
-#: src/ui.c:625 src/ui.c:716
+#: src/ui.c:625 src/ui.c:720
 msgid "Closing it…"
 msgstr "மூடுகிறது…"
 
@@ -371,83 +372,83 @@ msgstr "சாளரத்தைத் திறக்க முடியவி�
 msgid "Opened in a new window: {d}"
 msgstr "புதிய சாளரத்தில் திறக்கப்பட்டது: {d}"
 
-#: src/ui.c:713
-msgid "Only Claude Code sessions, and on Linux, can be closed from here"
-msgstr "இங்கிருந்து Linux-இல் உள்ள Claude Code அமர்வுகளை மட்டுமே மூட முடியும்"
-
 #: src/ui.c:714
+msgid "Only sessions of {tools}, and on Linux, can be closed from here"
+msgstr "இங்கிருந்து Linux-இல் உள்ள {tools} அமர்வுகளை மட்டுமே மூட முடியும்"
+
+#: src/ui.c:718
 msgid "This session is not open"
 msgstr "இந்த அமர்வு திறந்திருக்கவில்லை"
 
-#: src/ui.c:715 src/ui.c:716
+#: src/ui.c:719 src/ui.c:720
 msgid "Close session"
 msgstr "அமர்வை மூடு"
 
-#: src/ui.c:715
+#: src/ui.c:719
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "இது வேலை செய்கிறது, இடையில் நிறுத்தப்படும். மூடவா?"
 
-#: src/ui.c:715
+#: src/ui.c:719
 msgid "Close this session, open in another window?"
 msgstr "வேறு சாளரத்தில் திறந்துள்ள இந்த அமர்வை மூடவா?"
 
-#: src/ui.c:717
+#: src/ui.c:721
 msgid "Session closed"
 msgstr "அமர்வு மூடப்பட்டது"
 
-#: src/ui.c:732
+#: src/ui.c:736
 msgid "Rename session"
 msgstr "அமர்வின் பெயரை மாற்று"
 
-#: src/ui.c:732 src/ui.c:864
+#: src/ui.c:736 src/ui.c:868
 msgid "Enter done · Esc undo"
 msgstr "Enter முடி · Esc மீட்டமை"
 
-#: src/ui.c:751
+#: src/ui.c:755
 msgid "Could not save the name: {e}"
 msgstr "பெயரைச் சேமிக்க முடியவில்லை: {e}"
 
-#: src/ui.c:774
+#: src/ui.c:778
 msgid "Keys"
 msgstr "விசைகள்"
 
-#: src/ui.c:791
+#: src/ui.c:795
 msgid "Information"
 msgstr "தகவல்"
 
-#: src/ui.c:842 src/ui.c:913
+#: src/ui.c:846 src/ui.c:917
 msgid "no such directory"
 msgstr "அந்தக் கோப்பகம் இல்லை"
 
-#: src/ui.c:862
+#: src/ui.c:866
 msgid "Arguments:"
 msgstr "அளவுருக்கள்:"
 
-#: src/ui.c:862
+#: src/ui.c:866
 msgid "Open in:"
 msgstr "திறக்கும் இடம்:"
 
-#: src/ui.c:864
+#: src/ui.c:868
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab நிரப்பு · Enter முடி · Esc மீட்டமை"
 
-#: src/ui.c:865
+#: src/ui.c:869
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab நகர் · Enter திருத்து · Esc ரத்து"
 
-#: src/ui.c:866
+#: src/ui.c:870
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab நகர் · ←→ மாற்று · Enter திற · Esc ரத்து"
 
-#: src/ui.c:870
+#: src/ui.c:874
 msgid "New session"
 msgstr "புதிய அமர்வு"
 
-#: src/ui.c:914
+#: src/ui.c:918
 msgid "{d} does not exist. Create it?"
 msgstr "{d} இல்லை. உருவாக்கவா?"
 
-#: src/ui.c:915
+#: src/ui.c:919
 msgid "New directory"
 msgstr "புதிய கோப்பகம்"
 

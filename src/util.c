@@ -54,8 +54,8 @@ const char *home(void)
 /* $var if set, else ~/rel_home */
 char *env_path(const char *var, const char *rel_home)
 {
-	const char *v = getenv(var);
-	return v && *v ? xstrdup(v) : path_join(home(), rel_home);
+	const char *v = var ? getenv(var) : NULL;
+	return v && *v ? xstrdup(v) : *rel_home ? path_join(home(), rel_home) : xstrdup(home());
 }
 
 int is_dir(const char *p) { struct stat st; return stat(p, &st) == 0 && S_ISDIR(st.st_mode); }

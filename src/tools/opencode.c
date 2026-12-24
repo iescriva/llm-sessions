@@ -8,12 +8,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-static char *db_path(void)
-{
-	char *data = env_path("XDG_DATA_HOME", ".local/share"), *p = path_join(data, "opencode/opencode.db");
-	free(data);
-	return p;
-}
+static const tool tool_opencode;
 
 /* opencode (Bun) loads native libs from $TMPDIR, which fails when /tmp is noexec */
 static char *tmpdir(void)
@@ -22,14 +17,6 @@ static char *tmpdir(void)
 	mkdir(cache, 0700); mkdir(oc, 0700); mkdir(t, 0700);
 	free(cache); free(oc);
 	return t;
-}
-
-static int detect(void)
-{
-	char *p = db_path();
-	int r = is_file(p) && in_path("opencode");
-	free(p);
-	return r;
 }
 
 static session *find(sessions *out, size_t from, const char *id)
@@ -41,7 +28,7 @@ static session *find(sessions *out, size_t from, const char *id)
 
 static void scan(sessions *out)
 {
-	char *p = db_path(), *uri = xasprintf("file:%s?mode=ro", p);
+	char *p = tool_path(&tool_opencode, tool_opencode.store), *uri = xasprintf("file:%s?mode=ro", p);
 	sqlite3 *db = NULL;
 	sqlite3_stmt *st = NULL;
 	size_t from = out->n;
@@ -100,4 +87,8 @@ static char **resume(const session *s)
 	return v;
 }
 
-const tool tool_opencode = { "opencode", detect, scan, delete, resume, NULL };
+static const tool tool_opencode = {
+	.name = "opencode", .title = "opencode", .order = 50, .home_var = "XDG_DATA_HOME", .home = ".local/share", .store = "opencode/opencode.db",
+	.scan = scan, .delete = delete, .resume = resume,
+};
+REGISTER_TOOL(tool_opencode)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-24 10:01+0100\n"
+"POT-Creation-Date: 2026-12-24 16:39+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -60,7 +60,7 @@ msgstr ""
 msgid "Delete this session and its data?"
 msgstr ""
 
-#: src/main.c:75 src/ui.c:629 src/ui.c:717
+#: src/main.c:75 src/ui.c:629 src/ui.c:721
 msgid "It did not close"
 msgstr ""
 
@@ -97,12 +97,16 @@ msgid ""
 "Usage: llm-sessions [-l | --list[=FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
-"\n"
-"Lists the sessions of the LLM command-line clients it finds (Claude Code, "
-"Codex,\n"
-"Gemini CLI, Antigravity, opencode, Copilot CLI) by directory, to resume or\n"
-"delete them.\n"
-"\n"
+msgstr ""
+
+#: src/main.c:189
+msgid ""
+"Lists the sessions of the LLM command-line clients it finds ({tools}) by "
+"directory, to resume or delete them."
+msgstr ""
+
+#: src/main.c:194
+msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
 "                     messages, size, date, title\n"
@@ -123,13 +127,13 @@ msgid ""
 "in any other.\n"
 msgstr ""
 
-#: src/main.c:213
+#: src/main.c:212
 msgid ""
-"No sessions found (Claude Code: ~/.claude, Codex: ~/.codex, Gemini CLI and "
-"Antigravity: ~/.gemini, Copilot CLI: ~/.copilot)"
+"No sessions found. A client is listed if its program is in PATH and it has "
+"sessions in:"
 msgstr ""
 
-#: src/main.c:228
+#: src/main.c:232
 msgid "Unknown format: {f} (tsv or json)"
 msgstr ""
 
@@ -208,7 +212,7 @@ msgstr ""
 msgid "open"
 msgstr ""
 
-#: src/ui.c:524 src/ui.c:735 src/ui.c:736
+#: src/ui.c:524 src/ui.c:739 src/ui.c:740
 msgid "Name:"
 msgstr ""
 
@@ -216,11 +220,11 @@ msgstr ""
 msgid "Original:"
 msgstr ""
 
-#: src/ui.c:524 src/ui.c:862
+#: src/ui.c:524 src/ui.c:866
 msgid "Client:"
 msgstr ""
 
-#: src/ui.c:524 src/ui.c:558 src/ui.c:862
+#: src/ui.c:524 src/ui.c:558 src/ui.c:866
 msgid "Directory:"
 msgstr ""
 
@@ -294,7 +298,7 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: src/ui.c:625 src/ui.c:716
+#: src/ui.c:625 src/ui.c:720
 msgid "Closing it…"
 msgstr ""
 
@@ -344,83 +348,83 @@ msgstr ""
 msgid "Opened in a new window: {d}"
 msgstr ""
 
-#: src/ui.c:713
-msgid "Only Claude Code sessions, and on Linux, can be closed from here"
+#: src/ui.c:714
+msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr ""
 
-#: src/ui.c:714
+#: src/ui.c:718
 msgid "This session is not open"
 msgstr ""
 
-#: src/ui.c:715 src/ui.c:716
+#: src/ui.c:719 src/ui.c:720
 msgid "Close session"
 msgstr ""
 
-#: src/ui.c:715
+#: src/ui.c:719
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr ""
 
-#: src/ui.c:715
+#: src/ui.c:719
 msgid "Close this session, open in another window?"
 msgstr ""
 
-#: src/ui.c:717
+#: src/ui.c:721
 msgid "Session closed"
 msgstr ""
 
-#: src/ui.c:732
+#: src/ui.c:736
 msgid "Rename session"
 msgstr ""
 
-#: src/ui.c:732 src/ui.c:864
+#: src/ui.c:736 src/ui.c:868
 msgid "Enter done · Esc undo"
 msgstr ""
 
-#: src/ui.c:751
+#: src/ui.c:755
 msgid "Could not save the name: {e}"
 msgstr ""
 
-#: src/ui.c:774
+#: src/ui.c:778
 msgid "Keys"
 msgstr ""
 
-#: src/ui.c:791
+#: src/ui.c:795
 msgid "Information"
 msgstr ""
 
-#: src/ui.c:842 src/ui.c:913
+#: src/ui.c:846 src/ui.c:917
 msgid "no such directory"
 msgstr ""
 
-#: src/ui.c:862
+#: src/ui.c:866
 msgid "Arguments:"
 msgstr ""
 
-#: src/ui.c:862
+#: src/ui.c:866
 msgid "Open in:"
 msgstr ""
 
-#: src/ui.c:864
+#: src/ui.c:868
 msgid "Tab complete · Enter done · Esc undo"
 msgstr ""
 
-#: src/ui.c:865
+#: src/ui.c:869
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr ""
 
-#: src/ui.c:866
+#: src/ui.c:870
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr ""
 
-#: src/ui.c:870
+#: src/ui.c:874
 msgid "New session"
 msgstr ""
 
-#: src/ui.c:914
+#: src/ui.c:918
 msgid "{d} does not exist. Create it?"
 msgstr ""
 
-#: src/ui.c:915
+#: src/ui.c:919
 msgid "New directory"
 msgstr ""
 
