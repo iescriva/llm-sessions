@@ -49,6 +49,7 @@ Last run: 2026-12-24.
 | Delete an opencode session | sandbox HOME, credentials removed, opencode with `--standalone` | session and its messages removed |
 | Delete an agy conversation | same sandbox | conversation and index entry removed; `brain/<id>/` kept (agy does that) |
 | Delete a Copilot session, simulated | 70 tables with `session_id` and `sessions`; two sidebar lists, mode 640, one with the id; read-only sidebar directory | all rows of that session gone, the others kept; only that list rewritten, same mode, no temporary left; an unwritable list stays whole |
+| Delete a Gemini session with subagents, simulated | two sessions sharing the first 8 digits, each with a UUID subagent and another named `agente-…`, `..jsonl`, `nota.txt`; `tool-outputs/` read-only, and again once writable | nothing left of it, the other whole; on failure the chat stays and it can be retried |
 | Odd session ids, deleting a Gemini one | `.`, `..`, `../../../victima`, `-foo`, `chats`, a UUID | the first four are not listed (before: `.` and `..` emptied the project, `../../../victima` deleted a folder in `$HOME`); `chats` and the UUID only delete their own |
 | Delete a whole directory (Codex, Gemini CLI, agy, opencode) | same sandbox, `d` on the directory holding the 4 | asks "Delete the 4 sessions of …"; all 4 gone from the list; Gemini chat and log removed. Codex fails without credentials in the copy |
 | Delete a directory, some fail | 3 sessions, 2 in a read-only folder; 1 alone read-only; 2 fine | says how many were deleted, how many not and the first error |

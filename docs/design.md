@@ -16,7 +16,7 @@
 |---|---|---|---|
 | Claude Code | `~/.claude/projects/<dir>/<id>.jsonl` (or `CLAUDE_CONFIG_DIR`) | `claude --resume <id>` | by hand: the file, `projects/<dir>/<id>/`, `file-history/<id>`, `session-env/<id>`, `todos/<id>*` |
 | Codex | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (or `CODEX_HOME`); titles in `session_index.jsonl` | `codex resume <id>` | `codex delete --force <id>` |
-| Gemini CLI | `~/.gemini/tmp/<project>/chats/session-*.jsonl`; directory in `.project_root` | `gemini --resume <id>` | by hand (`gemini --delete-session` needs a login): chat, `logs/session-<id>.jsonl`, `tool-outputs/session-<id>`, `<id>/` |
+| Gemini CLI | `~/.gemini/tmp/<project>/chats/session-*.jsonl`; directory in `.project_root` | `gemini --resume <id>` | by hand (`gemini --delete-session` needs a login, and an id it does not find in the current project is taken as a position: `6e74…` is 6): `logs/session-<id>.jsonl`, `tool-outputs/session-<id>`, `<id>/`, the same of each subagent in `chats/<id>/`, that directory and the chat |
 | Antigravity (`agy`) | `~/.gemini/antigravity-cli/`: index `conversation_summaries.db`, prompts `history.jsonl` | `agy --conversation <id>` | `agy conversations clean --yes <id>` (keeps `brain/<id>/`) |
 | opencode | `~/.local/share/opencode/opencode.db` | `opencode --session <id>` | `opencode session delete <id>` |
 | Copilot CLI | `~/.copilot/session-state/<id>/` (`workspace.yaml`, `events.jsonl`), indexed in `session-store.db` | `copilot --resume <id>` | by hand (the CLI has no delete): the session folder, its lock, its rows in every `session-store.db` table with a `session_id` column, and its id in `sidebar-sessions-state/*.json` |

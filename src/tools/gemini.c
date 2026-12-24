@@ -83,23 +83,49 @@ static void scan(sessions *out)
 	free(tmp);
 }
 
-/* what `gemini --delete-session` does, without needing to log in: chat file, its log, tool outputs and subagent dir */
+static int is_uuid(const char *s) { return strlen(s) == 36 && strspn(s, "0123456789abcdefABCDEF-") == 36; }
+
+static int forget(char *path, char *err, size_t errlen)
+{
+	int rc = rm_rf(path);
+	if (rc) snprintf(err, errlen, "%s: %m", path);
+	free(path);
+	return rc;
+}
+
+/* log, tool outputs and directory of a session or subagent */
+static int forget_id(const char *tmp, const char *id, char *err, size_t errlen)
+{
+	return forget(xasprintf("%s/logs/session-%s.jsonl", tmp, id), err, errlen)
+		|| forget(xasprintf("%s/tool-outputs/session-%s", tmp, id), err, errlen)
+		|| (is_uuid(id) && forget(path_join(tmp, id), err, errlen));  /* tmp also has chats/, logs/… */
+}
+
+/* What `gemini --delete-session <id>` does, without needing to log in, and never another session: if it does not find
+   the id in the current project, it takes its first digits as a position in the list. The chat goes last, to be able to retry. */
 static int delete(const session *s, char *err, size_t errlen)
 {
 	char *chats = xstrdup(s->path);
 	*strrchr(chats, '/') = 0;
-	char *tmp = xstrdup(chats);
+	char *tmp = xstrdup(chats), *subs = path_join(chats, s->id);
 	*strrchr(tmp, '/') = 0;
-	char *paths[] = { xstrdup(s->path), xasprintf("%s/logs/session-%s.jsonl", tmp, s->id),
-			  xasprintf("%s/tool-outputs/session-%s", tmp, s->id), path_join(tmp, s->id) };
-	int uuid = strlen(s->id) == 36 && strspn(s->id, "0123456789abcdefABCDEF-") == 36;  /* tmp also has chats/, logs/… */
-	int rc = 0;
-	for (size_t i = 0; i < sizeof paths / sizeof *paths; i++) {
-		if (!rc && (uuid || i < 3) && rm_rf(paths[i])) { snprintf(err, errlen, "%s: %m", paths[i]); rc = -1; }
-		free(paths[i]);
+	int rc = forget_id(tmp, s->id, err, errlen);
+	DIR *d = !rc && is_uuid(s->id) ? opendir(subs) : NULL;  /* chats/<id>/<subagent>.jsonl */
+	for (struct dirent *e; d && !rc && (e = readdir(d));) {
+		char *id = xstrdup(e->d_name), *ext = strrchr(id, '.');
+		if (ext && ext != id && *id != '.' && (!strcmp(ext, ".jsonl") || !strcmp(ext, ".json"))) {
+			*ext = 0;
+			rc = forget_id(tmp, id, err, errlen);
+		}
+		free(id);
 	}
-	free(chats); free(tmp);
-	return rc;
+	if (d) {
+		closedir(d);
+		if (!rc) rc = forget(xstrdup(subs), err, errlen);
+	}
+	if (!rc) rc = forget(xstrdup(s->path), err, errlen);
+	free(chats); free(tmp); free(subs);
+	return rc ? -1 : 0;
 }
 
 static char **resume(const session *s) { return argv_new("gemini", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
