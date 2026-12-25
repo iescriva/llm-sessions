@@ -7,13 +7,17 @@
 #include <dirent.h>
 #include <errno.h>
 #include <locale.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #define ACTIVE_SECS 120  /* modified this recently = probably open in another terminal */
 #define KEY_ESC 27
+#define REFRESH_SECS 5    /* after opening a window the list is read again this often… */
+#define REFRESH_FOR 60    /* …for this long; later, when this window gets the focus back */
 #define STARTUP_SECS 10   /* a client just launched may not have registered its session yet */
 
 typedef struct { char *cwd; session **v; size_t n; } group;
@@ -38,6 +42,8 @@ static size_t args_len;
 static const char *start_dir;
 static struct { char *id; time_t t; } *launched;  /* sessions opened in a window from here */
 static size_t nlaunched;
+static time_t refresh_until;
+static int stale;         /* got the focus: something may have changed meanwhile */
 
 static int by_mtime(const void *a, const void *b)
 {
@@ -137,6 +143,51 @@ static void build(rowkey keep)
 		if (rows[i].dir == keep.dir && !strcmp(keep.key, rows[i].dir ? groups[rows[i].g].cwd : rows[i].s->id)) { pos = i; found = 1; }
 	if (!found) pos = nrows ? (pos < nrows ? pos : nrows - 1) : 0;
 	free(keep.key);
+}
+
+/* Terminals tell when they get or lose the focus, if asked to (mode 1004; the others ignore it).
+   It has to be off when leaving, or the shell would get those reports as typed text. */
+enum { K_FOCUS_IN = 5000, K_FOCUS_OUT };
+static const int focus_signals[] = { SIGINT, SIGTERM, SIGTSTP };
+static struct sigaction ncurses_action[3];
+
+static void focus_reports(int on)
+{
+	ssize_t r = write(STDOUT_FILENO, on ? "\033[?1004h" : "\033[?1004l", 8);
+	(void)r;
+}
+
+/* ncurses restores the terminal on these: do our part around it */
+static void on_signal(int sig)
+{
+	int e = errno;
+	focus_reports(0);
+	for (int i = 0; i < 3; i++) if (focus_signals[i] == sig) ncurses_action[i].sa_handler(sig);
+	focus_reports(1);  /* back from Ctrl-Z; the others do not return */
+	errno = e;
+}
+
+static void focus_start(void)
+{
+	define_key("\033[I", K_FOCUS_IN);
+	define_key("\033[O", K_FOCUS_OUT);
+	for (int i = 0; i < 3; i++) {
+		sigaction(focus_signals[i], NULL, &ncurses_action[i]);
+		struct sigaction a = ncurses_action[i];
+		if ((a.sa_flags & SA_SIGINFO) || a.sa_handler == SIG_DFL || a.sa_handler == SIG_IGN) continue;
+		a.sa_handler = on_signal;
+		sigaction(focus_signals[i], &a, NULL);
+	}
+	focus_reports(1);
+}
+
+/* get_wch(), with a change of focus as ERR */
+static int get_key(wint_t *k)
+{
+	int r = get_wch(k);
+	if (r != KEY_CODE_YES || (*k != K_FOCUS_IN && *k != K_FOCUS_OUT)) return r;
+	if (*k == K_FOCUS_IN) stale = 1;
+	return ERR;
 }
 
 static void rebuild(void) { build(key_of(pos)); }
@@ -279,7 +330,6 @@ static void draw_list(void)
 	char *keys = msg[0] ? xstrdup(msg) : key_line(COLS - 1);
 	put(LINES - 1, 0, keys, A_REVERSE, 0);
 	free(keys);
-	msg[0] = 0;
 }
 
 static void draw(void) { draw_list(); refresh(); }
@@ -383,7 +433,7 @@ static int read_line(const char *label, char *out, size_t outlen)
 		move(LINES - 1, put_edit(LINES - 1, l, COLS - 1 - l, &e, 0));
 		refresh();
 		wint_t k;
-		int r = get_wch(&k), fn = r == KEY_CODE_YES;
+		int r = get_key(&k), fn = r == KEY_CODE_YES;
 		if (r == ERR) continue;
 		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') ok = 1;
 		else if (!fn && k == KEY_ESC) ok = 0;
@@ -492,7 +542,7 @@ static int confirm(const char *title, const char *text)
 	for (int no = 1;;) {
 		draw_message(title, text, _("Yes"), _("No"), no);
 		wint_t k;
-		int r = get_wch(&k), fn = r == KEY_CODE_YES;
+		int r = get_key(&k), fn = r == KEY_CODE_YES;
 		if (r == ERR) continue;
 		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') return !no;
 		if (fn ? k == KEY_LEFT || k == KEY_RIGHT || k == KEY_UP || k == KEY_DOWN || k == KEY_BTAB : k == L'\t') no = !no;
@@ -731,6 +781,8 @@ static char **launch(const tool *t, const session *s, const char *cwd, const cha
 	else {
 		say(_("Opened in a new window: {d}"), cwd, NULL);
 		if (s) set_launched(s);
+		else set_open(cwd, 1);  /* so that it is seen when it appears */
+		refresh_until = time(NULL) + REFRESH_FOR;
 	}
 	return NULL;
 }
@@ -774,7 +826,7 @@ static void rename_session(const session *s)
 		curs_set(1);
 		refresh();
 		wint_t k;
-		int r = get_wch(&k), fn = r == KEY_CODE_YES;
+		int r = get_key(&k), fn = r == KEY_CODE_YES;
 		if (r == ERR) continue;
 		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') new = edit_text(&e);
 		else if (!fn && k == KEY_ESC) break;
@@ -792,7 +844,7 @@ static void rename_session(const session *s)
 static void any_key(void)
 {
 	wint_t k;
-	while (get_wch(&k) == ERR) ;
+	while (get_key(&k) == ERR) ;
 }
 
 /* The keys by use, as positions in all_keys(); -1 is a blank line.
@@ -925,7 +977,7 @@ static void draw_form(form *f)
 {
 	const char *labels[F_COUNT] = { _("Directory:"), _("Client:"), _("Message:"), _("Arguments:"), _("Open in:") };
 	const char *keys = f->note[0] ? f->note
-		: f->editing ? (f->field == F_DIR ? _("Tab complete · Enter done · Esc undo") : _("Enter done · Esc undo"))
+		: f->editing ? (f->field == F_DIR ? _("Tab complete · Enter done · Esc undo") : _("Tab next · Enter done · Esc undo"))
 		: form_text(f) ? _("↑↓ Tab move · Enter edit · Esc cancel")
 		: _("↑↓ Tab move · ←→ change · Enter open · Esc cancel");
 	int w = COLS - 4 < 76 ? COLS - 4 : 76, lw = 0, y, x, cy = 0, cx = 0;
@@ -1002,7 +1054,7 @@ static char **new_session(int ask, char **cwd)
 	for (;;) {
 		draw_form(&f);
 		wint_t k;
-		int r = get_wch(&k), fn = r == KEY_CODE_YES, go = 0;
+		int r = get_key(&k), fn = r == KEY_CODE_YES, go = 0;
 		if (r == ERR) continue;
 		f.note[0] = 0;
 		int enter = fn ? k == KEY_ENTER : k == L'\n' || k == L'\r';
@@ -1010,7 +1062,8 @@ static char **new_session(int ask, char **cwd)
 		if (f.editing) {
 			if (enter) { f.editing = 0; f.field = f.field == F_MSG ? F_PLACE : f.field + 1; }  /* from there Enter opens */
 			else if (!fn && k == KEY_ESC) { *e = before; f.editing = 0; }
-			else if (!fn && k == L'\t') { if (f.field == F_DIR) complete(e, f.note, sizeof f.note); }
+			else if (!fn && k == L'\t') { if (f.field == F_DIR) complete(e, f.note, sizeof f.note); else { f.editing = 0; f.field++; } }
+			else if (fn && k == KEY_BTAB) { f.editing = 0; f.field = (f.field + F_COUNT - 1) % F_COUNT; }
 			else edit_key(e, fn, k);
 			continue;
 		}
@@ -1072,6 +1125,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 #endif
 	initscr();
 	cbreak(); noecho(); keypad(stdscr, TRUE); curs_set(0);
+	focus_start();
 	if (has_colors()) {
 		start_color();
 		use_default_colors();
@@ -1080,10 +1134,15 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 	}
 	char **cmd = NULL;
 	while (!cmd) {
+		if (stale) { reload(); stale = 0; }
 		draw();
 		wint_t k;
-		int r = get_wch(&k);
-		if (r == ERR) continue;
+		int live = time(NULL) < refresh_until;
+		timeout(live ? REFRESH_SECS * 1000 : -1);
+		int r = get_key(&k);
+		timeout(-1);
+		if (r == ERR) { stale |= live; continue; }
+		msg[0] = 0;
 		int fn = r == KEY_CODE_YES;
 		row *cur = pos < nrows ? &rows[pos] : NULL;
 		size_t last = nrows ? nrows - 1 : 0, page = LINES > 4 ? LINES - 4 : 1;
@@ -1123,6 +1182,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 		else if (((fn && k == KEY_F(2)) || (!fn && k == 'e')) && !cur->dir) rename_session(cur->s);
 		else if (!fn && k == 'x' && !cur->dir) close_session(cur->s);
 	}
+	focus_reports(0);
 	endwin();
 	return cmd;
 }

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-25 09:35+0100\n"
+"POT-Creation-Date: 2026-12-25 11:21+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -27,7 +27,7 @@ msgstr "tmux, neste terminal"
 msgid "screen, in this terminal"
 msgstr "screen, neste terminal"
 
-#: src/launch.c:139
+#: src/launch.c:150
 msgid "It ended with an error; press Enter to close"
 msgstr "Terminou com um erro; prima Enter para fechar"
 
@@ -410,7 +410,7 @@ msgstr "Sessão fechada"
 msgid "Rename session"
 msgstr "Renomear sessão"
 
-#: src/ui.c:767 src/ui.c:928
+#: src/ui.c:767
 msgid "Enter done · Esc undo"
 msgstr "Enter terminar · Esc desfazer"
 
@@ -445,6 +445,10 @@ msgstr "Abrir em:"
 #: src/ui.c:928
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab completar · Enter terminar · Esc desfazer"
+
+#: src/ui.c:928
+msgid "Tab next · Enter done · Esc undo"
+msgstr "Tab seguinte · Enter terminar · Esc desfazer"
 
 #: src/ui.c:929
 msgid "↑↓ Tab move · Enter edit · Esc cancel"

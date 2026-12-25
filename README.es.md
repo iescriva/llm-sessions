@@ -33,7 +33,7 @@ Teclas:
 - `t`: cambiar la herramienta que se muestra.
 - `s`: ordenar por actividad o A–Z.
 - `a`: editar los argumentos para la herramienta.
-- `r`: recargar.
+- `r`: recargar. También recarga sola cuando la ventana recupera el foco, y durante un minuto tras abrir una sesión.
 - `?` o `F1`: todas las teclas y la versión.
 - `q`: salir.
 
@@ -56,7 +56,7 @@ Teclas del formulario:
 - `Enter`: editar el directorio o los argumentos; en los demás campos, abrir la sesión.
 - `1`, `2`…: abrirla directamente con ese cliente.
 - `Esc`: cancelar.
-- Mientras editas un texto, `Enter` termina y `Esc` deshace.
+- Mientras editas un texto, `Enter` termina y `Esc` deshace; en el mensaje y los argumentos, `Tab` también termina y pasa al campo siguiente.
 
 Opciones:
 

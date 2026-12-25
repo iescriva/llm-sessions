@@ -33,7 +33,7 @@ Keys:
 - `t`: change the tool shown.
 - `s`: sort by activity or A–Z.
 - `a`: edit the arguments for the tool.
-- `r`: reload.
+- `r`: reload. It also reloads by itself when the window gets the focus back, and for a minute after opening a session.
 - `?` or `F1`: all the keys, and the version.
 - `q`: quit.
 
@@ -56,7 +56,7 @@ Keys in the form:
 - `Enter`: edit the directory or the arguments; on the other fields, open the session.
 - `1`, `2`…: open it with that client right away.
 - `Esc`: cancel.
-- While editing a text, `Enter` finishes and `Esc` undoes.
+- While editing a text, `Enter` finishes and `Esc` undoes; in the message and the arguments, `Tab` finishes too and goes to the next field.
 
 Options:
 

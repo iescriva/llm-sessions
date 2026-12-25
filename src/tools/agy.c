@@ -62,6 +62,22 @@ static void prompts(sessions *out, size_t from)
 	free(line); free(p);
 }
 
+/* the message agy was started with is not in history.jsonl: count what the user said in the conversation itself.
+   immutable leaves no -shm or -wal behind; what a running agy has not saved yet is missed, hence the larger of both */
+static void count_steps(session *s)
+{
+	char *uri = xasprintf("file:%s?immutable=1", s->path);
+	sqlite3 *db = NULL;
+	sqlite3_stmt *st = NULL;
+	if (sqlite3_open_v2(uri, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, NULL) == SQLITE_OK
+	    && sqlite3_prepare_v2(db, "select count(*) from steps where step_type = 14", -1, &st, NULL) == SQLITE_OK
+	    && sqlite3_step(st) == SQLITE_ROW && sqlite3_column_int(st, 0) > s->msgs)
+		s->msgs = sqlite3_column_int(st, 0);
+	sqlite3_finalize(st);
+	sqlite3_close(db);
+	free(uri);
+}
+
 static void scan(sessions *out)
 {
 	char *idx = tool_path(&tool_agy, "conversation_summaries.db"), *uri = xasprintf("file:%s?mode=ro", idx), *convs = tool_path(&tool_agy, "conversations");
@@ -102,7 +118,7 @@ static void scan(sessions *out)
 	}
 	sqlite3_close(db);
 	prompts(out, from);
-	for (size_t i = from; i < out->n; i++) session_named(out->v[i]);
+	for (size_t i = from; i < out->n; i++) { count_steps(out->v[i]); session_named(out->v[i]); }
 	free(idx); free(uri); free(convs);
 }
 

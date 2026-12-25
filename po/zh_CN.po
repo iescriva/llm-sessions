@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-25 09:35+0100\n"
+"POT-Creation-Date: 2026-12-25 11:21+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Chinese (simplified)\n"
@@ -27,7 +27,7 @@ msgstr "tmux（此终端内）"
 msgid "screen, in this terminal"
 msgstr "screen（此终端内）"
 
-#: src/launch.c:139
+#: src/launch.c:150
 msgid "It ended with an error; press Enter to close"
 msgstr "出错退出；按 Enter 关闭"
 
@@ -394,7 +394,7 @@ msgstr "会话已关闭"
 msgid "Rename session"
 msgstr "重命名会话"
 
-#: src/ui.c:767 src/ui.c:928
+#: src/ui.c:767
 msgid "Enter done · Esc undo"
 msgstr "Enter 完成 · Esc 撤销"
 
@@ -429,6 +429,10 @@ msgstr "打开位置:"
 #: src/ui.c:928
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab 补全 · Enter 完成 · Esc 撤销"
+
+#: src/ui.c:928
+msgid "Tab next · Enter done · Esc undo"
+msgstr "Tab 下一项 · Enter 完成 · Esc 撤销"
 
 #: src/ui.c:929
 msgid "↑↓ Tab move · Enter edit · Esc cancel"

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-25 09:35+0100\n"
+"POT-Creation-Date: 2026-12-25 11:21+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Korean\n"
@@ -27,7 +27,7 @@ msgstr "tmux, 이 터미널에서"
 msgid "screen, in this terminal"
 msgstr "screen, 이 터미널에서"
 
-#: src/launch.c:139
+#: src/launch.c:150
 msgid "It ended with an error; press Enter to close"
 msgstr "오류로 종료되었습니다. Enter를 누르면 닫힙니다"
 
@@ -401,7 +401,7 @@ msgstr "세션을 닫았습니다"
 msgid "Rename session"
 msgstr "세션 이름 바꾸기"
 
-#: src/ui.c:767 src/ui.c:928
+#: src/ui.c:767
 msgid "Enter done · Esc undo"
 msgstr "Enter 완료 · Esc 되돌리기"
 
@@ -436,6 +436,10 @@ msgstr "여는 곳:"
 #: src/ui.c:928
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab 자동 완성 · Enter 완료 · Esc 되돌리기"
+
+#: src/ui.c:928
+msgid "Tab next · Enter done · Esc undo"
+msgstr "Tab 다음 · Enter 완료 · Esc 되돌리기"
 
 #: src/ui.c:929
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
