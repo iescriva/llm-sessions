@@ -438,7 +438,7 @@ char *quote_args(char **argv, int argc)
 	char *o = xmalloc(cap), *p = o;
 	for (int i = 0; i < argc; i++) {
 		const char *a = argv[i];
-		int q = !*a || strpbrk(a, " \t'\"\\");
+		int q = !*a || strpbrk(a, " \t\r\n'\"\\$`|&;<>()[]{}*?!#~^");
 		if (i) *p++ = ' ';
 		if (q) *p++ = '\'';
 		for (; *a; a++) {

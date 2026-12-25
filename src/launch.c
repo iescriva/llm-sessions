@@ -130,16 +130,27 @@ char **place_cmd(const place *p, const char *name, char **cmd)
 	return join(v, cmd);
 }
 
+/* script as an argument for sh -c without any $, which Konsole would replace, even between quotes */
+static char *hide_dollars(const char *script)
+{
+	char *o = xmalloc(strlen(script) * 6 + 32), *p = o + sprintf(o, "eval \"`printf %%b '");
+	for (; *script; script++) {
+		if (strchr("$`\"'\\", *script)) p += sprintf(p, "\\\\0%03o", *script);
+		else *p++ = *script;
+	}
+	strcpy(p, "'`\"");
+	return o;
+}
+
 /* run cmd in a new window: 1 opened, -1 failed (see err) */
 int launch_window(const place *p, const char *name, char **cmd, const char *cwd, char *err, size_t errlen)
 {
-	/* keeps the window open on failure, so the error can be read (130 = Ctrl-C, 143 = closed from the list) */
-	char **v = place_cmd(p, name, argv_new("sh", "-c",
-		"m=$1; shift; \"$@\"; s=$?; if [ $s -ne 0 ] && [ $s -ne 130 ] && [ $s -ne 143 ]; then printf '\\n%s (%s)' \"$m\" $s; read -r _; fi",
-		"sh", _("It ended with an error; press Enter to close"), NULL));
-	size_t n = count(v), nc = count(cmd);
-	v = xrealloc(v, sizeof *v * (n + nc + 1));
-	for (size_t i = 0; i <= nc; i++) v[n + i] = xstrdup(cmd[i]);
+	/* Keeps the window open on failure, so the error can be read (130 = Ctrl-C, 143 = closed from the list).
+	   cmd goes inside the script: as arguments, Qt terminals (Konsole) take some for themselves, as --session. */
+	char *msg = _("It ended with an error; press Enter to close"), *m = quote_args(&msg, 1), *c = quote_args(cmd, (int)count(cmd));
+	char *sh = xasprintf("%s; s=$?; if [ $s -ne 0 ] && [ $s -ne 130 ] && [ $s -ne 143 ]; then printf '\\n%%s (%%s)' %s $s; read -r _; fi", c, m);
+	char *arg = hide_dollars(sh), **v = place_cmd(p, name, argv_new("sh", "-c", arg, NULL));
+	free(m); free(c); free(sh); free(arg);
 
 	while (waitpid(-1, NULL, WNOHANG) > 0) ;  /* windows closed since the last one */
 	int rc = 1;
