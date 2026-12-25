@@ -2,12 +2,22 @@
 /* Checks of the functions that guard deletes and pass commands on. Run by make check. */
 #include "../src/llm-sessions.h"
 
+#include <errno.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <util.h>
+#else
+#include <pty.h>
+#endif
 
 const char version[] = "test";
 
@@ -109,8 +119,41 @@ static void window(const char *dir)
 	free(dollar); free(want); free(got); free(cmd); free(big); free(term); free(prog); free(out);
 }
 
+/* reads what the terminal shows until ms pass without anything new; 0 if it ended */
+static int settle(int fd, int ms)
+{
+	char buf[4096];
+	struct pollfd p = { fd, POLLIN, 0 };
+	for (;;) {
+		int r = poll(&p, 1, ms);
+		if (r == 0) return 1;
+		if (r < 0 && errno == EINTR) continue;
+		if (r < 0 || read(fd, buf, sizeof buf) <= 0) return 0;
+	}
+}
+
+/* runs prog in a terminal of its own and types each of keys once it is quiet; returns what it exits with */
+static int type(char *prog, char **keys)
+{
+	struct winsize ws = { .ws_row = 24, .ws_col = 80 };
+	int fd, st, alive = 1;
+	pid_t pid = forkpty(&fd, NULL, NULL, &ws);
+	if (pid < 0) { perror("forkpty"); return 2; }
+	if (!pid) { execl(prog, prog, (char *)NULL); _exit(127); }
+	for (; *keys && (alive = settle(fd, 500)); keys++)
+		for (const char *k = *keys; *k; k += strnlen(k, 256)) {  /* in pieces: a terminal's input buffer is small */
+			if (write(fd, k, strnlen(k, 256)) < 0) break;
+			settle(fd, 20);
+		}
+	for (int i = 0; alive && i < 10; i++) alive = settle(fd, 500);
+	if (alive) kill(pid, SIGKILL);
+	waitpid(pid, &st, 0);
+	return WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+}
+
 int main(int argc, char **argv)
 {
+	if (argc > 3 && !strcmp(argv[1], "--type")) return type(argv[2], argv + 3);  /* for check.sh */
 	if (argc != 2) return 2;  /* an empty directory */
 	paths(argv[1]);
 	ids();

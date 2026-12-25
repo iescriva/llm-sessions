@@ -14,8 +14,12 @@ Last run: 2026-12-25.
 | Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats` | only what was asked |
 | `-d` without asking | no terminal; `--yes` with the start of an id and with a directory | refused |
 | Arguments to a window | 33, with quotes, `\`, `$HOME`, `$(id)`, backquotes, `;`, `*`, newlines, UTF-8, `--session`, empty, and one of 8000 bytes | arrive as they were, no `$` in the terminal's command |
+| `-d ~` | `HOME=home`, without a slash | no byte written too many (ASan) |
+| Arguments typed in the list | 3000 bytes, in an 80x24 terminal | arrive whole |
+| Deleting an open session (Linux) | simulated clients: one that writes the session back on SIGTERM, one that ignores it | closed first and deleted; kept |
+| Message count, agy | a session with only the message it was started with, and one with another | 1 and 2 |
 
-Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight. Not covered: the interface, and deleting in Codex, opencode, agy and Copilot.
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in Codex, opencode, agy and Copilot.
 
 ## List and keys
 

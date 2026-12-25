@@ -19,7 +19,7 @@ has() { "$bin" -h | tr '\n' ' ' | grep -qF "$1"; }
 
 mkdir -p "$T/unit" "$T/bin" "$HOME"
 "$top/tests/unit" "$T/unit" || bad=$((bad + 1))
-for c in claude gemini; do printf '#!/bin/sh\n' > "$T/bin/$c"; chmod +x "$T/bin/$c"; done
+for c in claude gemini agy; do printf '#!/bin/sh\n[ -z "$OUT" ] || printf "%%s\\n" "$@" > "$OUT"\n' > "$T/bin/$c"; chmod +x "$T/bin/$c"; done
 PATH=$T/bin:$PATH
 
 if has "Claude Code"; then
@@ -45,6 +45,36 @@ if has "Claude Code"; then
 	for i in abcde other; do
 		ok "claude: $i untouched" here "$P/$i.jsonl" "$P/$i" "$C/file-history/$i" "$C/session-env/$i" "$C/todos/$i.json" "$C/todos/$i-agent-$i.json"
 	done
+
+	# HOME without a slash wrote a byte too many (seen with ASan)
+	ok "-d ~ with HOME=home" sh -c 'cd "$1" && HOME=home "$2" -d "~" --yes 2>&1 | grep -qx "No sessions in /home"' - "$T" "$bin"
+
+	# long arguments typed in the list were cut at 1023 bytes
+	mkdir -p "$HOME/w"
+	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"hi"}}\n' "$HOME/w" > "$P/typed.jsonl"
+	touch -t 202001010000 "$P/typed.jsonl"
+	long=$(printf '%03000d' 0) cr=$(printf '\r')
+	(cd "$HOME/w" && TERM=xterm LLM_SESSIONS_TERMINAL='' OUT=$T/out "$top/tests/unit" --type "$bin" a "$long" "$cr" j "$cr")
+	ok "3000 bytes of arguments arrive whole" [ "$(cat "$T/out" 2>/dev/null)" = "$(printf -- '--resume\ntyped\n%s' "$long")" ]
+
+	# an open session is closed before deleting it, or its client writes it back
+	if [ -r /proc/self/stat ]; then
+		mkdir -p "$C/sessions"
+		open() { # id, what it does on SIGTERM
+			cp "$P/other.jsonl" "$P/$1.jsonl"
+			sh -c "trap '$2' TERM; : > '$T/ready'; while :; do sleep 0.1; done" & pid=$!
+			while [ ! -e "$T/ready" ]; do sleep 0.1; done; rm "$T/ready"
+			printf '{"sessionId":"%s","pid":%d,"procStart":"%s","status":"idle","kind":"interactive"}' "$1" $pid "$(sed 's/.*) //' /proc/$pid/stat | cut -d' ' -f20)" > "$C/sessions/$pid.json"
+		}
+		open writes "echo back > \"$P/writes.jsonl\"; exit"
+		ok "open session: deleted" run -d writes --yes >/dev/null
+		kill $pid 2>/dev/null; wait $pid 2>/dev/null  # if it was left open, it writes now
+		ok "open session: closed first, not written back" gone "$P/writes.jsonl"
+		open stays ":"
+		ok "open session that does not close: refused" no run -d stays --yes 2>/dev/null
+		ok "open session that does not close: kept" here "$P/stays.jsonl"
+		kill -9 $pid; wait $pid 2>/dev/null
+	else echo "skipped: open sessions (no /proc)"; fi
 fi
 
 if has "Gemini CLI"; then
@@ -64,6 +94,20 @@ if has "Gemini CLI"; then
 	ok "gemini: all of it, and its subagent" gone "$G/chats/session-a.jsonl" "$G/chats/$A" "$G/$A" "$G/$S" "$G/logs/session-$A.jsonl" "$G/logs/session-$S.jsonl" "$G/tool-outputs/session-$A" "$G/tool-outputs/session-$S"
 	ok "gemini: a session called as a folder of the project" run -d chats --yes >/dev/null
 	ok "gemini: the rest untouched" here "$HOME/victim" "$G/chats/session-b.jsonl" "$G/$B" "$G/logs/session-$B.jsonl" "$G/tool-outputs/session-$B" "$G/.project_root"
+fi
+
+if has Antigravity; then
+	if command -v sqlite3 >/dev/null; then
+		A=$HOME/.gemini/antigravity-cli
+		mkdir -p "$A/conversations"
+		sqlite3 "$A/conversation_summaries.db" "create table conversation_summaries (conversation_id, title, preview, workspace_uris, last_modified_time, nesting_depth);
+			insert into conversation_summaries values ('one', 'One', '', '[\"file:///w\"]', '2026-12-25 10:00:00+00:00', 0), ('two', 'Two', '', '[\"file:///w\"]', '2026-12-25 10:00:00+00:00', 0), ('sub', 'Sub', '', '[]', '', 1);"
+		for i in one two; do sqlite3 "$A/conversations/$i.db" "create table steps (step_type); insert into steps values (14), (15);"; done
+		sqlite3 "$A/conversations/two.db" "insert into steps values (14);"
+		# the message it was started with is only in the conversation
+		echo '{"conversationId":"two","display":"second"}' > "$A/history.jsonl"
+		ok "agy: first message counted" [ "$(run -l | grep '^agy' | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
+	else echo "skipped: agy (no sqlite3 command)"; fi
 fi
 
 echo "sessions: $n checks, $bad failed"

@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
       - name: Dependencies (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -yq libncurses-dev libsqlite3-dev libjansson-dev gettext pkg-config
+        run: sudo apt-get update -q && sudo apt-get install -yq libncurses-dev libsqlite3-dev sqlite3 libjansson-dev gettext pkg-config
       - name: Dependencies (macOS)
         if: runner.os == 'macOS'
         run: brew install ncurses sqlite jansson gettext pkgconf
