@@ -1,4 +1,6 @@
 llm-sessions
+tests/unit
+tests/tmp.*
 src/**/*.o
 po/*.mo
 *.es.md

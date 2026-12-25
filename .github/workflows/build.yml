@@ -28,6 +28,13 @@ jobs:
         run: brew install ncurses sqlite jansson gettext pkgconf
       - run: make
       - run: ./llm-sessions -V && ./llm-sessions -h && LANG=es_ES.UTF-8 ./llm-sessions -h | head -1
+      - name: Tests, with ASan and UBSan
+        if: runner.os == 'Linux'
+        env:
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          mkdir ../check && git archive HEAD | tar -x -C ../check && cd ../check
+          make check VERSION=check CFLAGS='-O1 -g -fsanitize=address,undefined' LDFLAGS='-fsanitize=address,undefined'
       - name: Only some tools, without SQLite
         if: runner.os == 'Linux'
         run: |

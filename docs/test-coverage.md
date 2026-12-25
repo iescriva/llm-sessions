@@ -2,6 +2,21 @@
 
 Last run: 2026-12-25.
 
+## Automatic
+
+`make check` (CI: every push, with ASan and UBSan) uses made-up sessions in a temporary `HOME`. The rest of this page was tested by hand.
+
+| Scenario | Values | Result |
+|---|---|---|
+| Ids | refused: empty, `.`, `..`, `../x`, `../../../victim`, `a/b`, `/a`, `-rf`, `.a`, with a space, newline, `*`, `$` or `ñ`; accepted: `abc`, `0f-1`, `ses_d53a35`, `a.b`, `a..b` | ok |
+| Paths to delete | refused: empty, `/`, `.`, `..`, `../a`, `/a/`, and `.` or `..` inside; a link in a tree is not followed | ok |
+| Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file | only `abcd` |
+| Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats` | only what was asked |
+| `-d` without asking | no terminal; `--yes` with the start of an id and with a directory | refused |
+| Arguments to a window | 33, with quotes, `\`, `$HOME`, `$(id)`, backquotes, `;`, `*`, newlines, UTF-8, `--session`, empty, and one of 8000 bytes | arrive as they were, no `$` in the terminal's command |
+
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight. Not covered: the interface, and deleting in Codex, opencode, agy and Copilot.
+
 ## List and keys
 
 | Scenario | How | Result |

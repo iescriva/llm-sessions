@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# make · make install (PREFIX=~/.local by default) · make po (refresh translations after changing messages) · make static (portable tarball, needs Docker)
+# make · make install (PREFIX=~/.local by default) · make po (refresh translations after changing messages) · make check (tests, in a temporary HOME) · make static (portable tarball, needs Docker)
 # TOOLS="claude codex" builds only those (all by default); give it to make install too.
 # CC, CFLAGS, CPPFLAGS, LDFLAGS and PKG_CONFIG from the environment are respected (Portage sets them).
 PREFIX     ?= $(HOME)/.local
@@ -70,10 +70,16 @@ install: all
 	install -m755 llm-sessions $(DESTDIR)$(PREFIX)/bin/llm-sessions
 	for l in $(LANGS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES && install -m644 po/$$l.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/llm-sessions.mo; done
 
+tests/unit: tests/unit.c $(filter-out src/main.o,$(OBJ)) .tools
+	$(CC) $(MY_CFLAGS) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $< $(filter-out src/main.o,$(OBJ)) $(MY_LIBS) $(LDLIBS)
+
+check: llm-sessions tests/unit
+	tests/check.sh
+
 static:
 	scripts/build-static.sh
 
 clean:
-	rm -f llm-sessions .tools src/*.o src/tools/*.o po/*.mo
+	rm -f llm-sessions tests/unit .tools src/*.o src/tools/*.o po/*.mo
 
-.PHONY: all po install static clean
+.PHONY: all po install check static clean

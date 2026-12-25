@@ -141,5 +141,5 @@ Portage does not read it: add the dependency to the ebuild too, or install the l
 1. `make` without warnings, and `./llm-sessions -l | grep ^<id>`.
 2. With `HOME` set to a copy, never your real sessions: resume, new session, and delete; then `grep -r <id>` finds nothing left.
 3. An empty file, a broken one and a session without prompts do not break the list.
-4. A build with `CFLAGS='-g -fsanitize=address,undefined' LDFLAGS='-fsanitize=address,undefined'` is clean.
+4. A build with `CFLAGS='-g -fsanitize=address,undefined' LDFLAGS='-fsanitize=address,undefined'` is clean, `make check` included.
 5. Add it to `docs/design.md` and `docs/test-coverage.md`, and to the README. The Gentoo ebuild needs a `tool-<id>` USE flag for it; until then it is always built.
