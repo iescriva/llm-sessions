@@ -1,6 +1,6 @@
 # Test coverage
 
-Last run: 2026-12-24.
+Last run: 2026-12-25.
 
 ## List and keys
 
@@ -29,7 +29,7 @@ Last run: 2026-12-24.
 |---|---|---|
 | Resume with Enter | pty, fake `claude` outside noexec `/tmp` | changes to the session's directory and runs `claude --resume <id>` |
 | Messages of an agy conversation | real, started with a message, also while open in agy: 1 (before, 0); on a copy: 3 in `history.jsonl` over 1 saved, a corrupt database, a missing one | 1; 3; those of `history.jsonl`; nothing written next to the database |
-| Reloading by itself | pyte, fake client that saves after 2 s, ASan + UBSan: `n` three times in a row, `N` in another directory, cursor on a session, a filter, stop after the time; focus reports in the list, help, form while typing `ho` + `la`, filter; `q`, starting in this terminal, Ctrl-C, SIGTERM, Ctrl-Z and `fg` | the new ones appear without a key, their directory open, the cursor on the same session; boxes stay open and the text whole; reports always off on leaving. By hand in Konsole: the new session appears by itself (the timed reload; the focus one not told apart) |
+| Reloading by itself | pyte, fake client that saves after 2 s, ASan + UBSan: `n` three times in a row, `N` in another directory, cursor on a session, a filter, stop after the time; focus reports in the list, help, form while typing `ho` + `la`, filter; `q`, starting in this terminal, Ctrl-C, SIGTERM, Ctrl-Z and `fg` | the new ones appear without a key, their directory open, the cursor on the same session; boxes stay open and the text whole; reports always off on leaving. By hand in Konsole: the new session appears by itself (the timed reload). Focus alone, two real Konsole windows in Xvfb, nothing opened from the list: 2 simulated Claude Code session files written from outside, one in a listed directory and one in a new one; unchanged for 12 s without focus, both shown within 1 s of getting it, the cursor on the same row |
 | Tab while editing in the form | pyte, fake clients, ASan + UBSan: message `hola tú` + Tab, arguments `--x 1` + Tab, Shift-Tab in both, `N` + Shift-Tab, `~/pr` + Tab (2 matches); es, ru, ta | message and arguments: finishes and goes to the next field, or the previous; the directory still completes; the client gets both |
 | First message of a new session | the 6 clients, fake: ``hola "dos  palabras" $HOME `id` ñ 日本`` with `--model 'x y'`; `-p x`, empty, Esc, 80×8, resuming. Real clients, no network and empty home: `-zz hola` | arrives whole as one argument; nothing added if empty or resuming; the real ones do not reject the option. By hand, 2026.12.25, real clients: Claude Code, Codex, agy (slow to connect), opencode, Copilot and Gemini CLI answer it and stay in the chat |
 | Command in a new window | real Konsole 26.08.3 without a screen, and direct: `--session ses_x`, `-session`, `--platform`, `--style`, `-e`, `-c`; `$HOME`, `\$HOME`, `$s $m $?` with `s` and `m` set, quotes, backquotes, `\`, `\n`, `%d %b`, empty, a line break, `*`, `~`, `;`, `ñ 日本`; 8 KB of `x$`; exit 3; bash, dash (Debian) and busybox (Alpine) as `sh` | all arrive the same; the window stays open on failure. A real opencode 2.6.6 session resumed by hand. Before, Konsole opened nothing with `--session` (resuming opencode) and replaced `$HOME` |
