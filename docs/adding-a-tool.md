@@ -114,6 +114,7 @@ static void register_tool_example(void)
 | `.store` | file or directory with its sessions, relative to `.home`; the tool is only used if it exists | does not start |
 | `.order` | place in menus: 10, 20… 60 are taken | 0, before all the others |
 | `.home_var` | variable that replaces `~/<home>` | none |
+| `.message` | option that takes the first message and stays in the chat, with its `=`: `"--prompt="` | the message goes last, after `--` |
 | `.find_open` | see below | `x` and closing before deleting are not offered |
 
 ## Functions
@@ -122,7 +123,7 @@ All `static`, with these names. The first three are required: if the CLI cannot 
 
 - **`scan(out)`**: add every session with `session_new()` and `sessions_push()`. Read only: never write, lock or create anything. Skip what cannot be read or understood, without messages. Call `session_named()` last, when title and prompts are set. The directory is `"?"` if unknown. A session whose id has anything but letters, digits, `.`, `_` and `-`, or starts with `.` or `-`, is left out: ids end up in paths to delete. `rm_rf()` also refuses a path with `.` or `..`, or ending in `/`. It runs at every start and reload, so check for a string before parsing each JSON line if files are large.
 - **`delete(s, err, errlen)`**: 0, or -1 with the reason in `err`. Use the CLI's own command if it works without a login (`run()`); otherwise remove the session and everything else with its id, and nothing shared with other sessions.
-- **`resume(s)`**: the command, from `argv_new()`. With `s` NULL, the one for a new session. It runs in the session's directory; the user's arguments are added after it.
+- **`resume(s)`**: the command, from `argv_new()`. With `s` NULL, the one for a new session. It runs in the session's directory; the user's arguments and first message are added after it.
 - **`find_open(s, c)`**, optional: 1 and the client in `c` if one has `s` open, 0 if none, -1 if unknown. That process will be sent SIGTERM, so when in doubt return -1. Fill `c->start` and check it with `client_alive()`, as the pid may have been reused.
 
 Helpers for strings, JSON and files are in `src/llm-sessions.h`. SQLite: open with `mode=ro`, as in `opencode.c`. Several files per session: `copilot.c`.

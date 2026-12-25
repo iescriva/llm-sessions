@@ -81,9 +81,16 @@ void argv_free(char **v)
 	free(v);
 }
 
-char **launch_cmd(const tool *t, const session *s, const char *args)
+/* msg: what to say first, or empty */
+char **launch_cmd(const tool *t, const session *s, const char *args, const char *msg)
 {
-	return join(t->resume(s), split_args(args));
+	char **v = join(t->resume(s), split_args(args));
+	if (!*msg) return v;
+	if (!t->message) return join(v, argv_new("--", msg, NULL));  /* -- in case it starts with a dash */
+	char *o = xasprintf("%s%s", t->message, msg);
+	v = join(v, argv_new(o, NULL));
+	free(o);
+	return v;
 }
 
 /* 1 running, 0 ended, -1 can't tell (no /proc, as on macOS) */

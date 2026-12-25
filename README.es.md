@@ -45,6 +45,7 @@ Una sesión nueva abre un formulario con:
 
 - **Directorio:** `Tab` lo completa, y se crea si hace falta.
 - **Cliente:** los que tengas instalados, con su número.
+- **Mensaje:** el primero del chat, que se envía al abrirlo; vacío, solo lo abre.
 - **Argumentos:** solo para esa sesión.
 - **Abrir en:** una ventana, este terminal, o tmux o screen en este terminal.
 

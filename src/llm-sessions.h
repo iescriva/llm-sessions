@@ -53,13 +53,14 @@ typedef struct place {
 } place;
 
 /* One per CLI, in its own file in tools/, which ends in REGISTER_TOOL. It is used if its store exists and its program, called as name, is in PATH.
-   Only order, home_var and find_open may be left out.
+   Only order, home_var, message and find_open may be left out.
    delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
 typedef struct tool {
 	const char *name, *title;     /* its program, and what people call it */
 	int order;                    /* place among the others in menus */
 	const char *home_var, *home;  /* its data directory: $home_var (may be NULL) if set, else ~/home */
 	const char *store;            /* where its sessions are, in that directory */
+	const char *message;          /* option for the first message of a chat, as "--prompt="; NULL if it goes last, on its own */
 	void (*scan)(sessions *out);
 	int (*delete)(const session *s, char *err, size_t errlen);
 	char **(*resume)(const session *s);
@@ -126,7 +127,7 @@ int name_set(const session *s, const char *name, char *err, size_t errlen);
 
 /* launch.c */
 void argv_free(char **v);
-char **launch_cmd(const tool *t, const session *s, const char *args);
+char **launch_cmd(const tool *t, const session *s, const char *args, const char *msg);
 int client_alive(const client *c);
 int client_close(const client *c);
 size_t launch_places(const place **out);

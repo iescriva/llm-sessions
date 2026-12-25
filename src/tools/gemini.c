@@ -131,4 +131,4 @@ static int delete(const session *s, char *err, size_t errlen)
 static char **resume(const session *s) { return argv_new("gemini", s ? "--resume" : NULL, s ? s->id : NULL, NULL); }
 
 REGISTER_TOOL(gemini, .title = "Gemini CLI", .order = 30,
-	.home_var = "GEMINI_CLI_HOME", .home = "", .store = ".gemini/tmp")
+	.home_var = "GEMINI_CLI_HOME", .home = "", .store = ".gemini/tmp", .message = "--prompt-interactive=")

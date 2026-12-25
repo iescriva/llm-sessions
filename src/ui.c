@@ -718,11 +718,11 @@ static int may_open(const session *s)
 }
 
 /* open s, or a new session if NULL, in p (NULL: the default place); returns the command if it is to run in this terminal */
-static char **launch(const tool *t, const session *s, const char *cwd, const char *with, const place *p)
+static char **launch(const tool *t, const session *s, const char *cwd, const char *with, const char *msg, const place *p)
 {
 	if (!is_dir(cwd)) { say(_("The session's directory no longer exists: {d}"), cwd, NULL); return NULL; }
 	if (s && !may_open(s)) return NULL;
-	char err[256] = "", **cmd = launch_cmd(t, s, with);
+	char err[256] = "", **cmd = launch_cmd(t, s, with, msg);
 	if (!p) launch_places(&p);
 	if (p->here) return place_cmd(p, t->name, cmd);
 	int r = launch_window(p, t->name, cmd, cwd, err, sizeof err);
@@ -908,20 +908,25 @@ static void complete(edit *e, char *note, size_t len)
 }
 
 /* the form for a new session */
-enum { F_DIR, F_TOOL, F_ARGS, F_PLACE, F_COUNT };
+enum { F_DIR, F_TOOL, F_MSG, F_ARGS, F_PLACE, F_COUNT };
 typedef struct {
-	edit dir, args;
+	edit dir, msg, args;
 	const place *places;
 	int nplaces, place, tool, field, editing;
 	char note[1024];  /* shown instead of the keys, until the next one */
 } form;
 
-static void draw_form(const form *f)
+static edit *form_text(form *f)  /* what is typed in the current field, NULL if nothing is */
 {
-	const char *labels[F_COUNT] = { _("Directory:"), _("Client:"), _("Arguments:"), _("Open in:") };
+	return f->field == F_DIR ? &f->dir : f->field == F_MSG ? &f->msg : f->field == F_ARGS ? &f->args : NULL;
+}
+
+static void draw_form(form *f)
+{
+	const char *labels[F_COUNT] = { _("Directory:"), _("Client:"), _("Message:"), _("Arguments:"), _("Open in:") };
 	const char *keys = f->note[0] ? f->note
 		: f->editing ? (f->field == F_DIR ? _("Tab complete · Enter done · Esc undo") : _("Enter done · Esc undo"))
-		: f->field == F_DIR || f->field == F_ARGS ? _("↑↓ Tab move · Enter edit · Esc cancel")
+		: form_text(f) ? _("↑↓ Tab move · Enter edit · Esc cancel")
 		: _("↑↓ Tab move · ←→ change · Enter open · Esc cancel");
 	int w = COLS - 4 < 76 ? COLS - 4 : 76, lw = 0, y, x, cy = 0, cx = 0;
 	draw_list();
@@ -934,8 +939,8 @@ static void draw_form(const form *f)
 		attr_t a = i == f->field ? A_REVERSE : 0;
 		put_in(row, x, w, labels[i], i == f->field ? A_BOLD : 0, 0);
 		if (vw < 2) continue;
-		if (i == F_DIR || i == F_ARGS) {
-			int c = put_edit(row, vx, vw, i == F_DIR ? &f->dir : &f->args, i == f->field && f->editing ? A_UNDERLINE : a);
+		if (i == F_DIR || i == F_MSG || i == F_ARGS) {
+			int c = put_edit(row, vx, vw, i == F_DIR ? &f->dir : i == F_MSG ? &f->msg : &f->args, i == f->field && f->editing ? A_UNDERLINE : a);
 			if (i == f->field) { cy = row; cx = c; }
 			continue;
 		}
@@ -991,6 +996,7 @@ static char **new_session(int ask, char **cwd)
 	for (size_t i = 0; i < ntools; i++) if (!strcmp(want, tools[i]->name)) f.tool = (int)i;
 	if (pos >= nrows) ask = 1;
 	edit_set(&f.dir, ask ? start_dir : groups[rows[pos].g].cwd);
+	edit_set(&f.msg, "");
 	edit_set(&f.args, args);
 	if (ask) { f.field = F_DIR; f.editing = 1; before = f.dir; }
 	for (;;) {
@@ -999,10 +1005,10 @@ static char **new_session(int ask, char **cwd)
 		int r = get_wch(&k), fn = r == KEY_CODE_YES, go = 0;
 		if (r == ERR) continue;
 		f.note[0] = 0;
-		int enter = fn ? k == KEY_ENTER : k == L'\n' || k == L'\r', text = f.field == F_DIR || f.field == F_ARGS;
+		int enter = fn ? k == KEY_ENTER : k == L'\n' || k == L'\r';
+		edit *e = form_text(&f);
 		if (f.editing) {
-			edit *e = f.field == F_DIR ? &f.dir : &f.args;
-			if (enter) { f.editing = 0; f.field++; }
+			if (enter) { f.editing = 0; f.field = f.field == F_MSG ? F_PLACE : f.field + 1; }  /* from there Enter opens */
 			else if (!fn && k == KEY_ESC) { *e = before; f.editing = 0; }
 			else if (!fn && k == L'\t') { if (f.field == F_DIR) complete(e, f.note, sizeof f.note); }
 			else edit_key(e, fn, k);
@@ -1010,7 +1016,7 @@ static char **new_session(int ask, char **cwd)
 		}
 		int side = (fn && k == KEY_RIGHT) || (!fn && k == L'l') ? 1 : (fn && k == KEY_LEFT) || (!fn && k == L'h') ? -1 : 0;
 		if (!fn && (k == KEY_ESC || k == L'q')) { curs_set(0); return NULL; }
-		if (enter && text) { f.editing = 1; before = f.field == F_DIR ? f.dir : f.args; }
+		if (enter && e) { f.editing = 1; before = *e; }
 		else if (enter) go = 1;
 		else if (!fn && k >= L'1' && k < (wint_t)(L'1' + ntools)) { f.tool = k - L'1'; go = 1; }
 		else if (fn ? k == KEY_DOWN : k == L'\t' || k == L'j') f.field = (f.field + 1) % F_COUNT;
@@ -1022,8 +1028,8 @@ static char **new_session(int ask, char **cwd)
 		curs_set(0);
 		const place *p = &f.places[f.place];
 		set_str(&last, p->label);
-		char *with = edit_text(&f.args), **cmd = launch(tools[f.tool], NULL, d, with, p);
-		free(with);
+		char *with = edit_text(&f.args), *msg = edit_text(&f.msg), **cmd = launch(tools[f.tool], NULL, d, with, msg, p);
+		free(with); free(msg);
 		if (cmd) *cwd = d;
 		else free(d);
 		return cmd;
@@ -1106,7 +1112,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 		else if (((fn && k == KEY_RIGHT) || (!fn && (k == 'l' || k == ' '))) && cur->dir) toggle(cur->g, !fn && k == ' ' ? -1 : 1);
 		else if ((fn && k == KEY_ENTER) || (!fn && (k == '\n' || k == '\r'))) {
 			if (cur->dir) toggle(cur->g, -1);
-			else if ((cmd = launch(cur->s->tool, cur->s, cur->s->cwd, args, NULL))) *cwd = xstrdup(cur->s->cwd);
+			else if ((cmd = launch(cur->s->tool, cur->s, cur->s->cwd, args, "", NULL))) *cwd = xstrdup(cur->s->cwd);
 		}
 		else if ((fn && k == KEY_LEFT) || (!fn && k == 'h')) {
 			if (cur->dir) toggle(cur->g, 0);

@@ -115,4 +115,4 @@ static int delete(const session *s, char *err, size_t errlen)
 static char **resume(const session *s) { return argv_new("agy", s ? "--conversation" : NULL, s ? s->id : NULL, NULL); }
 
 REGISTER_TOOL(agy, .title = "Antigravity", .order = 40,
-	.home = ".gemini/antigravity-cli", .store = "conversation_summaries.db")
+	.home = ".gemini/antigravity-cli", .store = "conversation_summaries.db", .message = "--prompt-interactive=")

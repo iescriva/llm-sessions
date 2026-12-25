@@ -45,6 +45,7 @@ A new session opens a form with:
 
 - **Directory:** `Tab` completes it, and it is created if needed.
 - **Client:** the ones installed, with their numbers.
+- **Message:** the first one of the chat, sent as it opens; empty, it just opens.
 - **Arguments:** for this session only.
 - **Open in:** a window, this terminal, or tmux or screen in this terminal.
 
