@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Lista las sesiones de los clientes de LLM de terminal que encuentra (Claude Code, Codex, Gemini CLI, Antigravity `agy`, opencode, Copilot CLI), agrupadas por directorio en una lista plegable, y permite retomarlas, borrarlas o empezar otras nuevas.
+Lista las sesiones de los clientes de LLM de terminal que encuentra (Claude Code, Codex, Gemini CLI, Antigravity `agy`, opencode, Copilot CLI), agrupadas por directorio en una lista plegable, y permite retomarlas, ocultarlas, borrarlas o empezar otras nuevas.
 
 Un cliente solo aparece si su programa (`claude`, `codex`, `gemini`, `agy`, `opencode`, `copilot`) está en tu `PATH`, porque es el que retoma sus sesiones. Si falta alguno (por ejemplo `copilot` instalado con `npm --prefix ~/.local`), añade su carpeta al `PATH`.
 
@@ -27,7 +27,7 @@ Teclas:
 - `N`: lo mismo, escribiendo antes el directorio.
 - `F2` o `e`: renombrar una sesión. El nombre lo guarda `llm-sessions` (`~/.local/share/llm-sessions/names.json`), así que el propio cliente no lo muestra; déjalo vacío para volver al original.
 - `i`: información de una sesión (nombres, id, actividad, estado, primer y último mensaje) o de un directorio (sesiones por cliente, abiertas, tamaño, fechas).
-- `d`: borrar u ocultar una sesión, o todas las de un directorio; `Esc` cancela. Ocultar solo la quita de esta lista: no se borra nada, y con `d` entre las ocultas se vuelve a mostrar. Con Claude Code en Linux, las abiertas se cierran antes.
+- `d`: borrar u ocultar una sesión, o todas las de un directorio; `Esc` cancela. Ocultar solo la quita de esta lista: no se borra nada, y con `d` entre las ocultas se vuelve a mostrar. El cursor empieza en Ocultar, salvo con Codex, `agy` y opencode, que borran con su propia orden: ahí empieza en Borrar, así que `d` y `Enter` borra. Para borrar hace falta Codex 0.140.0 o `agy` 1.5.19, o posterior. Con Claude Code en Linux, las abiertas se cierran antes.
 - `x`: cerrar una sesión abierta en otra ventana (Claude Code en Linux).
 - `/`: filtrar; `Esc`: quitar el filtro.
 - `t`: cambiar la herramienta que se muestra; la última son las sesiones ocultas, si hay.
