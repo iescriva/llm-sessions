@@ -72,7 +72,7 @@ typedef struct tool {
 	const char *home_var, *home;  /* its data directory: $home_var (may be NULL) if set, else ~/home */
 	const char *store;            /* where its sessions are, in that directory */
 	const char *message;          /* option for the first message of a chat, as "--prompt="; NULL if it goes last, on its own */
-	int own_delete;               /* 1 if delete runs a command of the client: d starts on Delete, not on Hide */
+	int own_delete;               /* 1 if delete runs a command of the client: d starts on Delete, not on Hide, until told otherwise */
 	const older *older;           /* oldest first, ending in {0}; the client is only asked its version if there are any */
 	void (*scan)(sessions *out);
 	int (*delete)(const session *s, char *err, size_t errlen);
@@ -141,6 +141,8 @@ int name_set(const session *s, const char *name, char *err, size_t errlen);
 int hidden_set(session *const *v, size_t n, int on, char *err, size_t errlen);
 int hidden_any(void);
 void names_forget(session *s);
+int delete_first(const tool *t);
+int delete_first_set(session *const *v, size_t n, int on, char *err, size_t errlen);
 
 /* launch.c */
 void argv_free(char **v);

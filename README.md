@@ -27,7 +27,7 @@ Keys:
 - `N`: the same, typing the directory first.
 - `F2` or `e`: rename a session. The name is kept by `llm-sessions` (`~/.local/share/llm-sessions/names.json`), so the client itself does not show it; leave it empty to go back to the original.
 - `i`: information about a session (names, id, activity, state, first and last prompt) or a directory (sessions per client, open ones, size, dates).
-- `d`: delete or hide a session, or every session of a directory; `Esc` cancels. Hiding only takes it out of this list: nothing is deleted, and `d` among the hidden ones shows it again. The cursor starts on Hide, except with Codex, `agy` and opencode, which delete with their own command: there it starts on Delete, so `d` and `Enter` delete. Deleting needs Codex 0.140.0 or `agy` 1.5.19, or later. With Claude Code on Linux, open ones are closed first.
+- `d`: delete or hide a session, or every session of a directory; `Esc` cancels. Hiding only takes it out of this list: nothing is deleted, and `d` among the hidden ones shows it again. The cursor starts on Hide, except with Codex, `agy` and opencode, which delete with their own command: there it starts on Delete, so `d` and `Enter` delete. `Space` marks the box to start on what you choose from then on, for that tool. Deleting needs Codex 0.140.0 or `agy` 1.5.19, or later. With Claude Code on Linux, open ones are closed first.
 - `x`: close a session open in another window (Claude Code on Linux).
 - `/`: filter; `Esc`: clear the filter.
 - `t`: change the tool shown; the last one is the hidden sessions, if there are any.

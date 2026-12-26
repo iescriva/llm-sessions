@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /* What only we know of the sessions: names given with F2 (names.json, { tool: { id: name } }) and the hidden ones
-   (hidden.json, { tool: { id: true } }). The clients' own data is not touched. */
+   (hidden.json, { tool: { id: true } }). Also what d starts on, if chosen (prefs.json, { tool: { "delete_first": bool } }). The clients' own data is not touched. */
 #include "llm-sessions.h"
 
 #include <errno.h>
@@ -38,7 +38,7 @@ static int save(const char *file, json_t *o, char *err, size_t errlen)
 	return rc;
 }
 
-static const char names[] = "names.json", hidden[] = "hidden.json";
+static const char names[] = "names.json", hidden[] = "hidden.json", prefs[] = "prefs.json";
 
 void names_apply(sessions *ss)
 {
@@ -131,4 +131,27 @@ void names_prune(const sessions *ss)
 {
 	prune(names, ss);
 	prune(hidden, ss);
+}
+
+int delete_first(const tool *t)
+{
+	char err[256];
+	json_t *o = load(prefs, err, sizeof err), *v = json_object_get(json_object_get(o, t->name), "delete_first");
+	int r = json_is_boolean(v) ? json_is_true(v) : t->own_delete;
+	json_decref(o);
+	return r;
+}
+
+/* for the tools of the n sessions in v */
+int delete_first_set(session *const *v, size_t n, int on, char *err, size_t errlen)
+{
+	json_t *o = load(prefs, err, errlen);
+	for (size_t i = 0; o && i < n; i++) {
+		json_t *t = json_object_get(o, v[i]->tool->name);
+		if (!json_is_object(t)) json_object_set_new(o, v[i]->tool->name, t = json_object());
+		json_object_set_new(t, "delete_first", json_boolean(on));
+	}
+	int rc = o ? save(prefs, o, err, errlen) : -1;
+	json_decref(o);
+	return rc;
 }

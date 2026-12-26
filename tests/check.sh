@@ -78,7 +78,19 @@ if has "Claude Code"; then
 	keys j j d "$left" "$cr" q >/dev/null
 	ok "d, left, Enter: deleted, and only that one" here "$P/typed.jsonl"
 	ok "d, left, Enter: gone" gone "$P/typed2.jsonl"
-	keys j d "$cr" q >/dev/null
+	# space: what is chosen is where d starts from then on, only for that tool
+	R=$HOME/.local/share/llm-sessions/prefs.json
+	cp "$P/typed.jsonl" "$P/typed3.jsonl"; touch -t 201901010000 "$P/typed3.jsonl"
+	keys j j d ' ' "$esc" q >/dev/null; ok "marked, Esc: not kept" gone "$R"
+	keys j j d ' ' ' ' "$left" "$esc" q >/dev/null; ok "marked and unmarked: not kept" gone "$R"
+	keys j j d ' ' "$left" "$cr" q >/dev/null
+	ok "marked, deleted: kept for claude" [ "$(tr -d ' \n' < "$R")" = '{"claude":{"delete_first":true}}' ]
+	ok "marked, deleted: gone" gone "$P/typed3.jsonl"
+	cp "$P/typed.jsonl" "$P/typed3.jsonl"; touch -t 201901010000 "$P/typed3.jsonl"
+	keys j j d "$cr" q >/dev/null; ok "then d, Enter deletes" gone "$P/typed3.jsonl"
+	keys j d ' ' "$left" "$cr" q >/dev/null
+	ok "marked, hidden: back to Hide" [ "$(tr -d ' \n' < "$R")" = '{"claude":{"delete_first":false}}' ]
+	ok "marked, hidden: not deleted" here "$P/typed.jsonl"
 	ok "-d deletes a hidden one" run -d typed --yes >/dev/null
 	ok "deleted: no longer noted as hidden" no grep -q typed "$H"
 

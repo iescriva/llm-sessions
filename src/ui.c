@@ -491,13 +491,15 @@ static int draw_box(const char *title, int w, int h, int *y, int *x)
 
 static int max(int a, int b) { return a > b ? a : b; }
 
-/* a text and nopts buttons, sel being the chosen one, with hint (or NULL) under them; without room, only what is before a blank line, or on the bottom row */
+/* a text and nopts buttons, sel being the chosen one, with hint (or NULL; one or two lines, the first a checkbox) under them; without room, only what is before a blank line, or on the bottom row */
 static void draw_message(const char *title, const char *text, const char *const *opts, int nopts, int sel, const char *hint)
 {
 	int buttons = nopts ? 3 * (nopts - 1) : 0;
 	for (int i = 0; i < nopts; i++) buttons += cells(opts[i]) + 4;
-	int below = nopts ? hint ? 4 : 2 : 0;
-	int limit = COLS - 4 < 64 ? COLS - 4 : 64, w = max(max(cells(title) + 2, buttons), hint ? cells(hint) : 0), y, x, n = 0;
+	const char *second = hint ? strchr(hint, '\n') : NULL;
+	char *first = hint ? strndup(hint, second ? (size_t)(second - hint) : strlen(hint)) : NULL;
+	int below = nopts ? hint ? second ? 5 : 4 : 2 : 0;
+	int limit = COLS - 4 < 64 ? COLS - 4 : 64, w = max(max(cells(title) + 2, buttons), max(first ? cells(first) : 0, second ? cells(second + 1) : 0)), y, x, n = 0;
 	char *t = xstrdup(text), *rest = strstr(t, "\n\n");
 	draw_list();
 	char **lines = limit >= max(12, w) ? wrap(t, limit) : NULL;
@@ -511,7 +513,8 @@ static void draw_message(const char *title, const char *text, const char *const 
 	for (; lines && lines[n]; n++) w = max(w, cells(lines[n]));
 	if (lines && draw_box(title, w, n + below, &y, &x)) {
 		for (int i = 0; i < n; i++) put_in(y + i, x, w, lines[i], 0, 0);
-		if (hint) put_in(y + n + 3, x, w, hint, 0, 0);
+		if (first) put_in(y + n + 3, x, w, first, 0, 0);
+		if (second) put_in(y + n + 4, x, w, second + 1, 0, 0);
 		x += (w - buttons) / 2;
 		for (int i = 0; i < nopts; i++) {
 			char *o = xasprintf("[ %s ]", opts[i]);
@@ -520,7 +523,7 @@ static void draw_message(const char *title, const char *text, const char *const 
 			free(o);
 		}
 	} else {
-		char *b = xstrdup("");
+		char *b = second ? xasprintf(" %.3s", first) : xstrdup("");  /* "[x]" */
 		for (int i = 0; i < nopts; i++) {
 			char *more = xasprintf(i == sel ? "%s [%s]" : "%s  %s ", b, opts[i]);
 			free(b);
@@ -533,7 +536,7 @@ static void draw_message(const char *title, const char *text, const char *const 
 		free(b);
 	}
 	argv_free(lines);
-	free(t);
+	free(t); free(first);
 	refresh();
 }
 
@@ -549,11 +552,13 @@ static int one_of(const char *base, const char *local, wint_t c)
 /* TRANSLATORS: the keys for yes, both cases */
 int is_yes(wint_t c) { return one_of("yY", _("yY"), c); }
 
-/* The option chosen, starting on sel, or cancel for n and Esc; y is the first one */
-static int choose(const char *title, const char *text, const char *const *opts, int n, int sel, int cancel, const char *hint)
+/* The option chosen, starting on sel, or cancel for n and Esc; y is the first one. If box is not NULL, space (un)marks it. */
+static int choose(const char *title, const char *text, const char *const *opts, int n, int sel, int cancel, const char *hint, const char *box, int *marked)
 {
 	for (;;) {
-		draw_message(title, text, opts, n, sel, hint);
+		char *h = box ? xasprintf("[%c] %s\n%s", *marked ? 'x' : ' ', box, hint) : NULL;
+		draw_message(title, text, opts, n, sel, h ? h : hint);
+		free(h);
 		wint_t k;
 		int r = get_key(&k), fn = r == KEY_CODE_YES;
 		if (r == ERR) continue;
@@ -561,6 +566,7 @@ static int choose(const char *title, const char *text, const char *const *opts, 
 		if (fn ? k == KEY_RIGHT || k == KEY_DOWN : k == L'\t') sel = (sel + 1) % n;
 		if (fn && (k == KEY_LEFT || k == KEY_UP || k == KEY_BTAB)) sel = (sel + n - 1) % n;
 		if (fn) continue;
+		if (box && k == L' ') *marked = !*marked;
 		if (is_yes(k)) return 0;
 		/* TRANSLATORS: the keys for no, both cases */
 		if (k == KEY_ESC || k == L'q' || one_of("nN", _("nN"), k)) return cancel;
@@ -570,7 +576,7 @@ static int choose(const char *title, const char *text, const char *const *opts, 
 /* starts on No, so a stray Enter does nothing */
 static int confirm(const char *title, const char *text)
 {
-	return choose(title, text, (const char *[]){ _("Yes"), _("No") }, 2, 1, 1, NULL) == 0;
+	return choose(title, text, (const char *[]){ _("Yes"), _("No") }, 2, 1, 1, NULL, NULL, NULL) == 0;
 }
 
 static int find_open(const session *s, client *c) { return s->tool->find_open ? s->tool->find_open(s, c) : -1; }
@@ -721,7 +727,7 @@ static void ask_delete(void)
 	int own = !show_hidden;
 	for (size_t i = 0; i < n; i++) {
 		client c;
-		own &= ss[i]->tool->own_delete;
+		own = own && delete_first(ss[i]->tool);
 		if (find_open(ss[i], &c) == 1) { nopen++; busy += c.busy; }
 	}
 	for (int i = 0; i < 2; i++) {
@@ -739,11 +745,25 @@ static void ask_delete(void)
 		free(what); free(q);
 		q = more;
 	}
-	/* starts on what can be undone, unless their clients do the deleting */
-	int c = choose(_("Delete"), q, (const char *[]){ _("Delete"), show_hidden ? _("Show") : _("Hide") }, 2, !own, -1, _("←→ change · Enter accept · Esc cancel"));
-	free(q);
+	/* starts on what can be undone, unless their clients do the deleting or it was chosen so */
+	char *names = xstrdup(""), prefs_err[256] = "";
+	for (size_t i = 0; i < ntools; i++) {
+		size_t j = 0;
+		while (j < n && ss[j]->tool != tools[i]) j++;
+		if (j == n) continue;
+		char *more = xasprintf("%s%s%s", names, *names ? ", " : "", tools[i]->title);
+		free(names);
+		names = more;
+	}
+	char *text = fmt(_("Space: remember the choice for {tools}"), "tools", names, NULL), *box = shorten(text, COLS - 8 < 60 ? COLS - 8 : 60);
+	int marked = 0;
+	int c = choose(_("Delete"), q, (const char *[]){ _("Delete"), show_hidden ? _("Show") : _("Hide") }, 2, !own, -1, _("←→ change · Enter accept · Esc cancel"),
+		show_hidden ? NULL : box, &marked);
+	free(q); free(names); free(text); free(box);
+	if (c >= 0 && marked) delete_first_set(ss, n, c == 0, prefs_err, sizeof prefs_err);
 	if (c) {
 		if (c > 0) { hide(ss, n, !show_hidden); after(); }
+		if (prefs_err[0]) snprintf(msg, sizeof msg, " %s", prefs_err);
 		free(ss);
 		return;
 	}
@@ -768,6 +788,7 @@ static void ask_delete(void)
 	else if (n == 1) snprintf(msg, sizeof msg, "%s", error);
 	else snprintf(msg, sizeof msg, "%s · %s ·%s", m, bad, error);
 	free(m); free(bad); free(error);
+	if (prefs_err[0]) snprintf(msg, sizeof msg, " %s", prefs_err);
 	after();
 }
 

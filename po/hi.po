@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 11:46+0100\n"
+"POT-Creation-Date: 2026-12-26 11:59+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -43,25 +43,25 @@ msgstr ""
 "यह मुक्त सॉफ़्टवेयर है: आप इसे बदलने और पुनर्वितरित करने के लिए स्वतंत्र हैं।\n"
 "कानून द्वारा अनुमत सीमा तक कोई वारंटी नहीं है।\n"
 
-#: src/main.c:64 src/ui.c:732
+#: src/main.c:64 src/ui.c:738
 msgid "Open in another window, will be closed: {n}"
 msgstr "दूसरी विंडो में खुले, बंद किए जाएँगे: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:68 src/ui.c:550
+#: src/main.c:68 src/ui.c:553
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:68 src/ui.c:566
+#: src/main.c:68 src/ui.c:572
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:69 src/ui.c:718
+#: src/main.c:69 src/ui.c:724
 msgid "Delete this session and its data?"
 msgstr "यह सत्र और इसका डेटा हटाएँ?"
 
-#: src/main.c:76 src/ui.c:755 src/ui.c:853
+#: src/main.c:76 src/ui.c:775 src/ui.c:874
 msgid "It did not close"
 msgstr "यह बंद नहीं हुआ"
 
@@ -205,7 +205,7 @@ msgstr "तर्क: {a}"
 msgid "filter: {f}"
 msgstr "फ़िल्टर: {f}"
 
-#: src/ui.c:321 src/ui.c:621
+#: src/ui.c:321 src/ui.c:627
 msgid "msgs"
 msgstr "संदेश"
 
@@ -217,275 +217,279 @@ msgstr "अंतिम"
 msgid "Arguments for the tool: "
 msgstr "टूल के लिए तर्क: "
 
-#: src/ui.c:573
+#: src/ui.c:579
 msgid "Yes"
 msgstr "हाँ"
 
-#: src/ui.c:573
+#: src/ui.c:579
 msgid "No"
 msgstr "नहीं"
 
-#: src/ui.c:616
+#: src/ui.c:622
 msgid "not open"
 msgstr "खुला नहीं"
 
-#: src/ui.c:616
+#: src/ui.c:622
 msgid "open, working"
 msgstr "खुला, काम कर रहा है"
 
-#: src/ui.c:616
+#: src/ui.c:622
 msgid "open"
 msgstr "खुला"
 
-#: src/ui.c:619 src/ui.c:871 src/ui.c:872
+#: src/ui.c:625 src/ui.c:892 src/ui.c:893
 msgid "Name:"
 msgstr "नाम:"
 
-#: src/ui.c:619
+#: src/ui.c:625
 msgid "Original:"
 msgstr "मूल:"
 
-#: src/ui.c:619 src/ui.c:1027
+#: src/ui.c:625 src/ui.c:1048
 msgid "Client:"
 msgstr "क्लाइंट:"
 
-#: src/ui.c:619 src/ui.c:653 src/ui.c:1027
+#: src/ui.c:625 src/ui.c:659 src/ui.c:1048
 msgid "Directory:"
 msgstr "निर्देशिका:"
 
-#: src/ui.c:619
+#: src/ui.c:625
 msgid "Id:"
 msgstr "Id:"
 
-#: src/ui.c:619 src/ui.c:653
+#: src/ui.c:625 src/ui.c:659
 msgid "Activity:"
 msgstr "गतिविधि:"
 
-#: src/ui.c:619
+#: src/ui.c:625
 msgid "State:"
 msgstr "स्थिति:"
 
-#: src/ui.c:619
+#: src/ui.c:625
 msgid "First:"
 msgstr "पहला:"
 
-#: src/ui.c:619
+#: src/ui.c:625
 msgid "Last:"
 msgstr "अंतिम:"
 
-#: src/ui.c:621
+#: src/ui.c:627
 msgid " (ACTIVE <2 min ago)"
 msgstr " (सक्रिय, <2 मिनट पहले)"
 
-#: src/ui.c:653
+#: src/ui.c:659
 msgid "Sessions:"
 msgstr "सत्र:"
 
-#: src/ui.c:653
+#: src/ui.c:659
 msgid "Open:"
 msgstr "खुले:"
 
-#: src/ui.c:653
+#: src/ui.c:659
 msgid "Size:"
 msgstr "आकार:"
 
-#: src/ui.c:654
+#: src/ui.c:660
 msgid " (no longer exists)"
 msgstr " (अब मौजूद नहीं)"
 
-#: src/ui.c:681
+#: src/ui.c:687
 msgid "Hidden: {n} (press t to see them)"
 msgstr "छिपाए गए: {n} (देखने के लिए t दबाएँ)"
 
-#: src/ui.c:681
+#: src/ui.c:687
 msgid "Shown again: {n}"
 msgstr "फिर से दिखाए गए: {n}"
 
-#: src/ui.c:708
+#: src/ui.c:714
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} सक्रिय"
 msgstr[1] ", {n} सक्रिय"
 
-#: src/ui.c:710
+#: src/ui.c:716
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d} का {n} फ़िल्टर किया गया सत्र{w}"
 msgstr[1] "{d} के {n} फ़िल्टर किए गए सत्र{w}"
 
-#: src/ui.c:711
+#: src/ui.c:717
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d} का {n} सत्र{w}"
 msgstr[1] "{d} के {n} सत्र{w}"
 
-#: src/ui.c:713
+#: src/ui.c:719
 msgid "Delete {what} and its data?"
 msgstr "{what} और उसका डेटा हटाएँ?"
 
-#: src/ui.c:732
+#: src/ui.c:738
 msgid "WORKING, will be cut off: {n}"
 msgstr "काम कर रहे हैं, बीच में रुक जाएँगे: {n}"
 
-#: src/ui.c:743 src/ui.c:750
+#: src/ui.c:758
+msgid "Space: remember the choice for {tools}"
+msgstr "स्पेस: {tools} के लिए चुनाव याद रखें"
+
+#: src/ui.c:760 src/ui.c:770
 msgid "Delete"
 msgstr "हटाएँ"
 
-#: src/ui.c:743
+#: src/ui.c:760
 msgid "Show"
 msgstr "दिखाएँ"
 
-#: src/ui.c:743
+#: src/ui.c:760
 msgid "Hide"
 msgstr "छिपाएँ"
 
-#: src/ui.c:743
+#: src/ui.c:760
 msgid "←→ change · Enter accept · Esc cancel"
 msgstr "←→ बदलें · Enter स्वीकारें · Esc रद्द"
 
-#: src/ui.c:750 src/ui.c:852
+#: src/ui.c:770 src/ui.c:873
 msgid "Closing it…"
 msgstr "बंद किया जा रहा है…"
 
-#: src/ui.c:761
+#: src/ui.c:781
 msgid " Error in {id}: {e}"
 msgstr " {id} में त्रुटि: {e}"
 
-#: src/ui.c:764
+#: src/ui.c:784
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " {n} हटाया गया"
 msgstr[1] " {n} हटाए गए"
 
-#: src/ui.c:766
+#: src/ui.c:786
 msgid "Not deleted: {n}"
 msgstr "नहीं हटाए गए: {n}"
 
-#: src/ui.c:807 src/ui.c:809 src/ui.c:816
+#: src/ui.c:828 src/ui.c:830 src/ui.c:837
 msgid "Session already open"
 msgstr "सत्र पहले से खुला है"
 
-#: src/ui.c:807
+#: src/ui.c:828
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "यह काम कर रहा है और बीच में रुक जाएगा। इसे बंद करके यहाँ लाएँ?"
 
-#: src/ui.c:808
+#: src/ui.c:829
 msgid "This session is already open. Close it and bring it here?"
 msgstr "यह सत्र पहले से खुला है। इसे बंद करके यहाँ लाएँ?"
 
-#: src/ui.c:809
+#: src/ui.c:830
 msgid "Closing the other one…"
 msgstr "दूसरे को बंद किया जा रहा है…"
 
-#: src/ui.c:810
+#: src/ui.c:831
 msgid "It did not close, so nothing was opened"
 msgstr "वह बंद नहीं हुआ, इसलिए कुछ नहीं खोला गया"
 
-#: src/ui.c:816
+#: src/ui.c:837
 msgid "This session seems to be open already. Open it again?"
 msgstr "लगता है यह सत्र पहले से खुला है। फिर से खोलें?"
 
-#: src/ui.c:822
+#: src/ui.c:843
 msgid "The session's directory no longer exists: {d}"
 msgstr "सत्र की निर्देशिका अब मौजूद नहीं है: {d}"
 
-#: src/ui.c:829
+#: src/ui.c:850
 msgid "Could not open a window: {e}"
 msgstr "विंडो नहीं खुल सकी: {e}"
 
-#: src/ui.c:831
+#: src/ui.c:852
 msgid "Opened in a new window: {d}"
 msgstr "नई विंडो में खोला गया: {d}"
 
-#: src/ui.c:845
+#: src/ui.c:866
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "यहाँ से केवल Linux पर {tools} के सत्र बंद किए जा सकते हैं"
 
-#: src/ui.c:846
+#: src/ui.c:867
 msgid "This client does not tell whether a session is open"
 msgstr "यह क्लाइंट नहीं बताता कि सत्र खुला है या नहीं"
 
-#: src/ui.c:850
+#: src/ui.c:871
 msgid "This session is not open"
 msgstr "यह सत्र खुला नहीं है"
 
-#: src/ui.c:851 src/ui.c:852
+#: src/ui.c:872 src/ui.c:873
 msgid "Close session"
 msgstr "सत्र बंद करें"
 
-#: src/ui.c:851
+#: src/ui.c:872
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "यह काम कर रहा है और बीच में रुक जाएगा। बंद करें?"
 
-#: src/ui.c:851
+#: src/ui.c:872
 msgid "Close this session, open in another window?"
 msgstr "दूसरी विंडो में खुला यह सत्र बंद करें?"
 
-#: src/ui.c:853
+#: src/ui.c:874
 msgid "Session closed"
 msgstr "सत्र बंद हुआ"
 
-#: src/ui.c:868
+#: src/ui.c:889
 msgid "Rename session"
 msgstr "सत्र का नाम बदलें"
 
-#: src/ui.c:868
+#: src/ui.c:889
 msgid "Enter done · Esc undo"
 msgstr "Enter हो गया · Esc पूर्ववत"
 
-#: src/ui.c:887
+#: src/ui.c:908
 msgid "Could not save the name: {e}"
 msgstr "नाम सहेजा नहीं जा सका: {e}"
 
-#: src/ui.c:933 src/ui.c:934
+#: src/ui.c:954 src/ui.c:955
 msgid "Keys"
 msgstr "कुंजियाँ"
 
-#: src/ui.c:951
+#: src/ui.c:972
 msgid "Information"
 msgstr "जानकारी"
 
-#: src/ui.c:1002 src/ui.c:1078
+#: src/ui.c:1023 src/ui.c:1099
 msgid "no such directory"
 msgstr "ऐसी कोई निर्देशिका नहीं"
 
-#: src/ui.c:1027
+#: src/ui.c:1048
 msgid "Message:"
 msgstr "संदेश:"
 
-#: src/ui.c:1027
+#: src/ui.c:1048
 msgid "Arguments:"
 msgstr "तर्क:"
 
-#: src/ui.c:1027
+#: src/ui.c:1048
 msgid "Open in:"
 msgstr "यहाँ खोलें:"
 
-#: src/ui.c:1029
+#: src/ui.c:1050
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab पूरा करें · Enter हो गया · Esc पूर्ववत"
 
-#: src/ui.c:1029
+#: src/ui.c:1050
 msgid "Tab next · Enter done · Esc undo"
 msgstr "Tab अगला · Enter हो गया · Esc पूर्ववत"
 
-#: src/ui.c:1030
+#: src/ui.c:1051
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab चलें · Enter संपादित करें · Esc रद्द"
 
-#: src/ui.c:1031
+#: src/ui.c:1052
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab चलें · ←→ बदलें · Enter खोलें · Esc रद्द"
 
-#: src/ui.c:1035
+#: src/ui.c:1056
 msgid "New session"
 msgstr "नया सत्र"
 
-#: src/ui.c:1079
+#: src/ui.c:1100
 msgid "{d} does not exist. Create it?"
 msgstr "{d} मौजूद नहीं है। बनाएँ?"
 
-#: src/ui.c:1080
+#: src/ui.c:1101
 msgid "New directory"
 msgstr "नई निर्देशिका"
 
