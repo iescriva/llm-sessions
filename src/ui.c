@@ -35,6 +35,7 @@ static size_t nopened;
 static const char *tool_filter;  /* NULL = every tool */
 static int show_hidden;          /* only the hidden ones, of every tool */
 static size_t nshown;
+static int tool_width;           /* of the longest name in the list, to align the titles */
 static int sort_az;              /* directories by name instead of by latest activity */
 static char query[1024];
 static size_t pos, top;
@@ -72,12 +73,14 @@ static void scan_all(void)
 		if (!tool_filter || !strcmp(tool_filter, tools[i]->name)) tools[i]->scan(&all);
 	names_apply(&all);
 	nshown = 0;
+	tool_width = 0;
 	if (all.n) qsort(all.v, all.n, sizeof *all.v, by_mtime);
 	for (size_t i = 0; i < all.n; i++) {
 		session *s = all.v[i];
 		size_t g;
 		if (s->hidden != show_hidden) continue;
 		nshown++;
+		if ((int)strlen(s->tool->name) > tool_width) tool_width = strlen(s->tool->name);
 		for (g = 0; g < ngroups && strcmp(groups[g].cwd, s->cwd); g++) ;
 		if (g == ngroups) {
 			groups = xrealloc(groups, sizeof *groups * (ngroups + 1));
@@ -319,7 +322,7 @@ static void draw_list(void)
 		session *s = r->s;
 		int active = now - s->mtime < ACTIVE_SECS;
 		char size[16], *nm = oneline(s->name), *msgs = pad_right(_("msgs"), 4);
-		char *tag = ntools > 1 ? xasprintf("[%s] ", s->tool->name) : xstrdup("");
+		char *tag = ntools > 1 ? xasprintf("[%s]%*s ", s->tool->name, tool_width - (int)strlen(s->tool->name), "") : xstrdup("");
 		when(s->mtime, w, sizeof w);
 		human(s->size, size, sizeof size);
 		char *line = xasprintf("    %s %s  %4ld %s %5s  %s%s", active ? "●" : " ", w, s->msgs, msgs, size, tag, nm);

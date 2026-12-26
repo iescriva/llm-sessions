@@ -175,9 +175,15 @@ if has Antigravity; then
 		sqlite3 "$A/conversations/two.db" "insert into steps values (14);"
 		# the message it was started with is only in the conversation
 		echo '{"conversationId":"two","display":"second"}' > "$A/history.jsonl"
-		ok "-l agy: only agy" [ "$(run -l agy | cut -f1 | sort -u)" = agy ]
-	ok "-l agy,claude: both" [ "$(run -l agy,claude | cut -f1 | sort -u | tr '\n' ' ')" = "agy claude " ]
 	ok "agy: first message counted" [ "$(run -l | grep '^agy' | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
+		ok "-l agy: only agy" [ "$(run -l agy | cut -f1 | sort -u)" = agy ]
+	mkdir -p "$HOME/z"
+	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"aligned"}}\n' "$HOME/z" > "$HOME/.claude/projects/-w/zz.jsonl"
+	sqlite3 "$A/conversation_summaries.db" "insert into conversation_summaries values ('zz2', 'aligned', '', '[\"file://$HOME/z\"]', '2026-12-25 10:00:00+00:00', 0);"
+	(cd "$HOME/z" && TERM=linux "$top/tests/unit" --type "$bin" q > "$T/aligned")
+	ok "titles aligned: claude" grep -qF '[claude] aligned' "$T/aligned"
+	ok "titles aligned: agy" grep -qF '[agy]    aligned' "$T/aligned"
+	ok "-l agy,claude: both" [ "$(run -l agy,claude | cut -f1 | sort -u | tr '\n' ' ')" = "agy claude " ]
 	else echo "skipped: agy (no sqlite3 command)"; fi
 fi
 
