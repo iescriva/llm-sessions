@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:15+0100\n"
+"POT-Creation-Date: 2026-12-26 21:25+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Estonian\n"
@@ -43,42 +43,42 @@ msgstr ""
 "See on vaba tarkvara: võite seda muuta ja levitada.\n"
 "GARANTII PUUDUB seadusega lubatud ulatuses.\n"
 
-#: src/main.c:73 src/ui.c:741
+#: src/main.c:73 src/ui.c:744
 msgid "Open in another window, will be closed: {n}"
 msgstr "Avatud teises aknas, suletakse: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:77 src/ui.c:553
+#: src/main.c:77 src/ui.c:556
 msgid "yY"
 msgstr "jJ"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:77 src/ui.c:575
+#: src/main.c:77 src/ui.c:578
 msgid "nN"
 msgstr "eE"
 
 #. TRANSLATORS: the keys to hide a session instead of deleting it, both cases; not those for yes or no
-#: src/main.c:77 src/ui.c:556
+#: src/main.c:77 src/ui.c:559
 msgid "hH"
 msgstr "pP"
 
-#: src/main.c:78 src/ui.c:727
+#: src/main.c:78 src/ui.c:730
 msgid "Delete this session and its data?"
 msgstr "Kas kustutada see seanss ja selle andmed?"
 
-#: src/main.c:78 src/ui.c:582
+#: src/main.c:78 src/ui.c:585
 msgid "Yes"
 msgstr "Jah"
 
-#: src/main.c:78 src/ui.c:582
+#: src/main.c:78 src/ui.c:585
 msgid "No"
 msgstr "Ei"
 
-#: src/main.c:79 src/ui.c:763
+#: src/main.c:79 src/ui.c:766
 msgid "Hide"
 msgstr "Peida"
 
-#: src/main.c:89 src/ui.c:778 src/ui.c:877
+#: src/main.c:89 src/ui.c:781 src/ui.c:880
 msgid "It did not close"
 msgstr "See ei sulgunud"
 
@@ -152,12 +152,16 @@ msgid ""
 "ARGS are passed to the tool when resuming a session; press a in the list to "
 "change them.\n"
 msgstr ""
-"  -l, --list         näitab kõiki seansse tabeldusmärgiga eraldatult: tööriist,\n"
+"  -l, --list         näitab kõiki seansse tabeldusmärgiga eraldatult: "
+"tööriist,\n"
 "                     id, kataloog, sõnumid, suurus, kuupäev, pealkiri\n"
 "  -l json            sama JSON-massiivina, koos esimese ja viimase sõnumiga\n"
-"  -l hide            ainult peidetud, mis muidu jäetakse välja; või hide,json\n"
-"  -l TÖÖRIIST        ainult see: claude; kõike saab ühendada: hide,claude,agy,json\n"
-"  -d, --delete ID... kustutab seansse id, selle alguse või kataloogi (.) järgi; küsib enne\n"
+"  -l hide            ainult peidetud, mis muidu jäetakse välja; või "
+"hide,json\n"
+"  -l TÖÖRIIST        ainult see: claude; kõike saab ühendada: "
+"hide,claude,agy,json\n"
+"  -d, --delete ID... kustutab seansse id, selle alguse või kataloogi (.) "
+"järgi; küsib enne\n"
 "  --yes              koos valikuga --delete ei küsi; vajab täielikke id-sid\n"
 "  --hide ID...       jätab seansid loendist välja, midagi kustutamata\n"
 "  --show ID...       näitab neid taas\n"
@@ -186,7 +190,7 @@ msgstr ""
 msgid "Unknown format: {f} ({all})"
 msgstr "Tundmatu vorming: {f} ({all})"
 
-#: src/ui.c:241
+#: src/ui.c:244
 msgid ""
 "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
 "rename · i info · d delete · x close session · / filter · t tool · s sort · "
@@ -196,340 +200,342 @@ msgstr ""
 "nimeta ümber · i teave · d kustuta · x sulge seanss · / filtreeri · t "
 "tööriist · s sorteeri · a args · r laadi uuesti · Esc sulge kast · q välju"
 
-#: src/ui.c:249 src/ui.c:251
+#: src/ui.c:252 src/ui.c:254
 msgid "?/F1 keys"
 msgstr "?/F1 klahvid"
 
-#: src/ui.c:288 src/ui.c:308
+#: src/ui.c:291 src/ui.c:311
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} seanss"
 msgstr[1] "{n} seanssi"
 
-#: src/ui.c:288
+#: src/ui.c:291
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} kataloog"
 msgstr[1] "{n} kataloogi"
 
-#: src/ui.c:291
+#: src/ui.c:294
 msgid "tool: {t}"
 msgstr "tööriist: {t}"
 
-#: src/ui.c:291
+#: src/ui.c:294
 msgid "hidden"
 msgstr "peidetud"
 
-#: src/ui.c:292
+#: src/ui.c:295
 msgid "order: A–Z"
 msgstr "järjestus: A–Z"
 
-#: src/ui.c:292
+#: src/ui.c:295
 msgid "order: activity"
 msgstr "järjestus: tegevus"
 
-#: src/ui.c:293
+#: src/ui.c:296
 msgid "args: {a}"
 msgstr "args: {a}"
 
-#: src/ui.c:294
+#: src/ui.c:297
 msgid "filter: {f}"
 msgstr "filter: {f}"
 
-#: src/ui.c:321 src/ui.c:630
-msgid "msgs"
-msgstr "sõn"
+#: src/ui.c:324 src/ui.c:633
+msgid "msg"
+msgid_plural "msgs"
+msgstr[0] "sõn"
+msgstr[1] "sõn"
 
-#: src/ui.c:331
+#: src/ui.c:334
 msgid "last"
 msgstr "viimane"
 
-#: src/ui.c:470
+#: src/ui.c:473
 msgid "Arguments for the tool: "
 msgstr "Tööriista argumendid: "
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "not open"
 msgstr "pole avatud"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "open, working"
 msgstr "avatud, töötab"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "open"
 msgstr "avatud"
 
-#: src/ui.c:628 src/ui.c:895 src/ui.c:896
+#: src/ui.c:631 src/ui.c:898 src/ui.c:899
 msgid "Name:"
 msgstr "Nimi:"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "Original:"
 msgstr "Algne:"
 
-#: src/ui.c:628 src/ui.c:1051
+#: src/ui.c:631 src/ui.c:1054
 msgid "Client:"
 msgstr "Klient:"
 
-#: src/ui.c:628 src/ui.c:662 src/ui.c:1051
+#: src/ui.c:631 src/ui.c:665 src/ui.c:1054
 msgid "Directory:"
 msgstr "Kataloog:"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "Id:"
 msgstr "Id:"
 
-#: src/ui.c:628 src/ui.c:662
+#: src/ui.c:631 src/ui.c:665
 msgid "Activity:"
 msgstr "Tegevus:"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "State:"
 msgstr "Olek:"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "First:"
 msgstr "Esimene:"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "Last:"
 msgstr "Viimane:"
 
-#: src/ui.c:630
+#: src/ui.c:633
 msgid " (ACTIVE <2 min ago)"
 msgstr " (AKTIIVNE <2 min tagasi)"
 
-#: src/ui.c:662
+#: src/ui.c:665
 msgid "Sessions:"
 msgstr "Seansse:"
 
-#: src/ui.c:662
+#: src/ui.c:665
 msgid "Open:"
 msgstr "Avatud:"
 
-#: src/ui.c:662
+#: src/ui.c:665
 msgid "Size:"
 msgstr "Suurus:"
 
-#: src/ui.c:663
+#: src/ui.c:666
 msgid " (no longer exists)"
 msgstr " (pole enam olemas)"
 
-#: src/ui.c:690
+#: src/ui.c:693
 msgid "Hidden: {n} (press t to see them)"
 msgstr "Peidetud: {n} (vaatamiseks vajuta t)"
 
-#: src/ui.c:690
+#: src/ui.c:693
 msgid "Shown again: {n}"
 msgstr "Taas näha: {n}"
 
-#: src/ui.c:717
+#: src/ui.c:720
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} AKTIIVNE"
 msgstr[1] ", {n} AKTIIVSET"
 
-#: src/ui.c:719
+#: src/ui.c:722
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "kataloogi {d} {n} filtreeritud seanss{w}"
 msgstr[1] "kataloogi {d} {n} filtreeritud seanssi{w}"
 
-#: src/ui.c:720
+#: src/ui.c:723
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "kataloogi {d} {n} seanss{w}"
 msgstr[1] "kataloogi {d} {n} seanssi{w}"
 
-#: src/ui.c:722
+#: src/ui.c:725
 msgid "Delete {what} and its data?"
 msgstr "Kustutada {what} ja selle andmed?"
 
-#: src/ui.c:741
+#: src/ui.c:744
 msgid "WORKING, will be cut off: {n}"
 msgstr "TÖÖTAB, katkestatakse: {n}"
 
-#: src/ui.c:761
+#: src/ui.c:764
 msgid "Space: remember the choice for {tools}"
 msgstr "Tühik: jäta valik meelde ({tools})"
 
-#: src/ui.c:763 src/ui.c:773
+#: src/ui.c:766 src/ui.c:776
 msgid "Delete"
 msgstr "Kustuta"
 
-#: src/ui.c:763
+#: src/ui.c:766
 msgid "Show"
 msgstr "Näita"
 
-#: src/ui.c:763
+#: src/ui.c:766
 msgid "←→ change · Enter accept · Esc cancel"
 msgstr "←→ vaheta · Enter kinnita · Esc loobu"
 
-#: src/ui.c:773 src/ui.c:876
+#: src/ui.c:776 src/ui.c:879
 msgid "Closing it…"
 msgstr "Sulgemine…"
 
-#: src/ui.c:784
+#: src/ui.c:787
 msgid " Error in {id}: {e}"
 msgstr " Viga {id}: {e}"
 
-#: src/ui.c:787
+#: src/ui.c:790
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " Kustutatud {n}"
 msgstr[1] " Kustutatud {n}"
 
-#: src/ui.c:789
+#: src/ui.c:792
 msgid "Not deleted: {n}"
 msgstr "Kustutamata: {n}"
 
-#: src/ui.c:831 src/ui.c:833 src/ui.c:840
+#: src/ui.c:834 src/ui.c:836 src/ui.c:843
 msgid "Session already open"
 msgstr "Seanss on juba avatud"
 
-#: src/ui.c:831
+#: src/ui.c:834
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "See TÖÖTAB ja katkestataks. Kas sulgeda ja tuua siia?"
 
-#: src/ui.c:832
+#: src/ui.c:835
 msgid "This session is already open. Close it and bring it here?"
 msgstr "See seanss on juba avatud. Kas sulgeda ja tuua siia?"
 
-#: src/ui.c:833
+#: src/ui.c:836
 msgid "Closing the other one…"
 msgstr "Teise sulgemine…"
 
-#: src/ui.c:834
+#: src/ui.c:837
 msgid "It did not close, so nothing was opened"
 msgstr "See ei sulgunud, seega midagi ei avatud"
 
-#: src/ui.c:840
+#: src/ui.c:843
 msgid "This session seems to be open already. Open it again?"
 msgstr "See seanss näib juba avatud olevat. Kas avada uuesti?"
 
-#: src/ui.c:846
+#: src/ui.c:849
 msgid "The session's directory no longer exists: {d}"
 msgstr "Seansi kataloogi pole enam olemas: {d}"
 
-#: src/ui.c:853
+#: src/ui.c:856
 msgid "Could not open a window: {e}"
 msgstr "Akna avamine ebaõnnestus: {e}"
 
-#: src/ui.c:855
+#: src/ui.c:858
 msgid "Opened in a new window: {d}"
 msgstr "Avatud uues aknas: {d}"
 
-#: src/ui.c:869
+#: src/ui.c:872
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr ""
 "Siit saab sulgeda ainult järgmiste klientide seansse: {tools}, ja ainult "
 "Linuxis"
 
-#: src/ui.c:870
+#: src/ui.c:873
 msgid "This client does not tell whether a session is open"
 msgstr "See klient ei ütle, kas seanss on avatud"
 
-#: src/ui.c:874
+#: src/ui.c:877
 msgid "This session is not open"
 msgstr "See seanss pole avatud"
 
-#: src/ui.c:875 src/ui.c:876
+#: src/ui.c:878 src/ui.c:879
 msgid "Close session"
 msgstr "Seansi sulgemine"
 
-#: src/ui.c:875
+#: src/ui.c:878
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "See TÖÖTAB ja katkestataks. Kas sulgeda?"
 
-#: src/ui.c:875
+#: src/ui.c:878
 msgid "Close this session, open in another window?"
 msgstr "Kas sulgeda see teises aknas avatud seanss?"
 
-#: src/ui.c:877
+#: src/ui.c:880
 msgid "Session closed"
 msgstr "Seanss suletud"
 
-#: src/ui.c:892
+#: src/ui.c:895
 msgid "Rename session"
 msgstr "Seansi ümbernimetamine"
 
-#: src/ui.c:892
+#: src/ui.c:895
 msgid "Enter done · Esc undo"
 msgstr "Enter valmis · Esc võta tagasi"
 
-#: src/ui.c:911
+#: src/ui.c:914
 msgid "Could not save the name: {e}"
 msgstr "Nime salvestamine ebaõnnestus: {e}"
 
-#: src/ui.c:957 src/ui.c:958
+#: src/ui.c:960 src/ui.c:961
 msgid "Keys"
 msgstr "Klahvid"
 
-#: src/ui.c:975
+#: src/ui.c:978
 msgid "Information"
 msgstr "Teave"
 
-#: src/ui.c:1026 src/ui.c:1102
+#: src/ui.c:1029 src/ui.c:1105
 msgid "no such directory"
 msgstr "sellist kataloogi pole"
 
-#: src/ui.c:1051
+#: src/ui.c:1054
 msgid "Message:"
 msgstr "Sõnum:"
 
-#: src/ui.c:1051
+#: src/ui.c:1054
 msgid "Arguments:"
 msgstr "Argumendid:"
 
-#: src/ui.c:1051
+#: src/ui.c:1054
 msgid "Open in:"
 msgstr "Ava:"
 
-#: src/ui.c:1053
+#: src/ui.c:1056
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab lõpeta sõna · Enter valmis · Esc võta tagasi"
 
-#: src/ui.c:1053
+#: src/ui.c:1056
 msgid "Tab next · Enter done · Esc undo"
 msgstr "Tab järgmine · Enter valmis · Esc võta tagasi"
 
-#: src/ui.c:1054
+#: src/ui.c:1057
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab liigu · Enter muuda · Esc loobu"
 
-#: src/ui.c:1055
+#: src/ui.c:1058
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab liigu · ←→ vaheta · Enter ava · Esc loobu"
 
-#: src/ui.c:1059
+#: src/ui.c:1062
 msgid "New session"
 msgstr "Uus seanss"
 
-#: src/ui.c:1103
+#: src/ui.c:1106
 msgid "{d} does not exist. Create it?"
 msgstr "{d} puudub. Kas luua?"
 
-#: src/ui.c:1104
+#: src/ui.c:1107
 msgid "New directory"
 msgstr "Uus kataloog"
 
-#: src/util.c:383
+#: src/util.c:384
 msgid "(untitled)"
 msgstr "(pealkirjata)"
 
-#: src/util.c:383
+#: src/util.c:384
 msgid "(empty)"
 msgstr "(tühi)"
 
-#: src/util.c:405
+#: src/util.c:406
 msgid "Can't tell the version of {tool}"
 msgstr "{tool} versiooni ei saa kindlaks teha"
 
-#: src/util.c:406
+#: src/util.c:407
 msgid "Deleting needs {tool} {v} or later"
 msgstr "Kustutamiseks on vaja {tool} {v} või uuemat"
 
-#: src/util.c:436
+#: src/util.c:437
 msgid "Arguments too long: at most {n} bytes"
 msgstr "Argumendid on liiga pikad: kuni {n} baiti"

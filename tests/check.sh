@@ -196,6 +196,7 @@ if has Antigravity; then
 	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"aligned"}}\n' "$HOME/z" > "$HOME/.claude/projects/-w/zz.jsonl"
 	sqlite3 "$A/conversation_summaries.db" "insert into conversation_summaries values ('zz2', 'aligned', '', '[\"file://$HOME/z\"]', '2026-12-25 10:00:00+00:00', 0);"
 	(cd "$HOME/z" && TERM=linux "$top/tests/unit" --type "$bin" q > "$T/aligned")
+	ok "1 msg, not 1 msgs" sh -c 'grep -q "1 msg  " "$1" && ! grep -q " 1 msgs" "$1"' - "$T/aligned"
 	ok "titles aligned: claude" grep -qF '[claude] aligned' "$T/aligned"
 	ok "titles aligned: agy" grep -qF '[agy]    aligned' "$T/aligned"
 	ok "-l agy,claude: both" [ "$(run -l agy,claude | cut -f1 | sort -u | tr '\n' ' ')" = "agy claude " ]

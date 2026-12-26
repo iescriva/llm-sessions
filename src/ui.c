@@ -321,7 +321,7 @@ static void draw_list(void)
 		}
 		session *s = r->s;
 		int active = now - s->mtime < ACTIVE_SECS;
-		char size[16], *nm = oneline(s->name), *msgs = pad_right(_("msgs"), 4);
+		char size[16], *nm = oneline(s->name), *msgs = pad_right(ngettext("msg", "msgs", s->msgs), 4);
 		char *tag = ntools > 1 ? xasprintf("[%s]%*s ", s->tool->name, tool_width - (int)strlen(s->tool->name), "") : xstrdup("");
 		when(s->mtime, w, sizeof w);
 		human(s->size, size, sizeof size);
@@ -630,7 +630,7 @@ char *session_about(const session *s, int more)
 	human(s->size, size, sizeof size);
 	const char *labels[] = { _("Name:"), _("Original:"), _("Client:"), _("Directory:"), _("Id:"), _("Activity:"), _("State:"), _("First:"), _("Last:") };
 	char *values[] = { shorten(s->name, 100), more && s->orig ? shorten(s->orig, 100) : NULL, xstrdup(s->tool->name), xstrdup(s->cwd), xstrdup(s->id),
-		xasprintf("%s · %ld %s · %s%s", w, s->msgs, _("msgs"), size, time(NULL) - s->mtime < ACTIVE_SECS ? _(" (ACTIVE <2 min ago)") : ""),
+		xasprintf("%s · %ld %s · %s%s", w, s->msgs, ngettext("msg", "msgs", s->msgs), size, time(NULL) - s->mtime < ACTIVE_SECS ? _(" (ACTIVE <2 min ago)") : ""),
 		state, more && nz(s->first) ? shorten(s->first, 100) : NULL, more && nz(s->last) ? shorten(s->last, 100) : NULL };
 	return table(labels, values, sizeof labels / sizeof *labels);
 }
