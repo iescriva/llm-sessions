@@ -24,6 +24,7 @@ Last run: 2026-12-26.
 | Preferred option of `d` | typed: marked and Esc; marked twice; marked with Delete, then `d` Enter; marked with Hide | not kept; not kept; kept for that tool, and Enter deletes; back to Hide |
 | `--hide`, `--show`, and hiding from `-d` | an id, twice; the start of one, of two; unknown; with `--yes`; a directory with one already hidden. Asked by `-d`: Enter, `h`, `h` on a hidden one, `y` | only those named; refused: the start of two, unknown, `--yes`; `h` hides and is not offered twice |
 | `-l` with hidden sessions | `-l`, `-l json`, `-l hide`, `-l hide,json`, `-l json,hide`, `--list=json,hide`; `hidden`, `json,`, `hide,xml`, `,` | without them, or only them; the last four refused |
+| `-l` by tool | `claude,hide`, `codex` without sessions, `codex,claude`, `agy`, `agy,claude`; `clau`, `Claude`, `claude,nope` | only those; empty; the last three refused |
 | Languages | es, pt, et, ko, hi, si, ta, ru, ja, zh_CN: `{placeholders}` and ` · ` as in the original; F1, `i`, `d`, `n` and `e` boxes at 80x24; `-h` | translated, no crash |
 
 Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.

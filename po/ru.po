@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:15+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Russian\n"
@@ -139,6 +139,8 @@ msgid ""
 "  -l json            the same as a JSON array, with first and last prompt\n"
 "  -l hide            only the hidden ones, which are left out otherwise; or "
 "hide,json\n"
+"  -l TOOL            only that one: claude; all of these combine: "
+"hide,claude,agy,json\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -155,6 +157,7 @@ msgstr ""
 "                     сообщения, размер, дата, заголовок\n"
 "  -l json            то же в виде массива JSON, с первым и последним сообщением\n"
 "  -l hide            только скрытые, иначе они пропускаются; или hide,json\n"
+"  -l ИНСТР.          только этот: claude; всё сочетается: hide,claude,agy,json\n"
 "  -d, --delete ID... удаляет сеансы по id, его началу или каталогу (.); сначала спрашивает\n"
 "  --yes              с --delete: не спрашивает; нужны полные id\n"
 "  --hide ID...       убрать сеансы из списка, ничего не удаляя\n"
@@ -164,7 +167,7 @@ msgstr ""
 "\n"
 "ARGS передаются инструменту при продолжении сеанса; в списке их меняет a.\n"
 
-#: src/main.c:242
+#: src/main.c:243
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -172,7 +175,7 @@ msgstr ""
 "В списке n начинает новый сеанс в каталоге под курсором, а N — в любом "
 "другом.\n"
 
-#: src/main.c:253
+#: src/main.c:254
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -180,9 +183,9 @@ msgstr ""
 "Сеансы не найдены. Клиент показывается, если его программа есть в PATH, а "
 "сеансы находятся в:"
 
-#: src/main.c:277
-msgid "Unknown format: {f} (tsv, json, hide)"
-msgstr "Неизвестный формат: {f} (tsv, json, hide)"
+#: src/main.c:287
+msgid "Unknown format: {f} ({all})"
+msgstr "Неизвестный формат: {f} ({all})"
 
 #: src/ui.c:241
 msgid ""

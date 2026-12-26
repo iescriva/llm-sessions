@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:15+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Spanish\n"
@@ -138,6 +138,8 @@ msgid ""
 "  -l json            the same as a JSON array, with first and last prompt\n"
 "  -l hide            only the hidden ones, which are left out otherwise; or "
 "hide,json\n"
+"  -l TOOL            only that one: claude; all of these combine: "
+"hide,claude,agy,json\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -154,6 +156,7 @@ msgstr ""
 "                     id, directorio, mensajes, tamaño, fecha, título\n"
 "  -l json            lo mismo como array JSON, con el primer y el último mensaje\n"
 "  -l hide            solo las ocultas, que si no se omiten; o hide,json\n"
+"  -l HERRAM.         solo esa: claude; todo se combina: hide,claude,agy,json\n"
 "  -d, --delete ID... borra sesiones por su id, su principio o su directorio (.); pregunta antes\n"
 "  --yes              con --delete, no pregunta; necesita los ids completos\n"
 "  --hide ID...       deja sesiones fuera de la lista, sin borrar nada\n"
@@ -163,7 +166,7 @@ msgstr ""
 "\n"
 "Los ARGS se pasan a la herramienta al retomar una sesión; en la lista se cambian con a.\n"
 
-#: src/main.c:242
+#: src/main.c:243
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -171,7 +174,7 @@ msgstr ""
 "En la lista, n empieza una sesión nueva en el directorio del cursor y N en "
 "cualquier otro.\n"
 
-#: src/main.c:253
+#: src/main.c:254
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -179,9 +182,9 @@ msgstr ""
 "No hay sesiones. Un cliente se lista si su programa está en el PATH y tiene "
 "sesiones en:"
 
-#: src/main.c:277
-msgid "Unknown format: {f} (tsv, json, hide)"
-msgstr "Formato desconocido: {f} (tsv, json, hide)"
+#: src/main.c:287
+msgid "Unknown format: {f} ({all})"
+msgstr "Formato desconocido: {f} ({all})"
 
 #: src/ui.c:241
 msgid ""

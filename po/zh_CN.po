@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:15+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Chinese (simplified)\n"
@@ -136,6 +136,8 @@ msgid ""
 "  -l json            the same as a JSON array, with first and last prompt\n"
 "  -l hide            only the hidden ones, which are left out otherwise; or "
 "hide,json\n"
+"  -l TOOL            only that one: claude; all of these combine: "
+"hide,claude,agy,json\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -152,6 +154,7 @@ msgstr ""
 "                     消息数、大小、日期、标题\n"
 "  -l json            以 JSON 数组输出同样内容，包含第一条和最后一条消息\n"
 "  -l hide            仅列出已隐藏的(平时不列出);或 hide,json\n"
+"  -l 工具            仅该工具:claude;均可组合:hide,claude,agy,json\n"
 "  -d, --delete ID... 按 id、其开头或目录 (.) 删除会话，先询问\n"
 "  --yes              与 --delete 同用: 不询问，需要完整的 id\n"
 "  --hide ID...       从列表中隐藏会话,不删除任何内容\n"
@@ -161,21 +164,21 @@ msgstr ""
 "\n"
 "恢复会话时，ARGS 会传给相应工具；在列表中按 a 可修改。\n"
 
-#: src/main.c:242
+#: src/main.c:243
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "在列表中，n 在光标所在目录新建会话，N 在其他目录新建会话。\n"
 
-#: src/main.c:253
+#: src/main.c:254
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "未找到会话。仅列出程序在 PATH 中且在以下位置有会话的客户端:"
 
-#: src/main.c:277
-msgid "Unknown format: {f} (tsv, json, hide)"
-msgstr "未知格式: {f} (tsv, json, hide)"
+#: src/main.c:287
+msgid "Unknown format: {f} ({all})"
+msgstr "未知格式: {f} ({all})"
 
 #: src/ui.c:241
 msgid ""

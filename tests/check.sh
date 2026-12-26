@@ -109,7 +109,10 @@ if has "Claude Code"; then
 	ok "-l json: without them" no sh -c '"$1" -l json | grep -q "\"hidden\": true"' - "$bin"
 	ok "-l hide,json" [ "$(run -l hide,json | grep -c '"id"')" = 2 ]
 	ok "--list=json,hide" [ "$(run --list=json,hide | grep -c '"id"')" = 2 ]
-	for i in hidden json, hide,xml ,; do ok "-l $i: refused" no run -l $i 2>/dev/null; done
+	ok "-l claude,hide: both" [ "$(run -l claude,hide | cut -f1,2 | sort | tr '\t\n' '  ')" = "claude hh1 claude k1 " ]
+	ok "-l codex: none of claude" [ -z "$(run -l codex)" ]
+	ok "-l codex,claude: as -l" [ "$(run -l codex,claude)" = "$(run -l)" ]
+	for i in clau Claude claude,nope hidden json, hide,xml ,; do ok "-l $i: refused" no run -l $i 2>/dev/null; done
 	ok "--hide: a directory" [ "$(run --hide "$HOME/y")" = hh2 ]
 	ok "--show: an id" [ "$(run --show k1)" = k1 ]
 	ok "--show: a directory" [ "$(run --show "$HOME/y" | sort | tr '\n' ' ')" = "hh1 hh2 " ]
@@ -172,7 +175,9 @@ if has Antigravity; then
 		sqlite3 "$A/conversations/two.db" "insert into steps values (14);"
 		# the message it was started with is only in the conversation
 		echo '{"conversationId":"two","display":"second"}' > "$A/history.jsonl"
-		ok "agy: first message counted" [ "$(run -l | grep '^agy' | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
+		ok "-l agy: only agy" [ "$(run -l agy | cut -f1 | sort -u)" = agy ]
+	ok "-l agy,claude: both" [ "$(run -l agy,claude | cut -f1 | sort -u | tr '\n' ' ')" = "agy claude " ]
+	ok "agy: first message counted" [ "$(run -l | grep '^agy' | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
 	else echo "skipped: agy (no sqlite3 command)"; fi
 fi
 

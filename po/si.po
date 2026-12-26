@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:15+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -138,6 +138,8 @@ msgid ""
 "  -l json            the same as a JSON array, with first and last prompt\n"
 "  -l hide            only the hidden ones, which are left out otherwise; or "
 "hide,json\n"
+"  -l TOOL            only that one: claude; all of these combine: "
+"hide,claude,agy,json\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -154,6 +156,7 @@ msgstr ""
 "                     පණිවිඩ, ප්‍රමාණය, දිනය, මාතෘකාව\n"
 "  -l json            එයම JSON අරාවක් ලෙස, පළමු සහ අවසාන පණිවිඩය සමඟ\n"
 "  -l hide            සැඟවූ ඒවා පමණි, නැතහොත් ඒවා මඟ හැරේ; හෝ hide,json\n"
+"  -l මෙවලම           එය පමණි: claude; සියල්ල එක් කළ හැක: hide,claude,agy,json\n"
 "  -d, --delete ID... id, එහි ආරම්භය හෝ ෆෝල්ඩරය (.) අනුව සැසි මකයි; පළමුව විමසයි\n"
 "  --yes              --delete සමඟ, නොවිමසයි; සම්පූර්ණ id අවශ්‍යයි\n"
 "  --hide ID...       කිසිවක් නොමකා සැසි ලැයිස්තුවෙන් සඟවන්න\n"
@@ -163,21 +166,21 @@ msgstr ""
 "\n"
 "සැසියක් නැවත ආරම්භ කරන විට ARGS මෙවලමට ලබා දේ; ලැයිස්තුවේ a මගින් ඒවා වෙනස් කරන්න.\n"
 
-#: src/main.c:242
+#: src/main.c:243
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "ලැයිස්තුවේ n මගින් කර්සරය ඇති නාමාවලියේද N මගින් වෙනත් නාමාවලියකද නව සැසියක් අරඹයි.\n"
 
-#: src/main.c:253
+#: src/main.c:254
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "සැසි හමු නොවීය. වැඩසටහන PATH හි ඇති සහ මෙහි සැසි ඇති සේවාලාභීන් පෙන්වයි:"
 
-#: src/main.c:277
-msgid "Unknown format: {f} (tsv, json, hide)"
-msgstr "නොදන්නා ආකෘතිය: {f} (tsv, json, hide)"
+#: src/main.c:287
+msgid "Unknown format: {f} ({all})"
+msgstr "නොදන්නා ආකෘතිය: {f} ({all})"
 
 #: src/ui.c:241
 msgid ""

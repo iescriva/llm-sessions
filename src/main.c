@@ -231,6 +231,7 @@ int main(int argc, char **argv)
 			"                     messages, size, date, title\n"
 			"  -l json            the same as a JSON array, with first and last prompt\n"
 			"  -l hide            only the hidden ones, which are left out otherwise; or hide,json\n"
+			"  -l TOOL            only that one: claude; all of these combine: hide,claude,agy,json\n"
 			"  -d, --delete ID... delete sessions by id, its start or directory (.); asks first\n"
 			"  --yes              with --delete, do not ask; needs the whole ids\n"
 			"  --hide ID...       leave sessions out of the list, without deleting anything\n"
@@ -268,19 +269,32 @@ int main(int argc, char **argv)
 		return rc;
 	}
 	if (format) {
-		int json = 0, hidden = 0;
+		int json = 0, hidden = 0, some = 0, wanted[nall_tools + 1];  /* some: only those tools */
+		memset(wanted, 0, sizeof wanted);
 		for (const char *p = format; p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) {
-			size_t l = strcspn(p, ",");
-			if (l == 4 && !strncmp(p, "json", l)) json = 1;
-			else if (l == 4 && !strncmp(p, "hide", l)) hidden = 1;
-			else if (l != 3 || strncmp(p, "tsv", l)) {
-				char *m = fmt(_("Unknown format: {f} (tsv, json, hide)"), "f", format, NULL);
-				fprintf(stderr, "%s\n", m);
-				return 2;
-			}
+			char *w = strndup(p, strcspn(p, ","));
+			size_t i = 0;
+			while (i < nall_tools && strcmp(w, all_tools[i]->name)) i++;
+			int known = 1;
+			if (i < nall_tools) some = wanted[i] = 1;
+			else if (!strcmp(w, "json")) json = 1;
+			else if (!strcmp(w, "hide")) hidden = 1;
+			else known = !strcmp(w, "tsv");
+			free(w);
+			if (known) continue;
+			char *all = xstrdup("tsv, json, hide");
+			for (i = 0; i < nall_tools; i++) { char *more = xasprintf("%s, %s", all, all_tools[i]->name); free(all); all = more; }
+			char *m = fmt(_("Unknown format: {f} ({all})"), "f", format, "all", all, NULL);
+			fprintf(stderr, "%s\n", m);
+			free(m); free(all);
+			return 2;
 		}
 		sessions ss = {0};
-		for (size_t i = 0; i < n; i++) found[i]->scan(&ss);
+		for (size_t i = 0; i < n; i++) {
+			size_t j = 0;
+			while (all_tools[j] != found[i]) j++;
+			if (!some || wanted[j]) found[i]->scan(&ss);
+		}
 		names_apply(&ss);
 		json_t *arr = json ? json_array() : NULL;
 		for (size_t i = 0; i < ss.n; i++) {

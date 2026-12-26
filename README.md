@@ -62,7 +62,8 @@ Options:
 
 - `-l`, `--list`: print every session but the hidden ones, tab-separated: tool, id, directory, messages, size, date, title.
 - `-l json`, `--list=json`: the same as a JSON array, with the first and last prompt, and whether it is hidden.
-- `-l hide`, `--list=hide`: only the hidden ones; `-l hide,json` as JSON.
+- `-l hide`, `--list=hide`: only the hidden ones.
+- `-l claude`, `--list=claude`: only the sessions of that tool. All of these can be combined, in any order: `-l hide,claude,agy,json`.
 - `-d`, `--delete ID|DIR...`: delete sessions by id, by the start of it, or all those of a directory (`.`, `~` or with a `/`; not the ones inside it); if several match, it lists them first. Shows each one and asks; `--yes` does not ask, and needs the whole id, never a directory. When it asks, it can also be hidden. Prints the ids deleted; exits with 1 if any was not.
 - `--hide ID|DIR...`, `--show ID|DIR...`: leave sessions out of the list, or show them again, given in the same way. They do not ask; nothing is deleted. Print the ids that change.
 - `-h`, `--help`: help.

@@ -62,7 +62,8 @@ Opciones:
 
 - `-l`, `--list`: saca todas las sesiones menos las ocultas, separadas por tabuladores: herramienta, id, directorio, mensajes, tamaño, fecha y título.
 - `-l json`, `--list=json`: lo mismo como array JSON, con el primer y el último mensaje, y si está oculta.
-- `-l hide`, `--list=hide`: solo las ocultas; `-l hide,json`, como JSON.
+- `-l hide`, `--list=hide`: solo las ocultas.
+- `-l claude`, `--list=claude`: solo las sesiones de esa herramienta. Todo esto se puede combinar, en cualquier orden: `-l hide,claude,agy,json`.
 - `-d`, `--delete ID|DIR...`: borra sesiones por su id, por cómo empieza, o las de un directorio (`.`, `~` o con una `/`; no las de los de dentro); si hay varias, primero las lista. Enseña cada una y pregunta; con `--yes` no pregunta, y necesita el id completo, nunca un directorio. Al preguntar también se puede ocultar. Saca los ids borrados; sale con 1 si alguna no se borró.
 - `--hide ID|DIR...`, `--show ID|DIR...`: quitan sesiones de la lista, o las vuelven a mostrar, indicadas de la misma forma. No preguntan; no se borra nada. Sacan los ids que cambian.
 - `-h`, `--help`: ayuda.

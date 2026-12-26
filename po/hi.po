@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:15+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -138,6 +138,8 @@ msgid ""
 "  -l json            the same as a JSON array, with first and last prompt\n"
 "  -l hide            only the hidden ones, which are left out otherwise; or "
 "hide,json\n"
+"  -l TOOL            only that one: claude; all of these combine: "
+"hide,claude,agy,json\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -154,6 +156,7 @@ msgstr ""
 "                     संदेश, आकार, तारीख, शीर्षक\n"
 "  -l json            वही JSON ऐरे के रूप में, पहले और आखिरी संदेश के साथ\n"
 "  -l hide            केवल छिपे हुए, जो अन्यथा छोड़ दिए जाते हैं; या hide,json\n"
+"  -l टूल              केवल वही: claude; सब मिलाए जा सकते हैं: hide,claude,agy,json\n"
 "  -d, --delete ID... id, उसकी शुरुआत या डायरेक्टरी (.) से सत्र हटाता है; पहले पूछता है\n"
 "  --yes              --delete के साथ, नहीं पूछता; पूरी id चाहिए\n"
 "  --hide ID...       कुछ हटाए बिना सत्रों को सूची से छिपाएँ\n"
@@ -163,13 +166,13 @@ msgstr ""
 "\n"
 "सत्र फिर शुरू करते समय ARGS टूल को दिए जाते हैं; सूची में a से इन्हें बदलें।\n"
 
-#: src/main.c:242
+#: src/main.c:243
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "सूची में n कर्सर वाली निर्देशिका में और N किसी अन्य में नया सत्र शुरू करता है।\n"
 
-#: src/main.c:253
+#: src/main.c:254
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -177,9 +180,9 @@ msgstr ""
 "कोई सत्र नहीं मिला। क्लाइंट तभी दिखता है जब उसका प्रोग्राम PATH में हो और उसके सत्र यहाँ "
 "हों:"
 
-#: src/main.c:277
-msgid "Unknown format: {f} (tsv, json, hide)"
-msgstr "अज्ञात प्रारूप: {f} (tsv, json, hide)"
+#: src/main.c:287
+msgid "Unknown format: {f} ({all})"
+msgstr "अज्ञात प्रारूप: {f} ({all})"
 
 #: src/ui.c:241
 msgid ""

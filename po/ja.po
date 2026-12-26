@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 12:13+0100\n"
+"POT-Creation-Date: 2026-12-26 12:15+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -138,6 +138,8 @@ msgid ""
 "  -l json            the same as a JSON array, with first and last prompt\n"
 "  -l hide            only the hidden ones, which are left out otherwise; or "
 "hide,json\n"
+"  -l TOOL            only that one: claude; all of these combine: "
+"hide,claude,agy,json\n"
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
@@ -154,6 +156,7 @@ msgstr ""
 "                     メッセージ数、サイズ、日時、タイトル\n"
 "  -l json            同じ内容を JSON 配列で出力 (最初と最後のメッセージ付き)\n"
 "  -l hide            非表示のものだけ(通常は除外); または hide,json\n"
+"  -l ツール          そのツールのみ: claude; すべて組み合わせ可: hide,claude,agy,json\n"
 "  -d, --delete ID... id、その先頭部分、またはディレクトリ (.) でセッションを削除 (確認あり)\n"
 "  --yes              --delete と併用: 確認しない (完全な id が必要)\n"
 "  --hide ID...       何も削除せずに一覧から隠す\n"
@@ -163,7 +166,7 @@ msgstr ""
 "\n"
 "ARGS はセッション再開時にツールへ渡されます。一覧で a を押すと変更できます。\n"
 
-#: src/main.c:242
+#: src/main.c:243
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -171,7 +174,7 @@ msgstr ""
 "一覧では、n でカーソル位置のディレクトリに、N で別のディレクトリに新しいセッ"
 "ションを開始します。\n"
 
-#: src/main.c:253
+#: src/main.c:254
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -179,9 +182,9 @@ msgstr ""
 "セッションが見つかりません。プログラムが PATH にあり、次の場所にセッションが"
 "あるクライアントが表示されます:"
 
-#: src/main.c:277
-msgid "Unknown format: {f} (tsv, json, hide)"
-msgstr "不明な形式: {f} (tsv, json, hide)"
+#: src/main.c:287
+msgid "Unknown format: {f} ({all})"
+msgstr "不明な形式: {f} ({all})"
 
 #: src/ui.c:241
 msgid ""
