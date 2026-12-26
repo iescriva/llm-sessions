@@ -10,6 +10,7 @@
 - `src/tools/<tool>.c`: one reader per CLI, a `struct tool` with its name and title (what the help and messages show), where its data is (`home_var`, `home`, `store`), `scan`, `delete` and `resume` (which starts a new session if given none), and optionally `find_open` (the running client that has a session open; only Claude Code). To support another CLI, add a file there (see [adding-a-tool.md](adding-a-tool.md)): it registers itself (`REGISTER_TOOL`, a constructor that runs before `main()`), and `order` sets its place in menus. Without `scan`, `delete` or `resume` it does not compile; without `title`, `home` or `store` the program does not start and says what is missing. `order`, `home_var` and `find_open` are optional.
 - `src/tools.c`: the registered CLIs, their paths, `tool_detect()`, and what the installed version does differently (`tool_older()`).
 - `tests/`: `make check`; see [test-coverage.md](test-coverage.md).
+- `scripts/screenshot.py`: draws the README screenshots from the program, with made-up sessions; run it again if the list changes.
 
 ## Where each tool keeps its sessions
 

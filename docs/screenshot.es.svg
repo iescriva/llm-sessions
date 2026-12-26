@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="290" viewBox="0 0 864 290">
+<rect width="100%" height="100%" rx="8" fill="#1e1e1e"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<rect x="12.0" y="12" width="831.6" height="19" fill="#d4d4d4"/>
+<text x="20.4" y="26" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">llm-sessions</text>
+<text x="129.6" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="146.4" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">8</text>
+<text x="163.2" y="26" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">sesiones</text>
+<text x="238.8" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="255.6" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">4</text>
+<text x="272.4" y="26" textLength="92.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">directorios</text>
+<text x="373.2" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="390.0" y="26" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">orden:</text>
+<text x="448.8" y="26" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">actividad</text>
+<text x="12.0" y="45" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▾</text>
+<text x="28.8" y="45" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/web/tienda</text>
+<text x="600.0" y="45" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">4</text>
+<text x="616.8" y="45" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">sesiones</text>
+<text x="692.4" y="45" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="45" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-26</text>
+<text x="801.6" y="45" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">12:19</text>
+<rect x="12.0" y="50" width="831.6" height="19" fill="#7ec77e"/>
+<text x="45.6" y="64" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">●</text>
+<text x="62.4" y="64" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">2026-12-26</text>
+<text x="154.8" y="64" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">12:19</text>
+<text x="230.4" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">48</text>
+<text x="255.6" y="64" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">msj</text>
+<text x="322.8" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">2M</text>
+<text x="356.4" y="64" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">[claude]</text>
+<text x="432.0" y="64" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">Acelerar</text>
+<text x="507.6" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">la</text>
+<text x="532.8" y="64" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">búsqueda</text>
+<text x="608.4" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">de</text>
+<text x="633.6" y="64" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">productos</text>
+<text x="62.4" y="83" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-26</text>
+<text x="154.8" y="83" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">09:10</text>
+<text x="230.4" y="83" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">12</text>
+<text x="255.6" y="83" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msj</text>
+<text x="306.0" y="83" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">400K</text>
+<text x="356.4" y="83" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[codex]</text>
+<text x="423.6" y="83" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Pruebas</text>
+<text x="490.8" y="83" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">del</text>
+<text x="524.4" y="83" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">total</text>
+<text x="574.8" y="83" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">del</text>
+<text x="608.4" y="83" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">carrito</text>
+<text x="62.4" y="102" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-25</text>
+<text x="154.8" y="102" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">11:20</text>
+<text x="222.0" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">131</text>
+<text x="255.6" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msj</text>
+<text x="322.8" y="102" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">6M</text>
+<text x="356.4" y="102" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[claude]</text>
+<text x="432.0" y="102" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Pasar</text>
+<text x="482.4" y="102" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">el</text>
+<text x="507.6" y="102" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">pago</text>
+<text x="549.6" y="102" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">a</text>
+<text x="566.4" y="102" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">la</text>
+<text x="591.6" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">API</text>
+<text x="625.2" y="102" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">nueva</text>
+<text x="62.4" y="121" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-23</text>
+<text x="154.8" y="121" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">11:00</text>
+<text x="238.8" y="121" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">7</text>
+<text x="255.6" y="121" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msj</text>
+<text x="314.4" y="121" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">90K</text>
+<text x="356.4" y="121" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[gemini]</text>
+<text x="432.0" y="121" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Traducir</text>
+<text x="507.6" y="121" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">los</text>
+<text x="541.2" y="121" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">correos</text>
+<text x="12.0" y="140" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▾</text>
+<text x="28.8" y="140" textLength="117.6" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/infra/copias</text>
+<text x="600.0" y="140" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2</text>
+<text x="616.8" y="140" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">sesiones</text>
+<text x="692.4" y="140" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="140" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-26</text>
+<text x="801.6" y="140" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">07:00</text>
+<text x="62.4" y="159" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-26</text>
+<text x="154.8" y="159" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">07:00</text>
+<text x="230.4" y="159" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">26</text>
+<text x="255.6" y="159" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msj</text>
+<text x="306.0" y="159" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">859K</text>
+<text x="356.4" y="159" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[claude]</text>
+<text x="432.0" y="159" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Copia</text>
+<text x="482.4" y="159" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">nocturna</text>
+<text x="558.0" y="159" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">con</text>
+<text x="591.6" y="159" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">retención</text>
+<text x="62.4" y="178" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-20</text>
+<text x="154.8" y="178" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">06:20</text>
+<text x="238.8" y="178" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">5</text>
+<text x="255.6" y="178" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msj</text>
+<text x="314.4" y="178" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">60K</text>
+<text x="356.4" y="178" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[codex]</text>
+<text x="423.6" y="178" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">¿Por</text>
+<text x="465.6" y="178" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">qué</text>
+<text x="499.2" y="178" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">rsync</text>
+<text x="549.6" y="178" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">se</text>
+<text x="574.8" y="178" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">salta</text>
+<text x="625.2" y="178" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">ficheros?</text>
+<text x="12.0" y="197" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▸</text>
+<text x="28.8" y="197" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/notas</text>
+<text x="616.8" y="197" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">1</text>
+<text x="633.6" y="197" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">sesión</text>
+<text x="692.4" y="197" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="197" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-24</text>
+<text x="801.6" y="197" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">12:00</text>
+<text x="12.0" y="216" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▸</text>
+<text x="28.8" y="216" textLength="134.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/juegos/ajedrez</text>
+<text x="616.8" y="216" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">1</text>
+<text x="633.6" y="216" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">sesión</text>
+<text x="692.4" y="216" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="216" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-17</text>
+<text x="801.6" y="216" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">11:40</text>
+<text x="20.4" y="254" textLength="302.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">1f3a9c27-5b1e-4d08-9a64-c2e70b81d350</text>
+<text x="339.6" y="254" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">·</text>
+<text x="356.4" y="254" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">último:</text>
+<text x="423.6" y="254" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">Ahora</text>
+<text x="474.0" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">va</text>
+<text x="499.2" y="254" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">rápido.</text>
+<text x="566.4" y="254" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">Haz</text>
+<text x="600.0" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">el</text>
+<text x="625.2" y="254" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">commit</text>
+<text x="684.0" y="254" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">y</text>
+<text x="700.8" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">abre</text>
+<text x="742.8" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">el</text>
+<text x="768.0" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">PR</text>
+<rect x="12.0" y="259" width="831.6" height="19" fill="#d4d4d4"/>
+<text x="20.4" y="273" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">↑↓</text>
+<text x="45.6" y="273" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">mover</text>
+<text x="96.0" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="112.8" y="273" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">→/Enter</text>
+<text x="180.0" y="273" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">abrir</text>
+<text x="230.4" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="247.2" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">←</text>
+<text x="264.0" y="273" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">cerrar</text>
+<text x="322.8" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="339.6" y="273" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">Enter</text>
+<text x="390.0" y="273" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">en</text>
+<text x="415.2" y="273" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">sesión</text>
+<text x="474.0" y="273" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">retomar</text>
+<text x="541.2" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="558.0" y="273" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">n/N</text>
+<text x="591.6" y="273" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">nueva</text>
+<text x="642.0" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="658.8" y="273" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">?/F1</text>
+<text x="700.8" y="273" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">teclas</text>
+</g>
+</svg>

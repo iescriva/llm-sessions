@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="290" viewBox="0 0 864 290">
+<rect width="100%" height="100%" rx="8" fill="#1e1e1e"/>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace" font-size="14">
+<rect x="12.0" y="12" width="831.6" height="19" fill="#d4d4d4"/>
+<text x="20.4" y="26" textLength="100.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">llm-sessions</text>
+<text x="129.6" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="146.4" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">8</text>
+<text x="163.2" y="26" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">sessions</text>
+<text x="238.8" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="255.6" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">4</text>
+<text x="272.4" y="26" textLength="92.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">directories</text>
+<text x="373.2" y="26" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="390.0" y="26" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">order:</text>
+<text x="448.8" y="26" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">activity</text>
+<text x="12.0" y="45" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▾</text>
+<text x="28.8" y="45" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/web/shop</text>
+<text x="600.0" y="45" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">4</text>
+<text x="616.8" y="45" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">sessions</text>
+<text x="692.4" y="45" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="45" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-26</text>
+<text x="801.6" y="45" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">12:19</text>
+<rect x="12.0" y="50" width="831.6" height="19" fill="#7ec77e"/>
+<text x="45.6" y="64" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">●</text>
+<text x="62.4" y="64" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">2026-12-26</text>
+<text x="154.8" y="64" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">12:19</text>
+<text x="230.4" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">48</text>
+<text x="255.6" y="64" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">msgs</text>
+<text x="322.8" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">2M</text>
+<text x="356.4" y="64" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">[claude]</text>
+<text x="432.0" y="64" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">Speed</text>
+<text x="482.4" y="64" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">up</text>
+<text x="507.6" y="64" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">the</text>
+<text x="541.2" y="64" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">product</text>
+<text x="608.4" y="64" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">search</text>
+<text x="62.4" y="83" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-26</text>
+<text x="154.8" y="83" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">09:10</text>
+<text x="230.4" y="83" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">12</text>
+<text x="255.6" y="83" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msgs</text>
+<text x="306.0" y="83" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">400K</text>
+<text x="356.4" y="83" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[codex]</text>
+<text x="423.6" y="83" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Tests</text>
+<text x="474.0" y="83" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">for</text>
+<text x="507.6" y="83" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">the</text>
+<text x="541.2" y="83" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">cart</text>
+<text x="583.2" y="83" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">totals</text>
+<text x="62.4" y="102" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-25</text>
+<text x="154.8" y="102" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">11:20</text>
+<text x="222.0" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">131</text>
+<text x="255.6" y="102" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msgs</text>
+<text x="322.8" y="102" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">6M</text>
+<text x="356.4" y="102" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[claude]</text>
+<text x="432.0" y="102" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Move</text>
+<text x="474.0" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">the</text>
+<text x="507.6" y="102" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">checkout</text>
+<text x="583.2" y="102" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">to</text>
+<text x="608.4" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">the</text>
+<text x="642.0" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">new</text>
+<text x="675.6" y="102" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">API</text>
+<text x="62.4" y="121" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-23</text>
+<text x="154.8" y="121" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">11:00</text>
+<text x="238.8" y="121" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">7</text>
+<text x="255.6" y="121" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msgs</text>
+<text x="314.4" y="121" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">90K</text>
+<text x="356.4" y="121" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[gemini]</text>
+<text x="432.0" y="121" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Translate</text>
+<text x="516.0" y="121" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">the</text>
+<text x="549.6" y="121" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">emails</text>
+<text x="12.0" y="140" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▾</text>
+<text x="28.8" y="140" textLength="126.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/infra/backups</text>
+<text x="600.0" y="140" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2</text>
+<text x="616.8" y="140" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">sessions</text>
+<text x="692.4" y="140" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="140" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-26</text>
+<text x="801.6" y="140" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">07:00</text>
+<text x="62.4" y="159" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-26</text>
+<text x="154.8" y="159" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">07:00</text>
+<text x="230.4" y="159" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">26</text>
+<text x="255.6" y="159" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msgs</text>
+<text x="306.0" y="159" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">859K</text>
+<text x="356.4" y="159" textLength="67.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[claude]</text>
+<text x="432.0" y="159" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Nightly</text>
+<text x="499.2" y="159" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">backup</text>
+<text x="558.0" y="159" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">with</text>
+<text x="600.0" y="159" textLength="75.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">retention</text>
+<text x="62.4" y="178" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">2026-12-20</text>
+<text x="154.8" y="178" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">06:20</text>
+<text x="238.8" y="178" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">5</text>
+<text x="255.6" y="178" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">msgs</text>
+<text x="314.4" y="178" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">60K</text>
+<text x="356.4" y="178" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">[codex]</text>
+<text x="423.6" y="178" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">Why</text>
+<text x="457.2" y="178" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">does</text>
+<text x="499.2" y="178" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">rsync</text>
+<text x="549.6" y="178" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">skip</text>
+<text x="591.6" y="178" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#d4d4d4">files?</text>
+<text x="12.0" y="197" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▸</text>
+<text x="28.8" y="197" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/notes</text>
+<text x="608.4" y="197" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">1</text>
+<text x="625.2" y="197" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">session</text>
+<text x="692.4" y="197" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="197" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-24</text>
+<text x="801.6" y="197" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">12:00</text>
+<text x="12.0" y="216" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">▸</text>
+<text x="28.8" y="216" textLength="109.2" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">~/games/chess</text>
+<text x="608.4" y="216" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">1</text>
+<text x="625.2" y="216" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">session</text>
+<text x="692.4" y="216" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">·</text>
+<text x="709.2" y="216" textLength="84.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">2026-12-17</text>
+<text x="801.6" y="216" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#4ec9e0" font-weight="bold">11:40</text>
+<text x="20.4" y="254" textLength="302.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">1f3a9c27-5b1e-4d08-9a64-c2e70b81d350</text>
+<text x="339.6" y="254" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">·</text>
+<text x="356.4" y="254" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">last:</text>
+<text x="406.8" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">It</text>
+<text x="432.0" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">is</text>
+<text x="457.2" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">fast</text>
+<text x="499.2" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">now.</text>
+<text x="541.2" y="254" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">Commit</text>
+<text x="600.0" y="254" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">it</text>
+<text x="625.2" y="254" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">and</text>
+<text x="658.8" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">open</text>
+<text x="700.8" y="254" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">the</text>
+<text x="734.4" y="254" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">pull</text>
+<text x="776.4" y="254" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#e5c07b">request</text>
+<rect x="12.0" y="259" width="831.6" height="19" fill="#d4d4d4"/>
+<text x="20.4" y="273" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">↑↓</text>
+<text x="45.6" y="273" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">move</text>
+<text x="87.6" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="104.4" y="273" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">→/Enter</text>
+<text x="171.6" y="273" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">open</text>
+<text x="213.6" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="230.4" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">←</text>
+<text x="247.2" y="273" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">close</text>
+<text x="297.6" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="314.4" y="273" textLength="42.0" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">Enter</text>
+<text x="364.8" y="273" textLength="16.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">on</text>
+<text x="390.0" y="273" textLength="58.8" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">session</text>
+<text x="457.2" y="273" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">resume</text>
+<text x="516.0" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="532.8" y="273" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">n/N</text>
+<text x="566.4" y="273" textLength="25.2" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">new</text>
+<text x="600.0" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="616.8" y="273" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">F2/e</text>
+<text x="658.8" y="273" textLength="50.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">rename</text>
+<text x="717.6" y="273" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">·</text>
+<text x="734.4" y="273" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">?/F1</text>
+<text x="776.4" y="273" textLength="33.6" lengthAdjust="spacingAndGlyphs" fill="#1e1e1e">keys</text>
+</g>
+</svg>

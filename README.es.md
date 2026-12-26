@@ -4,6 +4,8 @@
 
 Lista las sesiones de los clientes de LLM de terminal que encuentra (Claude Code, Codex, Gemini CLI, Antigravity `agy`, opencode, Copilot CLI), agrupadas por directorio en una lista plegable, y permite retomarlas, ocultarlas, borrarlas o empezar otras nuevas.
 
+![La lista: sesiones por directorio, con su fecha, mensajes, tamaño, herramienta y título](docs/screenshot.es.svg)
+
 Un cliente solo aparece si su programa (`claude`, `codex`, `gemini`, `agy`, `opencode`, `copilot`) está en tu `PATH`, porque es el que retoma sus sesiones. Si falta alguno (por ejemplo `copilot` instalado con `npm --prefix ~/.local`), añade su carpeta al `PATH`.
 
 Compilar e instalar (en `~/.local` por defecto; `PREFIX=/usr` para instalarlo en el sistema):
