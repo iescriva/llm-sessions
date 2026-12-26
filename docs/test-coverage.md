@@ -11,7 +11,7 @@ Last run: 2026-12-26.
 | Ids | refused: empty, `.`, `..`, `../x`, `../../../victim`, `a/b`, `/a`, `-rf`, `.a`, with a space, newline, `*`, `$` or `ñ`; accepted: `abc`, `0f-1`, `ses_d53a35`, `a.b`, `a..b` | ok |
 | Paths to delete | refused: empty, `/`, `.`, `..`, `../a`, `/a/`, and `.` or `..` inside; a link in a tree is not followed | ok |
 | Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file; one whose file history cannot be deleted | only `abcd`; the failed one stays listed and goes on retrying |
-| Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`) and 2 tool results | 2 |
+| Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`), 2 tool results and a background task notice | 2 |
 | Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats` | only what was asked |
 | `-d` without asking | no terminal; `--yes` with the start of an id and with a directory | refused |
 | Arguments to a window | 33, with quotes, `\`, `$HOME`, `$(id)`, backquotes, `;`, `*`, newlines, UTF-8, `--session`, empty, and one of 8000 bytes | arrive as they were, no `$` in the terminal's command |
@@ -29,7 +29,7 @@ Last run: 2026-12-26.
 | Titles aligned | an agy and a claude session in the same directory | same column |
 | Languages | es, pt, et, ko, hi, si, ta, ru, ja, zh_CN: `{placeholders}` and ` · ` as in the original; F1, `i`, `d`, `n` and `e` boxes at 80x24; `-h` | translated, no crash |
 
-Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results counted as messages. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
 
 ## By hand before each release
 

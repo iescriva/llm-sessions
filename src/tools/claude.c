@@ -26,7 +26,8 @@ static session *read_one(const char *path, const char *proj)
 	while (getline(&line, &cap, f) > 0) {
 		/* cheap prefilter: only parse the few record types we use */
 		if (strstr(line, "\"type\":\"user\"")) {
-			if (!strstr(line, "\"type\":\"tool_result\"")) s->msgs++;  /* tool results are "user" records too */
+			/* tool results and notices of background tasks are "user" records too */
+			if (!strstr(line, "\"type\":\"tool_result\"") && !strstr(line, "\"kind\":\"task-notification\"")) s->msgs++;
 			if (nz(s->cwd) && nz(s->first)) continue;
 		} else if (!strstr(line, "\"custom-title\"") && !strstr(line, "\"ai-title\"") && !strstr(line, "\"last-prompt\"")) {
 			continue;

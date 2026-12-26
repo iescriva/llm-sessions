@@ -15,6 +15,8 @@ here() { for f; do [ -e "$f" ] || { echo "missing: $f"; return 1; }; done; }
 gone() { for f; do [ ! -e "$f" ] || { echo "still there: $f"; return 1; }; done; }
 run() { "$bin" "$@" </dev/null; }
 listed() { run -l | cut -f2 | grep -qxF -e "$1"; }
+# in CI nothing may be missing
+skipped() { echo "skipped: $1"; [ -z "$CI" ] || ok "nothing skipped in CI" false; }
 has() { "$bin" -h | tr '\n' ' ' | grep -qF "$1"; }
 
 mkdir -p "$T/unit" "$T/bin" "$HOME"
@@ -46,10 +48,11 @@ if has "Claude Code"; then
 		ok "claude: $i untouched" here "$P/$i.jsonl" "$P/$i" "$C/file-history/$i" "$C/session-env/$i" "$C/todos/$i.json" "$C/todos/$i-agent-$i.json"
 	done
 
-	# tool results were counted as messages
+	# tool results and notices were counted as messages
 	{ cat "$P/other.jsonl"; for i in 1 2; do echo '{"type":"user","message":{"content":[{"tool_use_id":"x","type":"tool_result","content":"r"}]},"toolUseResult":{}}'; done
+		echo '{"type":"user","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>"}}'
 		echo '{"type":"user","message":{"content":"about \"type\":\"tool_result\""}}'; } > "$P/stuck.jsonl"
-	ok "claude: tool results are not messages" [ "$(run -l | awk -F'\t' '$2 == "stuck" { print $4 }')" = 2 ]
+	ok "claude: tool results and notices are not messages" [ "$(run -l | awk -F'\t' '$2 == "stuck" { print $4 }')" = 2 ]
 
 	# the .jsonl went first: after a failure the rest could not be deleted from the list
 	mkdir -p "$C/file-history/stuck"; : > "$C/file-history/stuck/f"; : > "$C/todos/stuck"; chmod 555 "$C/file-history/stuck"
@@ -158,7 +161,7 @@ if has "Claude Code"; then
 		ok "open session that does not close: refused" no run -d stays --yes 2>/dev/null
 		ok "open session that does not close: kept" here "$P/stays.jsonl"
 		kill -9 $pid; wait $pid 2>/dev/null
-	else echo "skipped: open sessions (no /proc)"; fi
+	else skipped "open sessions (no /proc)"; fi
 fi
 
 if has "Gemini CLI"; then
@@ -200,7 +203,7 @@ if has Antigravity; then
 	ok "titles aligned: claude" grep -qF '[claude] aligned' "$T/aligned"
 	ok "titles aligned: agy" grep -qF '[agy]    aligned' "$T/aligned"
 	ok "-l agy,claude: both" [ "$(run -l agy,claude | cut -f1 | sort -u | tr '\n' ' ')" = "agy claude " ]
-	else echo "skipped: agy (no sqlite3 command)"; fi
+	else skipped "agy (no sqlite3 command)"; fi
 fi
 
 if has Codex; then
@@ -223,7 +226,7 @@ if has Codex; then
 fi
 
 # every language: {placeholders} and " · " kept, and the boxes open; tests/lang.py says which text is wrong
-if command -v python3 >/dev/null; then ok "translations keep placeholders" python3 -I tests/lang.py po/*.po; else echo "skipped: placeholders (no python3)"; fi
+if command -v python3 >/dev/null; then ok "translations keep placeholders" python3 -I tests/lang.py po/*.po; else skipped "placeholders (no python3)"; fi
 mkdir -p "$T/pfx/bin" "$HOME/w"
 cp "$bin" "$T/pfx/bin"
 printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"hi"}}\n' "$HOME/w" > "${P:-$T}/lang.jsonl"
@@ -251,7 +254,7 @@ if has "Claude Code" && [ -n "$utf8" ]; then
 		ok "$l: the button to hide is there" grep -qF "$(cat "$T/lang.$l.hide")" "$T/lang.$l"
 		ok "$l: help" no grep -q '^Usage' "$T/lang.$l.help"
 	done
-else echo "skipped: languages (no UTF-8 locale other than C)"; fi
+else skipped "languages (no UTF-8 locale other than C)"; fi
 
 wait $unit || bad=$((bad + 1))
 echo "sessions: $n checks, $bad failed"
