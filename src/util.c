@@ -345,6 +345,7 @@ int json_save(json_t *o, const char *path, size_t flags)
 	int fd = mkstemp(tmp), rc = fd < 0 ? -1 : 0, e;
 	if (!rc && !stat(path, &st)) rc = fchmod(fd, st.st_mode & 07777);
 	if (!rc) rc = json_dumpfd(o, fd, flags);
+	if (!rc && fsync(fd) && errno != EINVAL) rc = -1;  /* or a power cut could leave it empty */
 	e = errno;
 	if (fd >= 0 && close(fd) && !rc) { rc = -1; e = errno; }
 	if (!rc && (rc = rename(tmp, path))) e = errno;

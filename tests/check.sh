@@ -46,6 +46,21 @@ if has "Claude Code"; then
 		ok "claude: $i untouched" here "$P/$i.jsonl" "$P/$i" "$C/file-history/$i" "$C/session-env/$i" "$C/todos/$i.json" "$C/todos/$i-agent-$i.json"
 	done
 
+	# tool results were counted as messages
+	{ cat "$P/other.jsonl"; for i in 1 2; do echo '{"type":"user","message":{"content":[{"tool_use_id":"x","type":"tool_result","content":"r"}]},"toolUseResult":{}}'; done
+		echo '{"type":"user","message":{"content":"about \"type\":\"tool_result\""}}'; } > "$P/stuck.jsonl"
+	ok "claude: tool results are not messages" [ "$(run -l | awk -F'\t' '$2 == "stuck" { print $4 }')" = 2 ]
+
+	# the .jsonl went first: after a failure the rest could not be deleted from the list
+	mkdir -p "$C/file-history/stuck"; : > "$C/file-history/stuck/f"; : > "$C/todos/stuck"; chmod 555 "$C/file-history/stuck"
+	if [ "$(id -u)" -ne 0 ]; then
+		ok "claude: a failed delete says so" no run -d stuck --yes >/dev/null 2>&1
+		ok "claude: and can be retried" listed stuck
+	fi
+	chmod 755 "$C/file-history/stuck"
+	ok "claude: retried" run -d stuck --yes >/dev/null
+	ok "claude: all gone" gone "$P/stuck.jsonl" "$C/file-history/stuck" "$C/todos/stuck"
+
 	# HOME without a slash wrote a byte too many (seen with ASan)
 	ok "-d ~ with HOME=home" sh -c 'cd "$1" && HOME=home "$2" -d "~" --yes 2>&1 | grep -qx "No sessions in /home"' - "$T" "$bin"
 

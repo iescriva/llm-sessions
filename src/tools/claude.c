@@ -26,7 +26,7 @@ static session *read_one(const char *path, const char *proj)
 	while (getline(&line, &cap, f) > 0) {
 		/* cheap prefilter: only parse the few record types we use */
 		if (strstr(line, "\"type\":\"user\"")) {
-			s->msgs++;
+			if (!strstr(line, "\"type\":\"tool_result\"")) s->msgs++;  /* tool results are "user" records too */
 			if (nz(s->cwd) && nz(s->first)) continue;
 		} else if (!strstr(line, "\"custom-title\"") && !strstr(line, "\"ai-title\"") && !strstr(line, "\"last-prompt\"")) {
 			continue;
@@ -82,12 +82,12 @@ static void scan(sessions *out)
 	free(projects);
 }
 
-/* the .jsonl plus what the session leaves behind: subagents, file history, env, todos */
+/* what the session leaves behind (subagents, file history, env, todos), then the .jsonl: if anything fails it is still listed, to retry */
 static int delete(const session *s, char *err, size_t errlen)
 {
 	char *projects = tool_path(&tool_claude, "projects"), *pdir = path_join(projects, s->proj);
 	char *fh = tool_path(&tool_claude, "file-history"), *se = tool_path(&tool_claude, "session-env"), *todos = tool_path(&tool_claude, "todos");
-	char *paths[] = { xstrdup(s->path), path_join(pdir, s->id), path_join(fh, s->id), path_join(se, s->id) };
+	char *paths[] = { path_join(pdir, s->id), path_join(fh, s->id), path_join(se, s->id) };
 	int rc = 0;
 	for (size_t i = 0; i < sizeof paths / sizeof *paths; i++) {
 		if (!rc && rm_rf(paths[i])) { snprintf(err, errlen, "%s: %m", paths[i]); rc = -1; }
@@ -97,12 +97,13 @@ static int delete(const session *s, char *err, size_t errlen)
 	struct dirent *e;
 	while (!rc && d && (e = readdir(d))) {
 		size_t l = strlen(s->id);
-		if (strncmp(e->d_name, s->id, l) || !strchr("-.", e->d_name[l])) continue;
+		if (strncmp(e->d_name, s->id, l) || (e->d_name[l] && !strchr("-.", e->d_name[l]))) continue;
 		char *p = path_join(todos, e->d_name);
 		if (rm_rf(p)) { snprintf(err, errlen, "%s: %m", p); rc = -1; }
 		free(p);
 	}
 	if (d) closedir(d);
+	if (!rc && rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); rc = -1; }
 	if (!rc) rmdir(pdir);  /* only if it was its last session */
 	free(projects); free(pdir); free(fh); free(se); free(todos);
 	return rc;
