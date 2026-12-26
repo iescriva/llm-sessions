@@ -552,6 +552,9 @@ static int one_of(const char *base, const char *local, wint_t c)
 /* TRANSLATORS: the keys for yes, both cases */
 int is_yes(wint_t c) { return one_of("yY", _("yY"), c); }
 
+/* TRANSLATORS: the keys to hide a session instead of deleting it, both cases; not those for yes or no */
+int is_hide(wint_t c) { return one_of("", _("hH"), c); }
+
 /* The option chosen, starting on sel, or cancel for n and Esc; y is the first one. If box is not NULL, space (un)marks it. */
 static int choose(const char *title, const char *text, const char *const *opts, int n, int sel, int cancel, const char *hint, const char *box, int *marked)
 {

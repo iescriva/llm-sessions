@@ -52,7 +52,16 @@ static char *locale_dir(void)
 	return xstrdup(LOCALEDIR);
 }
 
-/* asks unless yes; 0 if deleted */
+/* prints the ids of those that change; 0 if all went well */
+static int hide(session *const *v, size_t n, int on)
+{
+	char err[256];
+	if (hidden_set(v, n, on, err, sizeof err)) { fprintf(stderr, "%s\n", err); return 1; }
+	for (size_t i = 0; i < n; i++) if (v[i]->hidden != on) printf("%s\n", v[i]->id);
+	return 0;
+}
+
+/* asks unless yes, and may be told to hide it instead; 0 if deleted */
 static int delete_one(session *s, int yes)
 {
 	if (!yes) {
@@ -65,12 +74,16 @@ static int delete_one(session *s, int yes)
 			printf("%s\n", m);
 			free(m);
 		}
-		wchar_t *y = to_wide(_("yY")), *no = to_wide(_("nN"));
-		printf("%s [%lc/%lc] ", _("Delete this session and its data?"), (wint_t)y[0], (wint_t)no[1]);
-		free(y); free(no);
+		wchar_t *y = to_wide(_("yY")), *no = to_wide(_("nN")), *h = to_wide(_("hH"));
+		printf("%s [%lc = %s, %lc = %s", _("Delete this session and its data?"), (wint_t)y[0], _("Yes"), (wint_t)no[1], _("No"));
+		if (!s->hidden) printf(", %lc = %s", (wint_t)h[0], _("Hide"));
+		printf("] ");
+		free(y); free(no); free(h);
 		fflush(stdout);
 		wchar_t a[64];
-		if (!fgetws(a, 64, stdin) || !is_yes(a[0])) return 1;
+		if (!fgetws(a, 64, stdin)) return 1;
+		if (!s->hidden && is_hide(a[0])) { hide(&s, 1, 1); return 1; }
+		if (!is_yes(a[0])) return 1;
 	}
 	char err[256] = "";
 	if (session_close(s)) snprintf(err, sizeof err, "%s", _("It did not close"));
@@ -117,17 +130,20 @@ static int same_dir(const char *a, const char *b)
 	return same;
 }
 
-/* -d ID|DIR... [--yes]; if several match, they are asked one by one. 0 if all were deleted */
-static int delete_sessions(const sessions *ss, char **ids, int n)
+enum { DELETE = -1, SHOW, HIDE };
+
+/* -d ID|DIR... [--yes]; if several match, they are asked one by one. 0 if all were deleted.
+   --hide and --show ID|DIR... do not ask: one undoes the other. An id that several start with is refused. */
+static int act_on(int what, const sessions *ss, char **ids, int n)
 {
 	int yes = 0, rc = 0, count = 0;
 	for (int i = 0; i < n; i++) {
-		if (!strcmp(ids[i], "--yes")) yes = 1;
+		if (what == DELETE && !strcmp(ids[i], "--yes")) yes = 1;
 		else if (*ids[i] == '-' || !*ids[i]) { count = 0; break; }
 		else count++;
 	}
-	if (!count) { fprintf(stderr, "llm-sessions -d | --delete ID|DIR... [--yes]\n"); return 2; }
-	if (!yes && !isatty(0)) { fprintf(stderr, "%s\n", _("Not a terminal: add --yes to delete without asking")); return 2; }
+	if (!count) { fprintf(stderr, what == DELETE ? "llm-sessions -d | --delete ID|DIR... [--yes]\n" : "llm-sessions --hide | --show ID|DIR...\n"); return 2; }
+	if (what == DELETE && !yes && !isatty(0)) { fprintf(stderr, "%s\n", _("Not a terminal: add --yes to delete without asking")); return 2; }
 	session **found = xrealloc(NULL, sizeof *found * (ss->n + 1));
 	char *seen = xrealloc(NULL, ss->n + 1);  /* already asked: two IDs may match the same one */
 	memset(seen, 0, ss->n + 1);
@@ -145,7 +161,7 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 			if (!yes || exact) seen[j] = 1;
 		}
 		if (!matches) complain(dir ? _("No sessions in {id}") : _("No session with id {id}"), dir ? dir : id, "");
-		if (nf > 1) {
+		if (nf > 1 && (what == DELETE || !dir)) {
 			complain(dir ? _("Sessions in {id}") : _("Several sessions have an id starting with {id}"), dir ? dir : id, ":");
 			for (size_t j = 0; j < nf; j++) {
 				char w[32], *name = oneline(found[j]->name);
@@ -158,6 +174,10 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 		free(dir);
 		if (!matches) { rc = 1; continue; }
 		if (!nf) continue;
+		if (what != DELETE) {
+			rc |= nf > 1 && !is_dir_arg ? 1 : hide(found, nf, what == HIDE);
+			continue;
+		}
 		if (yes && is_dir_arg) { fprintf(stderr, "%s\n", _("--yes does not work with a directory: give the ids")); rc = 1; continue; }
 		if (yes && nf > 1) { rc = 1; continue; }
 		if (yes && !exact) { complain(_("--yes needs the whole id: {id}"), found[0]->id, ""); rc = 1; continue; }
@@ -176,7 +196,7 @@ static int is_opt(const char *a, const char *brief, const char *full) { return !
 static const char *our_option(int argc, char **argv)
 {
 	const char *first = argc > 1 ? argv[1] : "";
-	if (!is_opt(first, "-l", "--list") && strncmp(first, "--list=", 7) && !is_opt(first, "-d", "--delete")
+	if (!is_opt(first, "-l", "--list") && strncmp(first, "--list=", 7) && !is_opt(first, "-d", "--delete") && strcmp(first, "--hide") && strcmp(first, "--show")
 		&& !is_opt(first, "-h", "--help") && !is_opt(first, "-V", "--version")) return "";
 	for (int i = 1; i < argc && strcmp(argv[i], "--"); i++)
 		if (is_opt(argv[i], "-h", "--help") || is_opt(argv[i], "-V", "--version")) return argv[i];
@@ -200,7 +220,8 @@ int main(int argc, char **argv)
 	}
 	if (is_opt(opt, "-h", "--help")) {
 		fputs(_("Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] [--] [ARGS...]\n"
-			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"), stdout);
+			"       llm-sessions -d | --delete ID|DIR... [--yes]\n"
+			"       llm-sessions --hide | --show ID|DIR...\n"), stdout);
 		char *names = tool_titles(0), *text = fmt(_("Lists the sessions of the LLM command-line clients it finds ({tools}) by directory, to resume or delete them."), "tools", names, NULL), **lines = wrap(text, 80);
 		fputc('\n', stdout);
 		for (int i = 0; lines[i]; i++) puts(lines[i]);
@@ -211,6 +232,8 @@ int main(int argc, char **argv)
 			"  -l json            the same as a JSON array, with first and last prompt\n"
 			"  -d, --delete ID... delete sessions by id, its start or directory (.); asks first\n"
 			"  --yes              with --delete, do not ask; needs the whole ids\n"
+			"  --hide ID...       leave sessions out of the list, without deleting anything\n"
+			"  --show ID...       show them again\n"
 			"  -h, --help         show this help\n"
 			"  -V, --version      show the version and license\n"
 			"\n"
@@ -234,11 +257,12 @@ int main(int argc, char **argv)
 		}
 		return 1;
 	}
-	if (is_opt(opt, "-d", "--delete")) {
+	int what = !strcmp(opt, "--hide") ? HIDE : !strcmp(opt, "--show") ? SHOW : DELETE;
+	if (what != DELETE || is_opt(opt, "-d", "--delete")) {
 		sessions ss = {0};
 		for (size_t i = 0; i < n; i++) found[i]->scan(&ss);
 		names_apply(&ss);
-		int rc = delete_sessions(&ss, argv + 2, argc - 2);
+		int rc = act_on(what, &ss, argv + 2, argc - 2);
 		sessions_clear(&ss);
 		return rc;
 	}

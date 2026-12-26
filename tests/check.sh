@@ -94,6 +94,30 @@ if has "Claude Code"; then
 	ok "-d deletes a hidden one" run -d typed --yes >/dev/null
 	ok "deleted: no longer noted as hidden" no grep -q typed "$H"
 
+	# --hide, --show and the question of -d
+	F=$HOME/.claude/projects/-w; mkdir -p "$HOME/y"
+	for i in hh1 hh2 k1; do printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"hi"}}\n' "$HOME/y" > "$F/$i.jsonl"; done
+	hid() { run -l json | tr -d ' \n' | grep -o '"id":"[^"]*"[^}]*"hidden":true' | cut -d'"' -f4 | sort | tr '\n' ' '; }
+	ok "--hide: an id" [ "$(run --hide hh1)" = hh1 ]
+	ok "--hide: again, nothing changes" [ -z "$(run --hide hh1)" ]
+	ok "--hide: the start of several, refused" no run --hide hh 2>/dev/null
+	ok "--hide: the start of one" [ "$(run --hide k)" = k1 ]
+	ok "--hide: unknown" no run --hide zzz 2>/dev/null
+	ok "--hide: --yes refused" no run --hide hh2 --yes 2>/dev/null
+	ok "--hide: only those" [ "$(hid)" = "hh1 k1 " ]
+	ok "--hide: a directory" [ "$(run --hide "$HOME/y")" = hh2 ]
+	ok "--show: an id" [ "$(run --show k1)" = k1 ]
+	ok "--show: a directory" [ "$(run --show "$HOME/y" | sort | tr '\n' ' ')" = "hh1 hh2 " ]
+	ok "--show: all" [ -z "$(hid)" ]
+	ask() { "$top/tests/unit" --type "$T/bin/ask" "$1$cr" >"$T/asked"; }
+	printf '#!/bin/sh\nexec "%s" -d k1\n' "$bin" > "$T/bin/ask"; chmod +x "$T/bin/ask"
+	ask ''; ok "-d, Enter: nothing" [ -z "$(hid)" ]
+	ask h; ok "-d, h: hidden" [ "$(hid)" = "k1 " ]
+	ok "-d, h: offered" grep -q 'h = Hide' "$T/asked"
+	ask h; ok "-d on a hidden one: not offered" no grep -q 'h = Hide' "$T/asked"
+	ok "-d, h: not deleted" here "$F/k1.jsonl"
+	ask y; ok "-d, y: deleted" gone "$F/k1.jsonl"
+
 	# an open session is closed before deleting it, or its client writes it back
 	if [ -r /proc/self/stat ]; then
 		mkdir -p "$C/sessions"

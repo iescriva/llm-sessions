@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 11:59+0100\n"
+"POT-Creation-Date: 2026-12-26 12:09+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -43,67 +43,86 @@ msgstr ""
 "මෙය නිදහස් මෘදුකාංගයකි: ඔබට එය වෙනස් කිරීමට සහ නැවත බෙදා හැරීමට නිදහස ඇත.\n"
 "නීතියෙන් ඉඩ දෙන තරමට කිසිදු වගකීමක් නැත.\n"
 
-#: src/main.c:64 src/ui.c:738
+#: src/main.c:73 src/ui.c:741
 msgid "Open in another window, will be closed: {n}"
 msgstr "වෙනත් කවුළුවක විවෘතයි, වසනු ලැබේ: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:68 src/ui.c:553
+#: src/main.c:77 src/ui.c:553
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:68 src/ui.c:572
+#: src/main.c:77 src/ui.c:575
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:69 src/ui.c:724
+#. TRANSLATORS: the keys to hide a session instead of deleting it, both cases; not those for yes or no
+#: src/main.c:77 src/ui.c:556
+msgid "hH"
+msgstr "hH"
+
+#: src/main.c:78 src/ui.c:727
 msgid "Delete this session and its data?"
 msgstr "මෙම සැසිය සහ එහි දත්ත මකන්නද?"
 
-#: src/main.c:76 src/ui.c:775 src/ui.c:874
+#: src/main.c:78 src/ui.c:582
+msgid "Yes"
+msgstr "ඔව්"
+
+#: src/main.c:78 src/ui.c:582
+msgid "No"
+msgstr "නැත"
+
+#: src/main.c:79 src/ui.c:763
+msgid "Hide"
+msgstr "සඟවන්න"
+
+#: src/main.c:89 src/ui.c:778 src/ui.c:877
 msgid "It did not close"
 msgstr "එය වැසුණේ නැත"
 
-#: src/main.c:130
+#: src/main.c:146
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "මෙය පර්යන්තයක් නොවේ: නොවිමසා මැකීමට --yes එක් කරන්න"
 
-#: src/main.c:147
+#: src/main.c:163
 msgid "No sessions in {id}"
 msgstr "{id} හි සැසි නැත"
 
-#: src/main.c:147
+#: src/main.c:163
 msgid "No session with id {id}"
 msgstr "id {id} සහිත සැසියක් නැත"
 
-#: src/main.c:149
+#: src/main.c:165
 msgid "Sessions in {id}"
 msgstr "{id} හි සැසි"
 
-#: src/main.c:149
+#: src/main.c:165
 msgid "Several sessions have an id starting with {id}"
 msgstr "{id} න් ආරම්භ වන id සහිත සැසි කිහිපයක් ඇත"
 
-#: src/main.c:161
+#: src/main.c:181
 msgid "--yes does not work with a directory: give the ids"
 msgstr "--yes ෆෝල්ඩරයක් සමඟ ක්‍රියා නොකරයි: id ලබා දෙන්න"
 
-#: src/main.c:163
+#: src/main.c:183
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes සඳහා සම්පූර්ණ id අවශ්‍යයි: {id}"
 
-#: src/main.c:202
+#: src/main.c:222
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
+"       llm-sessions --hide | --show ID|DIR...\n"
 msgstr ""
 "භාවිතය: llm-sessions [-l | --list [ආකෘතිය]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
+"       llm-sessions --hide | --show ID|DIR...\n"
 
-#: src/main.c:204
+#: src/main.c:225
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +130,7 @@ msgstr ""
 "හමු වූ ටර්මිනල් LLM සේවාලාභීන්ගේ ({tools}) සැසි ෆෝල්ඩරය අනුව පෙන්වයි, නැවත ආරම්භ කිරීමට හෝ "
 "මකා දැමීමට."
 
-#: src/main.c:209
+#: src/main.c:230
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -120,6 +139,9 @@ msgid ""
 "  -d, --delete ID... delete sessions by id, its start or directory (.); asks "
 "first\n"
 "  --yes              with --delete, do not ask; needs the whole ids\n"
+"  --hide ID...       leave sessions out of the list, without deleting "
+"anything\n"
+"  --show ID...       show them again\n"
 "  -h, --help         show this help\n"
 "  -V, --version      show the version and license\n"
 "\n"
@@ -131,24 +153,26 @@ msgstr ""
 "  -l json            එයම JSON අරාවක් ලෙස, පළමු සහ අවසාන පණිවිඩය සමඟ\n"
 "  -d, --delete ID... id, එහි ආරම්භය හෝ ෆෝල්ඩරය (.) අනුව සැසි මකයි; පළමුව විමසයි\n"
 "  --yes              --delete සමඟ, නොවිමසයි; සම්පූර්ණ id අවශ්‍යයි\n"
+"  --hide ID...       කිසිවක් නොමකා සැසි ලැයිස්තුවෙන් සඟවන්න\n"
+"  --show ID...       ඒවා නැවත පෙන්වන්න\n"
 "  -h, --help         මෙම උදව්ව පෙන්වයි\n"
 "  -V, --version      අනුවාදය සහ බලපත්‍රය පෙන්වයි\n"
 "\n"
 "සැසියක් නැවත ආරම්භ කරන විට ARGS මෙවලමට ලබා දේ; ලැයිස්තුවේ a මගින් ඒවා වෙනස් කරන්න.\n"
 
-#: src/main.c:218
+#: src/main.c:241
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "ලැයිස්තුවේ n මගින් කර්සරය ඇති නාමාවලියේද N මගින් වෙනත් නාමාවලියකද නව සැසියක් අරඹයි.\n"
 
-#: src/main.c:229
+#: src/main.c:252
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "සැසි හමු නොවීය. වැඩසටහන PATH හි ඇති සහ මෙහි සැසි ඇති සේවාලාභීන් පෙන්වයි:"
 
-#: src/main.c:248
+#: src/main.c:272
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "නොදන්නා ආකෘතිය: {f} (tsv හෝ json)"
 
@@ -202,7 +226,7 @@ msgstr "තර්ක: {a}"
 msgid "filter: {f}"
 msgstr "පෙරහන: {f}"
 
-#: src/ui.c:321 src/ui.c:627
+#: src/ui.c:321 src/ui.c:630
 msgid "msgs"
 msgstr "පණිවිඩ"
 
@@ -214,279 +238,267 @@ msgstr "අවසන්"
 msgid "Arguments for the tool: "
 msgstr "මෙවලම සඳහා තර්ක: "
 
-#: src/ui.c:579
-msgid "Yes"
-msgstr "ඔව්"
-
-#: src/ui.c:579
-msgid "No"
-msgstr "නැත"
-
-#: src/ui.c:622
+#: src/ui.c:625
 msgid "not open"
 msgstr "විවෘත නැත"
 
-#: src/ui.c:622
+#: src/ui.c:625
 msgid "open, working"
 msgstr "විවෘතයි, ක්‍රියා කරයි"
 
-#: src/ui.c:622
+#: src/ui.c:625
 msgid "open"
 msgstr "විවෘතයි"
 
-#: src/ui.c:625 src/ui.c:892 src/ui.c:893
+#: src/ui.c:628 src/ui.c:895 src/ui.c:896
 msgid "Name:"
 msgstr "නම:"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "Original:"
 msgstr "මුල් නම:"
 
-#: src/ui.c:625 src/ui.c:1048
+#: src/ui.c:628 src/ui.c:1051
 msgid "Client:"
 msgstr "සේවාලාභියා:"
 
-#: src/ui.c:625 src/ui.c:659 src/ui.c:1048
+#: src/ui.c:628 src/ui.c:662 src/ui.c:1051
 msgid "Directory:"
 msgstr "නාමාවලිය:"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "Id:"
 msgstr "Id:"
 
-#: src/ui.c:625 src/ui.c:659
+#: src/ui.c:628 src/ui.c:662
 msgid "Activity:"
 msgstr "ක්‍රියාකාරකම:"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "State:"
 msgstr "තත්ත්වය:"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "First:"
 msgstr "පළමු:"
 
-#: src/ui.c:625
+#: src/ui.c:628
 msgid "Last:"
 msgstr "අවසන්:"
 
-#: src/ui.c:627
+#: src/ui.c:630
 msgid " (ACTIVE <2 min ago)"
 msgstr " (සක්‍රිය, මිනිත්තු 2කට අඩු)"
 
-#: src/ui.c:659
+#: src/ui.c:662
 msgid "Sessions:"
 msgstr "සැසි:"
 
-#: src/ui.c:659
+#: src/ui.c:662
 msgid "Open:"
 msgstr "විවෘත:"
 
-#: src/ui.c:659
+#: src/ui.c:662
 msgid "Size:"
 msgstr "ප්‍රමාණය:"
 
-#: src/ui.c:660
+#: src/ui.c:663
 msgid " (no longer exists)"
 msgstr " (තවදුරටත් නොපවතී)"
 
-#: src/ui.c:687
+#: src/ui.c:690
 msgid "Hidden: {n} (press t to see them)"
 msgstr "සැඟවූ: {n} (බැලීමට t ඔබන්න)"
 
-#: src/ui.c:687
+#: src/ui.c:690
 msgid "Shown again: {n}"
 msgstr "නැවත පෙන්වූ: {n}"
 
-#: src/ui.c:714
+#: src/ui.c:717
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", සක්‍රිය {n}"
 msgstr[1] ", සක්‍රිය {n}"
 
-#: src/ui.c:716
+#: src/ui.c:719
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d} හි පෙරූ සැසි {n}{w}"
 msgstr[1] "{d} හි පෙරූ සැසි {n}{w}"
 
-#: src/ui.c:717
+#: src/ui.c:720
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d} හි සැසි {n}{w}"
 msgstr[1] "{d} හි සැසි {n}{w}"
 
-#: src/ui.c:719
+#: src/ui.c:722
 msgid "Delete {what} and its data?"
 msgstr "{what} සහ එහි දත්ත මකන්නද?"
 
-#: src/ui.c:738
+#: src/ui.c:741
 msgid "WORKING, will be cut off: {n}"
 msgstr "ක්‍රියා කරමින් පවතී, නතර වනු ඇත: {n}"
 
-#: src/ui.c:758
+#: src/ui.c:761
 msgid "Space: remember the choice for {tools}"
 msgstr "Space: {tools} සඳහා තේරීම මතක තබාගන්න"
 
-#: src/ui.c:760 src/ui.c:770
+#: src/ui.c:763 src/ui.c:773
 msgid "Delete"
 msgstr "මකන්න"
 
-#: src/ui.c:760
+#: src/ui.c:763
 msgid "Show"
 msgstr "පෙන්වන්න"
 
-#: src/ui.c:760
-msgid "Hide"
-msgstr "සඟවන්න"
-
-#: src/ui.c:760
+#: src/ui.c:763
 msgid "←→ change · Enter accept · Esc cancel"
 msgstr "←→ වෙනස් · Enter පිළිගන්න · Esc අවලංගු"
 
-#: src/ui.c:770 src/ui.c:873
+#: src/ui.c:773 src/ui.c:876
 msgid "Closing it…"
 msgstr "වසමින්…"
 
-#: src/ui.c:781
+#: src/ui.c:784
 msgid " Error in {id}: {e}"
 msgstr " {id} හි දෝෂය: {e}"
 
-#: src/ui.c:784
+#: src/ui.c:787
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " {n}ක් මකා දමන ලදී"
 msgstr[1] " {n}ක් මකා දමන ලදී"
 
-#: src/ui.c:786
+#: src/ui.c:789
 msgid "Not deleted: {n}"
 msgstr "මකා නොදැමූ: {n}"
 
-#: src/ui.c:828 src/ui.c:830 src/ui.c:837
+#: src/ui.c:831 src/ui.c:833 src/ui.c:840
 msgid "Session already open"
 msgstr "සැසිය දැනටමත් විවෘතයි"
 
-#: src/ui.c:828
+#: src/ui.c:831
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "එය ක්‍රියා කරමින් පවතින අතර නතර වනු ඇත. වසා මෙහි ගෙන එන්නද?"
 
-#: src/ui.c:829
+#: src/ui.c:832
 msgid "This session is already open. Close it and bring it here?"
 msgstr "මෙම සැසිය දැනටමත් විවෘතයි. වසා මෙහි ගෙන එන්නද?"
 
-#: src/ui.c:830
+#: src/ui.c:833
 msgid "Closing the other one…"
 msgstr "අනෙක වසමින්…"
 
-#: src/ui.c:831
+#: src/ui.c:834
 msgid "It did not close, so nothing was opened"
 msgstr "එය වැසුණේ නැත, එබැවින් කිසිවක් විවෘත කළේ නැත"
 
-#: src/ui.c:837
+#: src/ui.c:840
 msgid "This session seems to be open already. Open it again?"
 msgstr "මෙම සැසිය දැනටමත් විවෘතව ඇති බව පෙනේ. නැවත විවෘත කරන්නද?"
 
-#: src/ui.c:843
+#: src/ui.c:846
 msgid "The session's directory no longer exists: {d}"
 msgstr "සැසි නාමාවලිය තවදුරටත් නොපවතී: {d}"
 
-#: src/ui.c:850
+#: src/ui.c:853
 msgid "Could not open a window: {e}"
 msgstr "කවුළුවක් විවෘත කළ නොහැකි විය: {e}"
 
-#: src/ui.c:852
+#: src/ui.c:855
 msgid "Opened in a new window: {d}"
 msgstr "නව කවුළුවක විවෘත කළා: {d}"
 
-#: src/ui.c:866
+#: src/ui.c:869
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "මෙතැනින් වැසිය හැක්කේ Linux හි {tools} සැසි පමණි"
 
-#: src/ui.c:867
+#: src/ui.c:870
 msgid "This client does not tell whether a session is open"
 msgstr "සැසියක් විවෘතදැයි මෙම සේවාලාභියා නොකියයි"
 
-#: src/ui.c:871
+#: src/ui.c:874
 msgid "This session is not open"
 msgstr "මෙම සැසිය විවෘතව නැත"
 
-#: src/ui.c:872 src/ui.c:873
+#: src/ui.c:875 src/ui.c:876
 msgid "Close session"
 msgstr "සැසිය වසන්න"
 
-#: src/ui.c:872
+#: src/ui.c:875
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "එය ක්‍රියා කරමින් පවතින අතර නතර වනු ඇත. වසන්නද?"
 
-#: src/ui.c:872
+#: src/ui.c:875
 msgid "Close this session, open in another window?"
 msgstr "වෙනත් කවුළුවක විවෘත මෙම සැසිය වසන්නද?"
 
-#: src/ui.c:874
+#: src/ui.c:877
 msgid "Session closed"
 msgstr "සැසිය වසන ලදී"
 
-#: src/ui.c:889
+#: src/ui.c:892
 msgid "Rename session"
 msgstr "සැසිය නැවත නම් කරන්න"
 
-#: src/ui.c:889
+#: src/ui.c:892
 msgid "Enter done · Esc undo"
 msgstr "Enter අවසන් · Esc අහෝසි"
 
-#: src/ui.c:908
+#: src/ui.c:911
 msgid "Could not save the name: {e}"
 msgstr "නම සුරැකිය නොහැකි විය: {e}"
 
-#: src/ui.c:954 src/ui.c:955
+#: src/ui.c:957 src/ui.c:958
 msgid "Keys"
 msgstr "යතුරු"
 
-#: src/ui.c:972
+#: src/ui.c:975
 msgid "Information"
 msgstr "තොරතුරු"
 
-#: src/ui.c:1023 src/ui.c:1099
+#: src/ui.c:1026 src/ui.c:1102
 msgid "no such directory"
 msgstr "එවැනි නාමාවලියක් නැත"
 
-#: src/ui.c:1048
+#: src/ui.c:1051
 msgid "Message:"
 msgstr "පණිවිඩය:"
 
-#: src/ui.c:1048
+#: src/ui.c:1051
 msgid "Arguments:"
 msgstr "තර්ක:"
 
-#: src/ui.c:1048
+#: src/ui.c:1051
 msgid "Open in:"
 msgstr "විවෘත කරන තැන:"
 
-#: src/ui.c:1050
+#: src/ui.c:1053
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab සම්පූර්ණ කරන්න · Enter අවසන් · Esc අහෝසි"
 
-#: src/ui.c:1050
+#: src/ui.c:1053
 msgid "Tab next · Enter done · Esc undo"
 msgstr "Tab ඊළඟ · Enter අවසන් · Esc අහෝසි"
 
-#: src/ui.c:1051
+#: src/ui.c:1054
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab ගමන් · Enter සංස්කරණය · Esc අවලංගු"
 
-#: src/ui.c:1052
+#: src/ui.c:1055
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab ගමන් · ←→ වෙනස් · Enter විවෘත · Esc අවලංගු"
 
-#: src/ui.c:1056
+#: src/ui.c:1059
 msgid "New session"
 msgstr "නව සැසිය"
 
-#: src/ui.c:1100
+#: src/ui.c:1103
 msgid "{d} does not exist. Create it?"
 msgstr "{d} නොපවතී. සාදන්නද?"
 
-#: src/ui.c:1101
+#: src/ui.c:1104
 msgid "New directory"
 msgstr "නව නාමාවලිය"
 
