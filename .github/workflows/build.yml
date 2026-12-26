@@ -1,4 +1,4 @@
-# Build and smoke-test on Linux on every push; macOS (scarce arm64 runners) only on releases and manual runs, attaching the binary to the release.
+# Build and smoke-test on Linux on every push; Linux ARM and macOS (scarce runners) only on releases and manual runs, attaching the binaries to the release.
 name: build
 on:
   push:
@@ -7,6 +7,9 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Released version to build the Linux ARM binary of (empty = this commit)
 permissions:
   contents: write
 jobs:
@@ -14,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(contains(fromJSON('["release","workflow_dispatch"]'), github.event_name) && '["ubuntu-latest","macos-15"]' || '["ubuntu-latest"]') }}
+        os: ${{ fromJSON(contains(fromJSON('["release","workflow_dispatch"]'), github.event_name) && '["ubuntu-latest","ubuntu-24.04-arm","macos-15"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +44,18 @@ jobs:
           mkdir ../some && git archive HEAD | tar -x -C ../some && cd ../some
           make TOOLS="claude codex gemini" VERSION=some
           ./llm-sessions -V && ! ldd llm-sessions | grep sqlite
+      - name: Package (Linux ARM)
+        if: runner.os == 'Linux' && runner.arch == 'ARM64'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          D=$(scripts/build-static.sh ${VERSION:+"$VERSION"} | tail -1)
+          D=$(basename "$D" .tar.gz)
+          ! ldd "dist/$D/bin/llm-sessions" 2>/dev/null | grep '=>'
+          docker run --rm --network none -v "$PWD/dist/$D:/d:ro" debian:stable-slim sh -c '/d/bin/llm-sessions -V && /d/bin/llm-sessions -h >/dev/null'
+          mv "dist/$D.tar.gz" .
+          sha256sum "$D.tar.gz" > "$D.tar.gz.sha256"
+          echo "PKG=$D" >> "$GITHUB_ENV"
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -51,12 +66,12 @@ jobs:
           shasum -a 256 "$D.tar.gz" > "$D.tar.gz.sha256"
           echo "PKG=$D" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'macOS'
+        if: env.PKG
         with:
           name: ${{ env.PKG }}
           path: ${{ env.PKG }}.tar.gz*
       - name: Attach to the release
-        if: runner.os == 'macOS' && github.event_name == 'release'
+        if: env.PKG && github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" "$PKG.tar.gz" "$PKG.tar.gz.sha256" --clobber

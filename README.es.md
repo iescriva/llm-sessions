@@ -16,7 +16,7 @@ Necesita ncursesw, sqlite3, jansson y gettext. En macOS: `brew install ncurses s
 
 Para compilar solo algunos clientes: `make TOOLS="claude codex gemini" install`. Sin `agy`, `opencode` ni `copilot` no hace falta sqlite3. En el ebuild de Gentoo cada uno es un USE (`tool-claude`…), todos activados.
 
-Las releases traen también binarios listos: uno estático para Linux x86_64 y otro para macOS (Apple silicon) que necesita esos mismos paquetes de Homebrew.
+Las releases traen también binarios listos: estáticos para Linux (x86_64 y ARM, aarch64) y otro para macOS (Apple silicon) que necesita esos mismos paquetes de Homebrew.
 
 Windows: no funciona de forma nativa; usa el binario de Linux dentro de WSL (ve las sesiones de los clientes instalados en WSL).
 
