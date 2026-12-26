@@ -67,7 +67,7 @@ if has "Claude Code"; then
 	ok "listed before hiding" sh -c 'echo "$1" | grep -q "find me"' - "$(keys q)"
 	keys j d "$cr" q >/dev/null
 	ok "hidden, not deleted" here "$H" "$P/typed.jsonl" "$P/other.jsonl"
-	ok "hidden: only that one" [ "$(run -l json | tr -d ' \n' | grep -o '"hidden":true' | wc -l)" -eq 1 ]
+	ok "hidden: only that one" [ "$(run -l json,hide | tr -d ' \n' | grep -o '"hidden":true' | wc -l)" -eq 1 ]
 	ok "hidden: not in the list" sh -c '! echo "$1" | grep -q "find me"' - "$(keys q)"
 	ok "hidden: after every tool with t" sh -c 'echo "$1" | grep -q "find me"' - "$(keys t t t t t q)"
 	keys t t t t t j d "$esc" q >/dev/null
@@ -97,7 +97,7 @@ if has "Claude Code"; then
 	# --hide, --show and the question of -d
 	F=$HOME/.claude/projects/-w; mkdir -p "$HOME/y"
 	for i in hh1 hh2 k1; do printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"hi"}}\n' "$HOME/y" > "$F/$i.jsonl"; done
-	hid() { run -l json | tr -d ' \n' | grep -o '"id":"[^"]*"[^}]*"hidden":true' | cut -d'"' -f4 | sort | tr '\n' ' '; }
+	hid() { run -l hide | cut -f2 | sort | tr '\n' ' '; }
 	ok "--hide: an id" [ "$(run --hide hh1)" = hh1 ]
 	ok "--hide: again, nothing changes" [ -z "$(run --hide hh1)" ]
 	ok "--hide: the start of several, refused" no run --hide hh 2>/dev/null
@@ -105,6 +105,11 @@ if has "Claude Code"; then
 	ok "--hide: unknown" no run --hide zzz 2>/dev/null
 	ok "--hide: --yes refused" no run --hide hh2 --yes 2>/dev/null
 	ok "--hide: only those" [ "$(hid)" = "hh1 k1 " ]
+	ok "-l: without the hidden ones" [ "$(run -l | cut -f2 | grep -cx 'hh1\|hh2\|k1')" = 1 ]
+	ok "-l json: without them" no sh -c '"$1" -l json | grep -q "\"hidden\": true"' - "$bin"
+	ok "-l hide,json" [ "$(run -l hide,json | grep -c '"id"')" = 2 ]
+	ok "--list=json,hide" [ "$(run --list=json,hide | grep -c '"id"')" = 2 ]
+	for i in hidden json, hide,xml ,; do ok "-l $i: refused" no run -l $i 2>/dev/null; done
 	ok "--hide: a directory" [ "$(run --hide "$HOME/y")" = hh2 ]
 	ok "--show: an id" [ "$(run --show k1)" = k1 ]
 	ok "--show: a directory" [ "$(run --show "$HOME/y" | sort | tr '\n' ' ')" = "hh1 hh2 " ]

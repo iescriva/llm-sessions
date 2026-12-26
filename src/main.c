@@ -230,6 +230,7 @@ int main(int argc, char **argv)
 		fputs(_("  -l, --list         print every session, tab-separated: tool, id, directory,\n"
 			"                     messages, size, date, title\n"
 			"  -l json            the same as a JSON array, with first and last prompt\n"
+			"  -l hide            only the hidden ones, which are left out otherwise; or hide,json\n"
 			"  -d, --delete ID... delete sessions by id, its start or directory (.); asks first\n"
 			"  --yes              with --delete, do not ask; needs the whole ids\n"
 			"  --hide ID...       leave sessions out of the list, without deleting anything\n"
@@ -243,7 +244,7 @@ int main(int argc, char **argv)
 		license();
 		return 0;
 	}
-	/* -l FORMAT; options after it are ignored */
+	/* -l FORMAT, or several with commas; options after it are ignored */
 	const char *format = is_opt(opt, "-l", "--list") ? argc > 2 && argv[2][0] != '-' ? argv[2] : "tsv" : !strncmp(opt, "--list=", 7) ? opt + 7 : NULL;
 	const tool *found[nall_tools + 1];
 	size_t n = 0;
@@ -267,11 +268,16 @@ int main(int argc, char **argv)
 		return rc;
 	}
 	if (format) {
-		int json = !strcmp(format, "json");
-		if (!json && strcmp(format, "tsv")) {
-			char *m = fmt(_("Unknown format: {f} (tsv or json)"), "f", format, NULL);
-			fprintf(stderr, "%s\n", m);
-			return 2;
+		int json = 0, hidden = 0;
+		for (const char *p = format; p; p = strchr(p, ',') ? strchr(p, ',') + 1 : NULL) {
+			size_t l = strcspn(p, ",");
+			if (l == 4 && !strncmp(p, "json", l)) json = 1;
+			else if (l == 4 && !strncmp(p, "hide", l)) hidden = 1;
+			else if (l != 3 || strncmp(p, "tsv", l)) {
+				char *m = fmt(_("Unknown format: {f} (tsv, json, hide)"), "f", format, NULL);
+				fprintf(stderr, "%s\n", m);
+				return 2;
+			}
 		}
 		sessions ss = {0};
 		for (size_t i = 0; i < n; i++) found[i]->scan(&ss);
@@ -279,6 +285,7 @@ int main(int argc, char **argv)
 		json_t *arr = json ? json_array() : NULL;
 		for (size_t i = 0; i < ss.n; i++) {
 			session *x = ss.v[i];
+			if (x->hidden != hidden) continue;
 			char *nm = oneline(x->name);
 			if (json)
 				json_array_append_new(arr, json_pack("{s:s, s:s, s:s, s:s?, s:s?, s:s?, s:I, s:I, s:f, s:b}",
