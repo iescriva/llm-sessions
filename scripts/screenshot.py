@@ -66,10 +66,10 @@ def screen(prefix, home, lang, start, keys):
 FG, BG = "#d4d4d4", "#1e1e1e"
 COLOR = {"default": FG, "cyan": "#4ec9e0", "brown": "#e5c07b", "yellow": "#e5c07b", "green": "#7ec77e", "red": "#f07178"}
 
-def svg(sc):
+def svg(sc):  # plain enough for Qt too: no percentages nor lists of fonts
     w, h = COLS * CW + 24, ROWS * CH + 24
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.0f} {h:.0f}">', f'<rect width="100%" height="100%" rx="8" fill="{BG}"/>',
-           '<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,\'DejaVu Sans Mono\',monospace" font-size="14">']
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.0f} {h:.0f}">', f'<rect width="{w:.0f}" height="{h:.0f}" rx="8" fill="{BG}"/>',
+           '<g font-family="monospace" font-size="14">']
     for y in range(ROWS):
         x = 0
         while x < COLS:
