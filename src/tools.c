@@ -2,6 +2,7 @@
 /* The supported CLIs. Each file in tools/ registers its own, before main() starts. */
 #include "llm-sessions.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,4 +58,47 @@ char *tool_titles(int closable)
 		l = more;
 	}
 	return l;
+}
+
+/* the first number with a dot in what `name --version` prints, or NULL */
+static char *client_version(const tool *t)
+{
+	char *cmd = xasprintf("%s --version 2>/dev/null </dev/null", t->name), *line = NULL, *v = NULL;  /* name is a C identifier */
+	size_t cap = 0;
+	FILE *f = popen(cmd, "r");
+	while (f && getline(&line, &cap, f) > 0)
+		for (char *p = line; !v && *p; ) {
+			size_t n = strspn(p, "0123456789.");
+			if (n && isdigit((unsigned char)*p) && memchr(p, '.', n)) v = strndup(p, n);
+			p += n ? n : 1;
+		}
+	if (f) pclose(f);
+	free(cmd); free(line);
+	return v;
+}
+
+/* by numbers: 1.9 < 1.24, and 1.24 = 1.24.0 */
+static int version_cmp(const char *a, const char *b)
+{
+	while (*a || *b) {
+		unsigned long x = strtoul(a, (char **)&a, 10), y = strtoul(b, (char **)&b, 10);
+		if (x != y) return x < y ? -1 : 1;
+		if (*a) a++;
+		if (*b) b++;
+	}
+	return 0;
+}
+
+/* *o: what the installed client does differently when deleting, or when opening; NULL if nothing. -1 if its version can't be told */
+int tool_older(const tool *t, int deleting, const older **o)
+{
+	int asks = 0;
+	*o = NULL;
+	for (const older *e = t->older; e && e->before; e++) asks |= deleting ? e->no_delete || e->delete : e->resume || e->message;
+	if (!asks) return 0;
+	char *v = client_version(t);
+	if (!v) return -1;
+	for (const older *e = t->older; e->before && !*o; e++) if (version_cmp(v, e->before) < 0) *o = e;
+	free(v);
+	return 0;
 }

@@ -33,6 +33,8 @@ static size_t nrows;
 static char **opened;
 static size_t nopened;
 static const char *tool_filter;  /* NULL = every tool */
+static int show_hidden;          /* only the hidden ones, of every tool */
+static size_t nshown;
 static int sort_az;              /* directories by name instead of by latest activity */
 static char query[1024];
 static size_t pos, top;
@@ -69,10 +71,13 @@ static void scan_all(void)
 	for (size_t i = 0; i < ntools; i++)
 		if (!tool_filter || !strcmp(tool_filter, tools[i]->name)) tools[i]->scan(&all);
 	names_apply(&all);
+	nshown = 0;
 	if (all.n) qsort(all.v, all.n, sizeof *all.v, by_mtime);
 	for (size_t i = 0; i < all.n; i++) {
 		session *s = all.v[i];
 		size_t g;
+		if (s->hidden != show_hidden) continue;
+		nshown++;
 		for (g = 0; g < ngroups && strcmp(groups[g].cwd, s->cwd); g++) ;
 		if (g == ngroups) {
 			groups = xrealloc(groups, sizeof *groups * (ngroups + 1));
@@ -280,10 +285,10 @@ static void draw_list(void)
 	if (pos < top) top = pos;
 	else if (pos >= top + body) top = pos - body + 1;
 
-	char *a = ncount("{n} session", "{n} sessions", all.n), *b = ncount("{n} directory", "{n} directories", ngroups);
+	char *a = ncount("{n} session", "{n} sessions", nshown), *b = ncount("{n} directory", "{n} directories", ngroups);
 	char *head = xasprintf(" llm-sessions · %s · %s", a, b);
 	free(a); free(b);
-	if (tool_filter) { char *t = fmt(_("tool: {t}"), "t", tool_filter, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
+	if (tool_filter || show_hidden) { char *t = fmt(_("tool: {t}"), "t", show_hidden ? _("hidden") : tool_filter, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
 	{ char *h = xasprintf("%s · %s", head, sort_az ? _("order: A–Z") : _("order: activity")); free(head); head = h; }
 	if (args[0]) { char *t = fmt(_("args: {a}"), "a", args, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
 	if (query[0]) { char *t = fmt(_("filter: {f}"), "f", query, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
@@ -486,33 +491,41 @@ static int draw_box(const char *title, int w, int h, int *y, int *x)
 
 static int max(int a, int b) { return a > b ? a : b; }
 
-/* a text and, if yes is not NULL, the two buttons; without room, only what is before a blank line, or on the bottom row */
-static void draw_message(const char *title, const char *text, const char *yes, const char *no, int sel)
+/* a text and nopts buttons, sel being the chosen one, with hint (or NULL) under them; without room, only what is before a blank line, or on the bottom row */
+static void draw_message(const char *title, const char *text, const char *const *opts, int nopts, int sel, const char *hint)
 {
-	const char *opts[] = { yes, no };
-	int buttons = yes ? cells(yes) + cells(no) + 11 : 0, limit = COLS - 4 < 64 ? COLS - 4 : 64, w = max(cells(title) + 2, buttons), y, x, n = 0;
+	int buttons = nopts ? 3 * (nopts - 1) : 0;
+	for (int i = 0; i < nopts; i++) buttons += cells(opts[i]) + 4;
+	int below = nopts ? hint ? 4 : 2 : 0;
+	int limit = COLS - 4 < 64 ? COLS - 4 : 64, w = max(max(cells(title) + 2, buttons), hint ? cells(hint) : 0), y, x, n = 0;
 	char *t = xstrdup(text), *rest = strstr(t, "\n\n");
 	draw_list();
 	char **lines = limit >= max(12, w) ? wrap(t, limit) : NULL;
 	while (lines && lines[n]) n++;
-	if (rest && (!lines || n + (yes ? 4 : 2) > LINES)) {
+	if (rest && (!lines || n + below + 2 > LINES)) {
 		*rest = 0;
 		argv_free(lines);
 		lines = lines ? wrap(t, limit) : NULL;
 	}
 	n = 0;
 	for (; lines && lines[n]; n++) w = max(w, cells(lines[n]));
-	if (lines && draw_box(title, w, n + (yes ? 2 : 0), &y, &x)) {
+	if (lines && draw_box(title, w, n + below, &y, &x)) {
 		for (int i = 0; i < n; i++) put_in(y + i, x, w, lines[i], 0, 0);
+		if (hint) put_in(y + n + 3, x, w, hint, 0, 0);
 		x += (w - buttons) / 2;
-		for (int i = 0; yes && i < 2; i++) {
+		for (int i = 0; i < nopts; i++) {
 			char *o = xasprintf("[ %s ]", opts[i]);
 			put_in(y + n + 1, x, cells(o), o, i == sel ? A_REVERSE | A_BOLD : 0, 0);
 			x += cells(o) + 3;
 			free(o);
 		}
 	} else {
-		char *b = yes ? xasprintf(sel ? "  %s  [%s]" : " [%s]  %s ", yes, no) : xstrdup("");
+		char *b = xstrdup("");
+		for (int i = 0; i < nopts; i++) {
+			char *more = xasprintf(i == sel ? "%s [%s]" : "%s  %s ", b, opts[i]);
+			free(b);
+			b = more;
+		}
 		int l = COLS - 1 - cells(b);
 		for (char *p = t; *p; p++) if (*p == '\n') *p = ' ';
 		put(LINES - 1, 0, t, A_BOLD, 4);
@@ -536,21 +549,28 @@ static int one_of(const char *base, const char *local, wint_t c)
 /* TRANSLATORS: the keys for yes, both cases */
 int is_yes(wint_t c) { return one_of("yY", _("yY"), c); }
 
-/* starts on No, so a stray Enter does nothing */
-static int confirm(const char *title, const char *text)
+/* The option chosen, starting on sel, or cancel for n and Esc; y is the first one */
+static int choose(const char *title, const char *text, const char *const *opts, int n, int sel, int cancel, const char *hint)
 {
-	for (int no = 1;;) {
-		draw_message(title, text, _("Yes"), _("No"), no);
+	for (;;) {
+		draw_message(title, text, opts, n, sel, hint);
 		wint_t k;
 		int r = get_key(&k), fn = r == KEY_CODE_YES;
 		if (r == ERR) continue;
-		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') return !no;
-		if (fn ? k == KEY_LEFT || k == KEY_RIGHT || k == KEY_UP || k == KEY_DOWN || k == KEY_BTAB : k == L'\t') no = !no;
+		if (fn ? k == KEY_ENTER : k == L'\n' || k == L'\r') return sel;
+		if (fn ? k == KEY_RIGHT || k == KEY_DOWN : k == L'\t') sel = (sel + 1) % n;
+		if (fn && (k == KEY_LEFT || k == KEY_UP || k == KEY_BTAB)) sel = (sel + n - 1) % n;
 		if (fn) continue;
-		if (is_yes(k)) return 1;
+		if (is_yes(k)) return 0;
 		/* TRANSLATORS: the keys for no, both cases */
-		if (k == KEY_ESC || k == L'q' || one_of("nN", _("nN"), k)) return 0;
+		if (k == KEY_ESC || k == L'q' || one_of("nN", _("nN"), k)) return cancel;
 	}
+}
+
+/* starts on No, so a stray Enter does nothing */
+static int confirm(const char *title, const char *text)
+{
+	return choose(title, text, (const char *[]){ _("Yes"), _("No") }, 2, 1, 1, NULL) == 0;
 }
 
 static int find_open(const session *s, client *c) { return s->tool->find_open ? s->tool->find_open(s, c) : -1; }
@@ -653,6 +673,24 @@ int session_close(const session *s)
 	return 0;
 }
 
+/* hide n sessions, or show them again */
+static void hide(session *const *v, size_t n, int on)
+{
+	char err[256] = "", nb[32];
+	snprintf(nb, sizeof nb, "%zu", n);
+	char *m = hidden_set(v, n, on, err, sizeof err) ? xstrdup(err) : fmt(on ? _("Hidden: {n} (press t to see them)") : _("Shown again: {n}"), "n", nb, NULL);
+	snprintf(msg, sizeof msg, " %s", m);
+	free(m);
+}
+
+/* what is left after deleting, hiding or showing */
+static void after(void)
+{
+	reload();
+	if (show_hidden && !nshown) { show_hidden = 0; reload(); }
+}
+
+/* d: delete, or only hide; among the hidden, delete or show again */
 static void ask_delete(void)
 {
 	if (pos >= nrows) return;
@@ -680,8 +718,10 @@ static void ask_delete(void)
 		q = xstrdup(_("Delete this session and its data?"));
 	}
 	size_t nopen = 0, busy = 0;
+	int own = !show_hidden;
 	for (size_t i = 0; i < n; i++) {
 		client c;
+		own &= ss[i]->tool->own_delete;
 		if (find_open(ss[i], &c) == 1) { nopen++; busy += c.busy; }
 	}
 	for (int i = 0; i < 2; i++) {
@@ -694,18 +734,27 @@ static void ask_delete(void)
 		free(t); free(q);
 		q = more;
 	}
-	int ok = r->dir ? confirm(_("Delete"), q) : confirm_session(_("Delete"), q, r->s);
+	if (!r->dir) {
+		char *what = session_about(r->s, 0), *more = xasprintf("%s\n\n%s", q, what);
+		free(what); free(q);
+		q = more;
+	}
+	/* starts on what can be undone, unless their clients do the deleting */
+	int c = choose(_("Delete"), q, (const char *[]){ _("Delete"), show_hidden ? _("Show") : _("Hide") }, 2, !own, -1, _("←→ change · Enter accept · Esc cancel"));
 	free(q);
-	if (!ok) { free(ss); return; }
-	if (nopen) draw_message(_("Delete"), _("Closing it…"), NULL, NULL, 0);
+	if (c) {
+		if (c > 0) { hide(ss, n, !show_hidden); after(); }
+		free(ss);
+		return;
+	}
+	if (nopen) draw_message(_("Delete"), _("Closing it…"), NULL, 0, 0, NULL);
 	size_t done = 0;
 	char *error = NULL;  /* the first one */
 	for (size_t i = 0; i < n; i++) {
 		char err[256] = "";
 		if (session_close(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
 		else if (session_delete(ss[i], err, sizeof err) == 0) {
-			char ignored[256];
-			name_set(ss[i], NULL, ignored, sizeof ignored);
+			names_forget(ss[i]);
 			done++;
 			continue;
 		}
@@ -719,7 +768,7 @@ static void ask_delete(void)
 	else if (n == 1) snprintf(msg, sizeof msg, "%s", error);
 	else snprintf(msg, sizeof msg, "%s · %s ·%s", m, bad, error);
 	free(m); free(bad); free(error);
-	reload();
+	after();
 }
 
 /* shows tmpl in the bottom row until the next key */
@@ -757,7 +806,7 @@ static int may_open(const session *s)
 	while ((open = find_open(s, &c)) == 1) {
 		if (!confirm_session(_("Session already open"), c.busy ? _("It is WORKING and would be cut off. Close it and bring it here?")
 							       : _("This session is already open. Close it and bring it here?"), s)) return 0;
-		draw_message(_("Session already open"), _("Closing the other one…"), NULL, NULL, 0);
+		draw_message(_("Session already open"), _("Closing the other one…"), NULL, 0, 0, NULL);
 		if (client_close(&c)) { say(_("It did not close, so nothing was opened"), NULL, NULL); return 0; }
 		closed = 1;
 	}
@@ -800,7 +849,7 @@ static void close_session(const session *s)
 	}
 	else if (!open) say(_("This session is not open"), NULL, NULL);
 	else if (confirm_session(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"), s)) {
-		draw_message(_("Close session"), _("Closing it…"), NULL, NULL, 0);
+		draw_message(_("Close session"), _("Closing it…"), NULL, 0, 0, NULL);
 		say(client_close(&c) ? _("It did not close") : _("Session closed"), NULL, NULL);
 	}
 }
@@ -882,7 +931,7 @@ static void show_keys(void)
 {
 	int room = COLS - 4 < 64 ? COLS - 4 : 64;
 	char *list = key_list(room), *title = xasprintf("%s · llm-sessions %s", _("Keys"), version);
-	draw_message(cells(title) + 2 <= room ? title : _("Keys"), list, NULL, NULL, 0);
+	draw_message(cells(title) + 2 <= room ? title : _("Keys"), list, NULL, 0, 0, NULL);
 	free(list); free(title);
 	any_key();
 }
@@ -899,7 +948,7 @@ static void show_info(const row *r)
 		argv_free(l);
 		if (n + 2 <= LINES) break;
 	}
-	draw_message(_("Information"), t, NULL, NULL, 0);
+	draw_message(_("Information"), t, NULL, 0, 0, NULL);
 	free(t);
 	any_key();
 }
@@ -1116,6 +1165,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 	free(rs);
 	if (!first && ngroups) first = groups[0].cwd;
 	if (first) set_open(first, 1);
+	set_open(start, 1);  /* it may only have hidden ones */
 	build((rowkey){ 1, first ? xstrdup(first) : NULL });
 
 	if (!getenv("ESCDELAY")) setenv("ESCDELAY", "25", 1);
@@ -1159,10 +1209,12 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 		else if (!fn && k == 'r') reload();
 		else if (!fn && k == 's') { sort_az = !sort_az; reload(); }
 		else if (!fn && k == 'a') ask_args();
-		else if (!fn && k == 't' && ntools > 1) {  /* cycle: all → each tool → all */
+		else if (!fn && k == 't') {  /* cycle: all → each tool, if several → hidden, if any → all */
 			size_t i = 0;
-			if (tool_filter) while (i < ntools && strcmp(tools[i]->name, tool_filter)) i++;
-			tool_filter = !tool_filter ? tools[0]->name : i + 1 < ntools ? tools[i + 1]->name : NULL;
+			if (tool_filter) while (i < ntools && strcmp(tools[i++]->name, tool_filter)) ;
+			if (!tool_filter && ntools == 1) i = 1;
+			tool_filter = !show_hidden && i < ntools ? tools[i]->name : NULL;
+			show_hidden = !show_hidden && !tool_filter && hidden_any();
 			reload();
 		}
 		else if ((!fn && k == '?') || (fn && k == KEY_F(1))) show_keys();

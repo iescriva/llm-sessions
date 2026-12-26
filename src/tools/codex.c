@@ -119,5 +119,5 @@ static int delete(const session *s, char *err, size_t errlen)
 
 static char **resume(const session *s) { return argv_new("codex", s ? "resume" : NULL, s ? s->id : NULL, NULL); }
 
-REGISTER_TOOL(codex, .title = "Codex", .order = 20,
+REGISTER_TOOL(codex, .title = "Codex", .order = 20, .own_delete = 1, .older = (const older[]){ { "0.140.0", .no_delete = 1 }, {0} },
 	.home_var = "CODEX_HOME", .home = ".codex", .store = "sessions")

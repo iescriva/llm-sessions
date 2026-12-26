@@ -28,6 +28,7 @@ typedef struct session {
 	char *proj;          /* only the Claude Code reader uses it: its project folder, to clean up after deleting */
 	char *orig;          /* the client's name for it, when ours replaces it */
 	const char *name;    /* what to show: title, first or last prompt */
+	int hidden;          /* left out of the list, see names.c */
 	long msgs;
 	double mtime;
 	long long size;
@@ -52,8 +53,18 @@ typedef struct place {
 	int here;           /* takes over this terminal instead of opening a window */
 } place;
 
+/* What a tool did differently before a version of its client; NULL or 0, the same. Only for commands: scan must
+   read every format, as the sessions of older versions are still there after an update. */
+typedef struct older {
+	const char *before;
+	int no_delete;                /* it could not delete by itself yet */
+	int (*delete)(const struct session *s, char *err, size_t errlen);
+	char **(*resume)(const struct session *s);
+	const char *message;          /* "" if it went last, on its own */
+} older;
+
 /* One per CLI, in its own file in tools/, which ends in REGISTER_TOOL. It is used if its store exists and its program, called as name, is in PATH.
-   Only order, home_var, message and find_open may be left out.
+   Only order, home_var, message, own_delete, older and find_open may be left out.
    delete returns 0 or fills err; resume returns a malloc'd NULL-terminated argv, for a new session if s is NULL. */
 typedef struct tool {
 	const char *name, *title;     /* its program, and what people call it */
@@ -61,6 +72,8 @@ typedef struct tool {
 	const char *home_var, *home;  /* its data directory: $home_var (may be NULL) if set, else ~/home */
 	const char *store;            /* where its sessions are, in that directory */
 	const char *message;          /* option for the first message of a chat, as "--prompt="; NULL if it goes last, on its own */
+	int own_delete;               /* 1 if delete runs a command of the client: d starts on Delete, not on Hide */
+	const older *older;           /* oldest first, ending in {0}; the client is only asked its version if there are any */
 	void (*scan)(sessions *out);
 	int (*delete)(const session *s, char *err, size_t errlen);
 	char **(*resume)(const session *s);
@@ -74,6 +87,7 @@ void tool_register(const tool *t);
 char *tool_path(const tool *t, const char *sub);
 int tool_detect(const tool *t);
 char *tool_titles(int closable);
+int tool_older(const tool *t, int deleting, const older **o);
 /* defines tool_<id>; its file must have scan, delete and resume, or it does not compile. The rest are fields: .title = "…", …
    Written out in docs/adding-a-tool.md */
 #define REGISTER_TOOL(id, ...) \
@@ -124,6 +138,9 @@ void sessions_clear(sessions *ss);
 void names_apply(sessions *ss);
 void names_prune(const sessions *ss);
 int name_set(const session *s, const char *name, char *err, size_t errlen);
+int hidden_set(session *const *v, size_t n, int on, char *err, size_t errlen);
+int hidden_any(void);
+void names_forget(session *s);
 
 /* launch.c */
 void argv_free(char **v);

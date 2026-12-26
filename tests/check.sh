@@ -18,7 +18,7 @@ listed() { run -l | cut -f2 | grep -qxF -e "$1"; }
 has() { "$bin" -h | tr '\n' ' ' | grep -qF "$1"; }
 
 mkdir -p "$T/unit" "$T/bin" "$HOME"
-"$top/tests/unit" "$T/unit" || bad=$((bad + 1))
+"$top/tests/unit" "$T/unit" & unit=$!
 for c in claude gemini agy; do printf '#!/bin/sh\n[ -z "$OUT" ] || printf "%%s\\n" "$@" > "$OUT"\n' > "$T/bin/$c"; chmod +x "$T/bin/$c"; done
 PATH=$T/bin:$PATH
 
@@ -54,8 +54,33 @@ if has "Claude Code"; then
 	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"hi"}}\n' "$HOME/w" > "$P/typed.jsonl"
 	touch -t 202001010000 "$P/typed.jsonl"
 	long=$(printf '%03000d' 0) cr=$(printf '\r')
-	(cd "$HOME/w" && TERM=xterm LLM_SESSIONS_TERMINAL='' OUT=$T/out "$top/tests/unit" --type "$bin" a "$long" "$cr" j "$cr")
+	(cd "$HOME/w" && TERM=xterm LLM_SESSIONS_TERMINAL='' OUT=$T/out "$top/tests/unit" --type "$bin" a "$long" "$cr" j "$cr" >/dev/null)
 	ok "3000 bytes of arguments arrive whole" [ "$(cat "$T/out" 2>/dev/null)" = "$(printf -- '--resume\ntyped\n%s' "$long")" ]
+
+	# d: Delete or Hide, starting on Hide; t: the hidden ones, with Delete or Show, starting on Show
+	keys() { (cd "$HOME/w" && TERM=xterm "$top/tests/unit" --type "$bin" "$@"); }
+	H=$HOME/.local/share/llm-sessions/hidden.json left=$(printf '\033OD') esc=$(printf '\033')
+	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"find me"}}\n' "$HOME/w" > "$P/typed.jsonl"
+	touch -t 202001010000 "$P/typed.jsonl"
+	keys j d "$esc" q >/dev/null; keys j d n q >/dev/null
+	ok "d, Esc or n: nothing" gone "$H"
+	ok "listed before hiding" sh -c 'echo "$1" | grep -q "find me"' - "$(keys q)"
+	keys j d "$cr" q >/dev/null
+	ok "hidden, not deleted" here "$H" "$P/typed.jsonl" "$P/other.jsonl"
+	ok "hidden: only that one" [ "$(run -l json | tr -d ' \n' | grep -o '"hidden":true' | wc -l)" -eq 1 ]
+	ok "hidden: not in the list" sh -c '! echo "$1" | grep -q "find me"' - "$(keys q)"
+	ok "hidden: after every tool with t" sh -c 'echo "$1" | grep -q "find me"' - "$(keys t t t t t q)"
+	keys t t t t t j d "$esc" q >/dev/null
+	ok "hidden: d, Esc: still there" grep -q typed "$H"
+	keys t t t t t j d "$cr" q >/dev/null
+	ok "shown again" sh -c 'echo "$1" | grep -q "find me"' - "$(keys q)"
+	cp "$P/typed.jsonl" "$P/typed2.jsonl"; touch -t 201901010000 "$P/typed2.jsonl"
+	keys j j d "$left" "$cr" q >/dev/null
+	ok "d, left, Enter: deleted, and only that one" here "$P/typed.jsonl"
+	ok "d, left, Enter: gone" gone "$P/typed2.jsonl"
+	keys j d "$cr" q >/dev/null
+	ok "-d deletes a hidden one" run -d typed --yes >/dev/null
+	ok "deleted: no longer noted as hidden" no grep -q typed "$H"
 
 	# an open session is closed before deleting it, or its client writes it back
 	if [ -r /proc/self/stat ]; then
@@ -110,5 +135,56 @@ if has Antigravity; then
 	else echo "skipped: agy (no sqlite3 command)"; fi
 fi
 
+if has Codex; then
+	X=$HOME/.codex/sessions/2026/12/26
+	mkdir -p "$X"
+	printf '{"type":"session_meta","payload":{"id":"cx1","cwd":"/w"}}\n' > "$X/rollout-1.jsonl"
+	cli() { printf '#!/bin/sh\n[ "$1" = --version ] && echo "codex-cli %s" || echo "$@" > "%s"\n' $1 "$T/codex.out" > "$T/bin/codex"; chmod +x "$T/bin/codex"; }
+	cli 0.139.0
+	ok "codex 0.139.0: says what it needs" sh -c '"$1" -d cx1 --yes 2>&1 | grep -q "needs Codex 0.140.0"' - "$bin"
+	ok "codex 0.139.0: not asked to delete" gone "$T/codex.out"
+	cli 0.140.0
+	ok "codex 0.140.0: deletes" run -d cx1 --yes >/dev/null
+	ok "codex 0.140.0: its own command" [ "$(cat "$T/codex.out")" = "delete --force cx1" ]
+	# d starts on Delete, as codex does it itself
+	rm "$T/codex.out"
+	mkdir -p "$HOME/x"
+	printf '{"type":"session_meta","payload":{"id":"cx2","cwd":"%s"}}\n' "$HOME/x" > "$X/rollout-2.jsonl"
+	(cd "$HOME/x" && TERM=xterm "$top/tests/unit" --type "$bin" j d "$(printf '\r')" q >/dev/null)
+	ok "codex: d, Enter deletes" [ "$(cat "$T/codex.out")" = "delete --force cx2" ]
+fi
+
+# every language: {placeholders} and " · " kept, and the boxes open; tests/lang.py says which text is wrong
+if command -v python3 >/dev/null; then ok "translations keep placeholders" python3 -I tests/lang.py po/*.po; else echo "skipped: placeholders (no python3)"; fi
+mkdir -p "$T/pfx/bin" "$HOME/w"
+cp "$bin" "$T/pfx/bin"
+printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"hi"}}\n' "$HOME/w" > "${P:-$T}/lang.jsonl"
+utf8=$(locale -a 2>/dev/null | grep -iE '^[a-z]+_.*utf-?8$' | head -1)  # C.UTF-8 ignores LANGUAGE
+if has "Claude Code" && [ -n "$utf8" ]; then
+	langs=
+	for po in po/*.po; do
+		l=$(basename "$po" .po) d=$T/pfx/share/locale
+		mkdir -p "$d/$l/LC_MESSAGES"
+		msgfmt -o "$d/$l/LC_MESSAGES/llm-sessions.mo" "$po"
+		(
+			export LC_ALL="$utf8" LANGUAGE="$l" TERM=xterm
+			cd "$HOME/w" && "$top/tests/unit" --type "$T/pfx/bin/llm-sessions" '?' x i x j i x d "$(printf '\033')" n "$(printf '\033')" e "$(printf '\033')" q > "$T/lang.$l"
+			echo $? > "$T/lang.$l.rc"
+			TEXTDOMAINDIR=$d gettext -d llm-sessions Hide > "$T/lang.$l.hide"
+			"$T/pfx/bin/llm-sessions" -h > "$T/lang.$l.help"
+		) &
+		langs="$langs $!"
+	done
+	wait $langs
+	for po in po/*.po; do
+		l=$(basename "$po" .po)
+		ok "$l: every box opens, and quits well" [ "$(cat "$T/lang.$l.rc")" = 0 ]
+		ok "$l: translated" no grep -qx Hide "$T/lang.$l.hide"
+		ok "$l: the button to hide is there" grep -qF "$(cat "$T/lang.$l.hide")" "$T/lang.$l"
+		ok "$l: help" no grep -q '^Usage' "$T/lang.$l.help"
+	done
+else echo "skipped: languages (no UTF-8 locale other than C)"; fi
+
+wait $unit || bad=$((bad + 1))
 echo "sessions: $n checks, $bad failed"
 [ $bad -eq 0 ]

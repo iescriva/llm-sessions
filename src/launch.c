@@ -84,10 +84,13 @@ void argv_free(char **v)
 /* msg: what to say first, or empty */
 char **launch_cmd(const tool *t, const session *s, const char *args, const char *msg)
 {
-	char **v = join(t->resume(s), split_args(args));
+	const older *old;
+	tool_older(t, 0, &old);  /* unknown: as the newest */
+	const char *opt = old && old->message ? old->message : t->message;
+	char **v = join((old && old->resume ? old->resume : t->resume)(s), split_args(args));
 	if (!*msg) return v;
-	if (!t->message) return join(v, argv_new("--", msg, NULL));  /* -- in case it starts with a dash */
-	char *o = xasprintf("%s%s", t->message, msg);
+	if (!nz(opt)) return join(v, argv_new("--", msg, NULL));  /* -- in case it starts with a dash */
+	char *o = xasprintf("%s%s", opt, msg);
 	v = join(v, argv_new(o, NULL));
 	free(o);
 	return v;

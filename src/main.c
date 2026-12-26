@@ -53,7 +53,7 @@ static char *locale_dir(void)
 }
 
 /* asks unless yes; 0 if deleted */
-static int delete_one(const session *s, int yes)
+static int delete_one(session *s, int yes)
 {
 	if (!yes) {
 		char *t = session_about(s, 1);
@@ -72,10 +72,10 @@ static int delete_one(const session *s, int yes)
 		wchar_t a[64];
 		if (!fgetws(a, 64, stdin) || !is_yes(a[0])) return 1;
 	}
-	char err[256] = "", ignored[256];
+	char err[256] = "";
 	if (session_close(s)) snprintf(err, sizeof err, "%s", _("It did not close"));
 	else if (!session_delete(s, err, sizeof err)) {
-		name_set(s, NULL, ignored, sizeof ignored);
+		names_forget(s);
 		printf("%s\n", s->id);
 		return 0;
 	}
@@ -128,7 +128,7 @@ static int delete_sessions(const sessions *ss, char **ids, int n)
 	}
 	if (!count) { fprintf(stderr, "llm-sessions -d | --delete ID|DIR... [--yes]\n"); return 2; }
 	if (!yes && !isatty(0)) { fprintf(stderr, "%s\n", _("Not a terminal: add --yes to delete without asking")); return 2; }
-	const session **found = xrealloc(NULL, sizeof *found * (ss->n + 1));
+	session **found = xrealloc(NULL, sizeof *found * (ss->n + 1));
 	char *seen = xrealloc(NULL, ss->n + 1);  /* already asked: two IDs may match the same one */
 	memset(seen, 0, ss->n + 1);
 	for (int i = 0; i < n; i++) {
@@ -186,6 +186,7 @@ static const char *our_option(int argc, char **argv)
 int main(int argc, char **argv)
 {
 	setlocale(LC_ALL, "");
+	if (MB_CUR_MAX == 1) setlocale(LC_CTYPE, "C.UTF-8");  /* LC_ALL=C: names and our own texts are UTF-8 all the same */
 	char *ldir = locale_dir();
 	bindtextdomain("llm-sessions", ldir);
 	free(ldir);
@@ -256,10 +257,10 @@ int main(int argc, char **argv)
 			session *x = ss.v[i];
 			char *nm = oneline(x->name);
 			if (json)
-				json_array_append_new(arr, json_pack("{s:s, s:s, s:s, s:s?, s:s?, s:s?, s:I, s:I, s:f}",
+				json_array_append_new(arr, json_pack("{s:s, s:s, s:s, s:s?, s:s?, s:s?, s:I, s:I, s:f, s:b}",
 					"tool", x->tool->name, "id", x->id, "directory", x->cwd, "title", nz(x->title),
 					"first", nz(x->first), "last", nz(x->last), "messages", (json_int_t)x->msgs,
-					"size", (json_int_t)x->size, "modified", x->mtime));
+					"size", (json_int_t)x->size, "modified", x->mtime, "hidden", x->hidden));
 			else
 				printf("%s\t%s\t%s\t%ld\t%lld\t%.0f\t%s\n", x->tool->name, x->id, x->cwd, x->msgs, x->size, x->mtime, nm);
 			free(nm);

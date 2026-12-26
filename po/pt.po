@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-25 11:21+0100\n"
+"POT-Creation-Date: 2026-12-26 11:46+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Portuguese\n"
@@ -27,7 +27,7 @@ msgstr "tmux, neste terminal"
 msgid "screen, in this terminal"
 msgstr "screen, neste terminal"
 
-#: src/launch.c:150
+#: src/launch.c:153
 msgid "It ended with an error; press Enter to close"
 msgstr "Terminou com um erro; prima Enter para fechar"
 
@@ -43,25 +43,25 @@ msgstr ""
 "Isto é software livre: é livre de o alterar e redistribuir.\n"
 "NÃO há QUALQUER GARANTIA, na medida permitida por lei.\n"
 
-#: src/main.c:64 src/ui.c:642
+#: src/main.c:64 src/ui.c:732
 msgid "Open in another window, will be closed: {n}"
 msgstr "Abertas noutra janela, serão fechadas: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:68 src/ui.c:487
+#: src/main.c:68 src/ui.c:550
 msgid "yY"
 msgstr "sS"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:68 src/ui.c:502
+#: src/main.c:68 src/ui.c:566
 msgid "nN"
 msgstr "nN"
 
-#: src/main.c:69 src/ui.c:630
+#: src/main.c:69 src/ui.c:718
 msgid "Delete this session and its data?"
 msgstr "Apagar esta sessão e os seus dados?"
 
-#: src/main.c:76 src/ui.c:655 src/ui.c:752
+#: src/main.c:76 src/ui.c:755 src/ui.c:853
 msgid "It did not close"
 msgstr "Não fechou"
 
@@ -93,7 +93,7 @@ msgstr "--yes não serve com um diretório: indique os ids"
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes precisa do id completo: {id}"
 
-#: src/main.c:201
+#: src/main.c:202
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -103,7 +103,7 @@ msgstr ""
 "[--] [ARGS...]\n"
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 
-#: src/main.c:203
+#: src/main.c:204
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
@@ -111,7 +111,7 @@ msgstr ""
 "Lista por diretório as sessões dos clientes de LLM de terminal que encontra "
 "({tools}) para retomá-las ou apagá-las."
 
-#: src/main.c:208
+#: src/main.c:209
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -140,7 +140,7 @@ msgstr ""
 "Os ARGS são passados à ferramenta ao retomar uma sessão; na lista mudam-se "
 "com a.\n"
 
-#: src/main.c:217
+#: src/main.c:218
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
@@ -148,7 +148,7 @@ msgstr ""
 "Na lista, n inicia uma sessão nova no diretório do cursor e N em qualquer "
 "outro.\n"
 
-#: src/main.c:228
+#: src/main.c:229
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
@@ -156,11 +156,11 @@ msgstr ""
 "Nenhuma sessão encontrada. Um cliente é listado se o seu programa estiver no "
 "PATH e tiver sessões em:"
 
-#: src/main.c:247
+#: src/main.c:248
 msgid "Unknown format: {f} (tsv or json)"
 msgstr "Formato desconhecido: {f} (tsv ou json)"
 
-#: src/ui.c:185
+#: src/ui.c:241
 msgid ""
 "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
 "rename · i info · d delete · x close session · / filter · t tool · s sort · "
@@ -170,303 +170,327 @@ msgstr ""
 "F2/e renomear · i info · d apagar · x fechar sessão · / filtrar · t "
 "ferramenta · s ordenar · a args · r recarregar · Esc fechar caixa · q sair"
 
-#: src/ui.c:193 src/ui.c:195
+#: src/ui.c:249 src/ui.c:251
 msgid "?/F1 keys"
 msgstr "?/F1 teclas"
 
-#: src/ui.c:232 src/ui.c:252
+#: src/ui.c:288 src/ui.c:308
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} sessão"
 msgstr[1] "{n} sessões"
 
-#: src/ui.c:232
+#: src/ui.c:288
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} diretório"
 msgstr[1] "{n} diretórios"
 
-#: src/ui.c:235
+#: src/ui.c:291
 msgid "tool: {t}"
 msgstr "ferramenta: {t}"
 
-#: src/ui.c:236
+#: src/ui.c:291
+msgid "hidden"
+msgstr "ocultas"
+
+#: src/ui.c:292
 msgid "order: A–Z"
 msgstr "ordem: A–Z"
 
-#: src/ui.c:236
+#: src/ui.c:292
 msgid "order: activity"
 msgstr "ordem: atividade"
 
-#: src/ui.c:237
+#: src/ui.c:293
 msgid "args: {a}"
 msgstr "args: {a}"
 
-#: src/ui.c:238
+#: src/ui.c:294
 msgid "filter: {f}"
 msgstr "filtro: {f}"
 
-#: src/ui.c:265 src/ui.c:551
+#: src/ui.c:321 src/ui.c:621
 msgid "msgs"
 msgstr "msg"
 
-#: src/ui.c:275
+#: src/ui.c:331
 msgid "last"
 msgstr "último"
 
-#: src/ui.c:415
+#: src/ui.c:470
 msgid "Arguments for the tool: "
 msgstr "Argumentos para a ferramenta: "
 
-#: src/ui.c:493
+#: src/ui.c:573
 msgid "Yes"
 msgstr "Sim"
 
-#: src/ui.c:493
+#: src/ui.c:573
 msgid "No"
 msgstr "Não"
 
-#: src/ui.c:546
+#: src/ui.c:616
 msgid "not open"
 msgstr "não aberta"
 
-#: src/ui.c:546
+#: src/ui.c:616
 msgid "open, working"
 msgstr "aberta, a trabalhar"
 
-#: src/ui.c:546
+#: src/ui.c:616
 msgid "open"
 msgstr "aberta"
 
-#: src/ui.c:549 src/ui.c:770 src/ui.c:771
+#: src/ui.c:619 src/ui.c:871 src/ui.c:872
 msgid "Name:"
 msgstr "Nome:"
 
-#: src/ui.c:549
+#: src/ui.c:619
 msgid "Original:"
 msgstr "Original:"
 
-#: src/ui.c:549 src/ui.c:926
+#: src/ui.c:619 src/ui.c:1027
 msgid "Client:"
 msgstr "Cliente:"
 
-#: src/ui.c:549 src/ui.c:583 src/ui.c:926
+#: src/ui.c:619 src/ui.c:653 src/ui.c:1027
 msgid "Directory:"
 msgstr "Diretório:"
 
-#: src/ui.c:549
+#: src/ui.c:619
 msgid "Id:"
 msgstr "Id:"
 
-#: src/ui.c:549 src/ui.c:583
+#: src/ui.c:619 src/ui.c:653
 msgid "Activity:"
 msgstr "Atividade:"
 
-#: src/ui.c:549
+#: src/ui.c:619
 msgid "State:"
 msgstr "Estado:"
 
-#: src/ui.c:549
+#: src/ui.c:619
 msgid "First:"
 msgstr "Primeira:"
 
-#: src/ui.c:549
+#: src/ui.c:619
 msgid "Last:"
 msgstr "Última:"
 
-#: src/ui.c:551
+#: src/ui.c:621
 msgid " (ACTIVE <2 min ago)"
 msgstr " (ATIVA há <2 min)"
 
-#: src/ui.c:583
+#: src/ui.c:653
 msgid "Sessions:"
 msgstr "Sessões:"
 
-#: src/ui.c:583
+#: src/ui.c:653
 msgid "Open:"
 msgstr "Abertas:"
 
-#: src/ui.c:583
+#: src/ui.c:653
 msgid "Size:"
 msgstr "Tamanho:"
 
-#: src/ui.c:584
+#: src/ui.c:654
 msgid " (no longer exists)"
 msgstr " (já não existe)"
 
-#: src/ui.c:620
+#: src/ui.c:681
+msgid "Hidden: {n} (press t to see them)"
+msgstr "Ocultas: {n} (prima t para as ver)"
+
+#: src/ui.c:681
+msgid "Shown again: {n}"
+msgstr "Mostradas de novo: {n}"
+
+#: src/ui.c:708
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} ATIVA"
 msgstr[1] ", {n} ATIVAS"
 
-#: src/ui.c:622
+#: src/ui.c:710
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "a {n} sessão filtrada de {d}{w}"
 msgstr[1] "as {n} sessões filtradas de {d}{w}"
 
-#: src/ui.c:623
+#: src/ui.c:711
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "a {n} sessão de {d}{w}"
 msgstr[1] "as {n} sessões de {d}{w}"
 
-#: src/ui.c:625
+#: src/ui.c:713
 msgid "Delete {what} and its data?"
 msgstr "Apagar {what} e os seus dados?"
 
-#: src/ui.c:642
+#: src/ui.c:732
 msgid "WORKING, will be cut off: {n}"
 msgstr "A TRABALHAR, serão interrompidas: {n}"
 
-#: src/ui.c:647 src/ui.c:650
+#: src/ui.c:743 src/ui.c:750
 msgid "Delete"
 msgstr "Apagar"
 
-#: src/ui.c:650 src/ui.c:751
+#: src/ui.c:743
+msgid "Show"
+msgstr "Mostrar"
+
+#: src/ui.c:743
+msgid "Hide"
+msgstr "Ocultar"
+
+#: src/ui.c:743
+msgid "←→ change · Enter accept · Esc cancel"
+msgstr "←→ mudar · Enter aceitar · Esc cancelar"
+
+#: src/ui.c:750 src/ui.c:852
 msgid "Closing it…"
 msgstr "A fechar…"
 
-#: src/ui.c:662
+#: src/ui.c:761
 msgid " Error in {id}: {e}"
 msgstr " Erro em {id}: {e}"
 
-#: src/ui.c:665
+#: src/ui.c:764
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " Apagada {n}"
 msgstr[1] " Apagadas {n}"
 
-#: src/ui.c:667
+#: src/ui.c:766
 msgid "Not deleted: {n}"
 msgstr "Não apagadas: {n}"
 
-#: src/ui.c:708 src/ui.c:710 src/ui.c:717
+#: src/ui.c:807 src/ui.c:809 src/ui.c:816
 msgid "Session already open"
 msgstr "Sessão já aberta"
 
-#: src/ui.c:708
+#: src/ui.c:807
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "Está a TRABALHAR e seria interrompida. Fechá-la e trazê-la para aqui?"
 
-#: src/ui.c:709
+#: src/ui.c:808
 msgid "This session is already open. Close it and bring it here?"
 msgstr "Esta sessão já está aberta. Fechá-la e trazê-la para aqui?"
 
-#: src/ui.c:710
+#: src/ui.c:809
 msgid "Closing the other one…"
 msgstr "A fechar a outra…"
 
-#: src/ui.c:711
+#: src/ui.c:810
 msgid "It did not close, so nothing was opened"
 msgstr "Não fechou, por isso nada foi aberto"
 
-#: src/ui.c:717
+#: src/ui.c:816
 msgid "This session seems to be open already. Open it again?"
 msgstr "Esta sessão parece já estar aberta. Abrir outra vez?"
 
-#: src/ui.c:723
+#: src/ui.c:822
 msgid "The session's directory no longer exists: {d}"
 msgstr "O diretório da sessão já não existe: {d}"
 
-#: src/ui.c:730
+#: src/ui.c:829
 msgid "Could not open a window: {e}"
 msgstr "Não foi possível abrir uma janela: {e}"
 
-#: src/ui.c:732
+#: src/ui.c:831
 msgid "Opened in a new window: {d}"
 msgstr "Aberta numa janela nova: {d}"
 
-#: src/ui.c:744
+#: src/ui.c:845
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "Daqui só se podem fechar sessões do {tools}, e em Linux"
 
-#: src/ui.c:745
+#: src/ui.c:846
 msgid "This client does not tell whether a session is open"
 msgstr "Este cliente não diz se uma sessão está aberta"
 
-#: src/ui.c:749
+#: src/ui.c:850
 msgid "This session is not open"
 msgstr "Esta sessão não está aberta"
 
-#: src/ui.c:750 src/ui.c:751
+#: src/ui.c:851 src/ui.c:852
 msgid "Close session"
 msgstr "Fechar sessão"
 
-#: src/ui.c:750
+#: src/ui.c:851
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "Está a TRABALHAR e seria interrompida. Fechá-la?"
 
-#: src/ui.c:750
+#: src/ui.c:851
 msgid "Close this session, open in another window?"
 msgstr "Fechar esta sessão, aberta noutra janela?"
 
-#: src/ui.c:752
+#: src/ui.c:853
 msgid "Session closed"
 msgstr "Sessão fechada"
 
-#: src/ui.c:767
+#: src/ui.c:868
 msgid "Rename session"
 msgstr "Renomear sessão"
 
-#: src/ui.c:767
+#: src/ui.c:868
 msgid "Enter done · Esc undo"
 msgstr "Enter terminar · Esc desfazer"
 
-#: src/ui.c:786
+#: src/ui.c:887
 msgid "Could not save the name: {e}"
 msgstr "Não foi possível guardar o nome: {e}"
 
-#: src/ui.c:832 src/ui.c:833
+#: src/ui.c:933 src/ui.c:934
 msgid "Keys"
 msgstr "Teclas"
 
-#: src/ui.c:850
+#: src/ui.c:951
 msgid "Information"
 msgstr "Informação"
 
-#: src/ui.c:901 src/ui.c:977
+#: src/ui.c:1002 src/ui.c:1078
 msgid "no such directory"
 msgstr "esse diretório não existe"
 
-#: src/ui.c:926
+#: src/ui.c:1027
 msgid "Message:"
 msgstr "Mensagem:"
 
-#: src/ui.c:926
+#: src/ui.c:1027
 msgid "Arguments:"
 msgstr "Argumentos:"
 
-#: src/ui.c:926
+#: src/ui.c:1027
 msgid "Open in:"
 msgstr "Abrir em:"
 
-#: src/ui.c:928
+#: src/ui.c:1029
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab completar · Enter terminar · Esc desfazer"
 
-#: src/ui.c:928
+#: src/ui.c:1029
 msgid "Tab next · Enter done · Esc undo"
 msgstr "Tab seguinte · Enter terminar · Esc desfazer"
 
-#: src/ui.c:929
+#: src/ui.c:1030
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab mover · Enter editar · Esc cancelar"
 
-#: src/ui.c:930
+#: src/ui.c:1031
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab mover · ←→ mudar · Enter abrir · Esc cancelar"
 
-#: src/ui.c:934
+#: src/ui.c:1035
 msgid "New session"
 msgstr "Sessão nova"
 
-#: src/ui.c:978
+#: src/ui.c:1079
 msgid "{d} does not exist. Create it?"
 msgstr "{d} não existe. Criar?"
 
-#: src/ui.c:979
+#: src/ui.c:1080
 msgid "New directory"
 msgstr "Diretório novo"
 
@@ -478,6 +502,14 @@ msgstr "(sem título)"
 msgid "(empty)"
 msgstr "(vazia)"
 
-#: src/util.c:430
+#: src/util.c:405
+msgid "Can't tell the version of {tool}"
+msgstr "Não é possível saber a versão de {tool}"
+
+#: src/util.c:406
+msgid "Deleting needs {tool} {v} or later"
+msgstr "Para apagar é preciso {tool} {v} ou posterior"
+
+#: src/util.c:436
 msgid "Arguments too long: at most {n} bytes"
 msgstr "Argumentos demasiado longos: no máximo {n} bytes"

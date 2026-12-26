@@ -27,10 +27,10 @@ Teclas:
 - `N`: lo mismo, escribiendo antes el directorio.
 - `F2` o `e`: renombrar una sesión. El nombre lo guarda `llm-sessions` (`~/.local/share/llm-sessions/names.json`), así que el propio cliente no lo muestra; déjalo vacío para volver al original.
 - `i`: información de una sesión (nombres, id, actividad, estado, primer y último mensaje) o de un directorio (sesiones por cliente, abiertas, tamaño, fechas).
-- `d`: borrar una sesión, o todas las de un directorio. Con Claude Code en Linux, las abiertas se cierran antes.
+- `d`: borrar u ocultar una sesión, o todas las de un directorio; `Esc` cancela. Ocultar solo la quita de esta lista: no se borra nada, y con `d` entre las ocultas se vuelve a mostrar. Con Claude Code en Linux, las abiertas se cierran antes.
 - `x`: cerrar una sesión abierta en otra ventana (Claude Code en Linux).
 - `/`: filtrar; `Esc`: quitar el filtro.
-- `t`: cambiar la herramienta que se muestra.
+- `t`: cambiar la herramienta que se muestra; la última son las sesiones ocultas, si hay.
 - `s`: ordenar por actividad o A–Z.
 - `a`: editar los argumentos para la herramienta.
 - `r`: recargar. También recarga sola cuando la ventana recupera el foco, y durante un minuto tras abrir una sesión.
@@ -61,7 +61,7 @@ Teclas del formulario:
 Opciones:
 
 - `-l`, `--list`: saca todas las sesiones separadas por tabuladores: herramienta, id, directorio, mensajes, tamaño, fecha y título.
-- `-l json`, `--list=json`: lo mismo como array JSON, con el primer y el último mensaje.
+- `-l json`, `--list=json`: lo mismo como array JSON, con el primer y el último mensaje, y si está oculta (`-l` también las saca).
 - `-d`, `--delete ID|DIR...`: borra sesiones por su id, por cómo empieza, o las de un directorio (`.`, `~` o con una `/`; no las de los de dentro); si hay varias, primero las lista. Enseña cada una y pregunta; con `--yes` no pregunta, y necesita el id completo, nunca un directorio. Saca los ids borrados; sale con 1 si alguna no se borró.
 - `-h`, `--help`: ayuda.
 - `-V`, `--version`: versión y licencia.

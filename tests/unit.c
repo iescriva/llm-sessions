@@ -119,6 +119,43 @@ static void window(const char *dir)
 	free(dollar); free(want); free(got); free(cmd); free(big); free(term); free(prog); free(out);
 }
 
+static int old_delete(const session *s, char *err, size_t errlen) { (void)s; (void)err; (void)errlen; return 0; }
+static char **resume_new(const session *s) { (void)s; return argv_new("fakecli", "--new", NULL); }
+static char **resume_old(const session *s) { (void)s; return argv_new("fakecli", "--old", NULL); }
+
+/* before 1.24 it could not delete; before 1.46 commands were others */
+static void versions(const char *dir)
+{
+	static const struct { const char *says, *opens; int deletes; } v[] = {  /* deletes: 0 refused, 1 old way, 2 new way */
+		{ "1.9", "--old|--msg=hi", 0 }, { "v1.23.9", "--old|--msg=hi", 0 }, { "fakecli 1.24", "--old|hi", 1 }, { "1.24.0 (x)", "--old|hi", 1 },
+		{ "Fake CLI 1.40.2.", "--old|hi", 1 }, { "fakecli-cli 1.45.99-beta.3", "--old|hi", 1 }, { "1.46", "--new|--prompt=hi", 2 },
+		{ "1.46.0", "--new|--prompt=hi", 2 }, { "warning: 2 things\nfakecli 1.50", "--new|--prompt=hi", 2 }, { "2.0", "--new|--prompt=hi", 2 },
+		{ "", "--new|--prompt=hi", 0 }, { "no idea", "--new|--prompt=hi", 0 },
+	};
+	const tool t = { .name = "fakecli", .title = "Fake", .delete = fake_delete, .resume = resume_new, .message = "--prompt=", .older = (const older[]){
+		{ "1.24", .no_delete = 1, .resume = resume_old, .message = "--msg=" }, { "1.46", .delete = old_delete, .resume = resume_old, .message = "" }, {0} } };
+	char *path = xasprintf("%s:%s", dir, getenv("PATH")), *prog = path_join(dir, "fakecli"), err[256];
+	setenv("PATH", path, 1);
+	session *s = session_new(&t, "abc", "/x", "/", 0, 0);
+	for (size_t i = 0; i < sizeof v / sizeof *v; i++) {
+		FILE *f = fopen(prog, "w");
+		fprintf(f, "#!/bin/sh\n[ \"$1\" = --version ] && printf '%%s\\n' '%s'\n", v[i].says);
+		fclose(f);
+		chmod(prog, 0755);
+		char **c = launch_cmd(&t, s, "", "hi");
+		size_t n = 0;
+		while (c[n]) n++;
+		char *got = xasprintf("%s|%s", c[1], c[n - 1]);
+		OK(!strcmp(got, v[i].opens), "version '%s' opens with %s", v[i].says, got);
+		free(got); argv_free(c);
+		deletes = 0;
+		int rc = session_delete(s, err, sizeof err);
+		OK((rc ? 0 : deletes ? 2 : 1) == v[i].deletes, "version '%s': deleting returned %d, %d by the newest", v[i].says, rc, deletes);
+	}
+	session_free(s);
+	free(path); free(prog);
+}
+
 /* reads what the terminal shows until ms pass without anything new; 0 if it ended */
 static int settle(int fd, int ms)
 {
@@ -128,11 +165,13 @@ static int settle(int fd, int ms)
 		int r = poll(&p, 1, ms);
 		if (r == 0) return 1;
 		if (r < 0 && errno == EINTR) continue;
-		if (r < 0 || read(fd, buf, sizeof buf) <= 0) return 0;
+		ssize_t n = r < 0 ? -1 : read(fd, buf, sizeof buf);
+		if (n <= 0) return 0;
+		fwrite(buf, 1, n, stdout);
 	}
 }
 
-/* runs prog in a terminal of its own and types each of keys once it is quiet; returns what it exits with */
+/* runs prog in a terminal of its own, types each of keys once it is quiet and prints what it shows; returns what it exits with */
 static int type(char *prog, char **keys)
 {
 	struct winsize ws = { .ws_row = 24, .ws_col = 80 };
@@ -140,12 +179,12 @@ static int type(char *prog, char **keys)
 	pid_t pid = forkpty(&fd, NULL, NULL, &ws);
 	if (pid < 0) { perror("forkpty"); return 2; }
 	if (!pid) { execl(prog, prog, (char *)NULL); _exit(127); }
-	for (; *keys && (alive = settle(fd, 500)); keys++)
+	for (; *keys && (alive = settle(fd, 250)); keys++)
 		for (const char *k = *keys; *k; k += strnlen(k, 256)) {  /* in pieces: a terminal's input buffer is small */
 			if (write(fd, k, strnlen(k, 256)) < 0) break;
 			settle(fd, 20);
 		}
-	for (int i = 0; alive && i < 10; i++) alive = settle(fd, 500);
+	for (int i = 0; alive && i < 20; i++) alive = settle(fd, 250);
 	if (alive) kill(pid, SIGKILL);
 	waitpid(pid, &st, 0);
 	return WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
@@ -159,6 +198,7 @@ int main(int argc, char **argv)
 	ids();
 	quoting();
 	window(argv[1]);
+	versions(argv[1]);
 	printf("unit: %d checks, %d failed\n", done, failed);
 	return failed != 0;
 }

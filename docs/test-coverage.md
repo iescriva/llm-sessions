@@ -1,6 +1,6 @@
 # Test coverage
 
-Last run: 2026-12-25.
+Last run: 2026-12-26.
 
 ## Automatic
 
@@ -18,8 +18,12 @@ Last run: 2026-12-25.
 | Arguments typed in the list | 3000 bytes, in an 80x24 terminal | arrive whole |
 | Deleting an open session (Linux) | simulated clients: one that writes the session back on SIGTERM, one that ignores it | closed first and deleted; kept |
 | Message count, agy | a session with only the message it was started with, and one with another | 1 and 2 |
+| Client versions | before 1.24 / before 1.46: `1.9`, `v1.23.9`, `1.24`, `1.24.0 (x)`, `1.40.2.`, `1.45.99-beta.3`, `1.46`, `1.46.0`, `1.50` after a warning, `2.0`, empty, `no idea` | the right command and message; unknown: opens the newest way, does not delete |
+| Deleting, Codex | simulated 0.139.0 and 0.140.0 | says which version it needs; `codex delete --force <id>` |
+| Hide and show | typed: `d` with Esc, `n`, Enter, left and Enter; `t` to the hidden ones; `-d` on a hidden one | files untouched; one session each time; forgotten when deleted |
+| Languages | es, pt, et, ko, hi, si, ta, ru, ja, zh_CN: `{placeholders}` and ` · ` as in the original; F1, `i`, `d`, `n` and `e` boxes at 80x24; `-h` | translated, no crash |
 
-Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in Codex, opencode, agy and Copilot.
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
 
 ## List and keys
 

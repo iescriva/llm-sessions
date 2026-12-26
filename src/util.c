@@ -399,8 +399,14 @@ static int safe_id(const char *id)
 /* the only way to delete one: its id is checked again here */
 int session_delete(const session *s, char *err, size_t errlen)
 {
-	if (safe_id(s->id)) return s->tool->delete(s, err, errlen);
-	snprintf(err, errlen, "%s", strerror(EINVAL));
+	const older *o;
+	char *m;
+	if (!safe_id(s->id)) m = xstrdup(strerror(EINVAL));
+	else if (tool_older(s->tool, 1, &o)) m = fmt(_("Can't tell the version of {tool}"), "tool", s->tool->title, NULL);
+	else if (o && o->no_delete) m = fmt(_("Deleting needs {tool} {v} or later"), "tool", s->tool->title, "v", o->before, NULL);
+	else return (o && o->delete ? o->delete : s->tool->delete)(s, err, errlen);
+	snprintf(err, errlen, "%s", m);
+	free(m);
 	return -1;
 }
 

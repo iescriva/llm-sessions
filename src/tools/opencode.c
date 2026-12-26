@@ -87,5 +87,5 @@ static char **resume(const session *s)
 	return v;
 }
 
-REGISTER_TOOL(opencode, .title = "opencode", .order = 50,
+REGISTER_TOOL(opencode, .title = "opencode", .order = 50, .own_delete = 1,
 	.home_var = "XDG_DATA_HOME", .home = ".local/share", .store = "opencode/opencode.db", .message = "--prompt=")

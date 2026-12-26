@@ -27,10 +27,10 @@ Keys:
 - `N`: the same, typing the directory first.
 - `F2` or `e`: rename a session. The name is kept by `llm-sessions` (`~/.local/share/llm-sessions/names.json`), so the client itself does not show it; leave it empty to go back to the original.
 - `i`: information about a session (names, id, activity, state, first and last prompt) or a directory (sessions per client, open ones, size, dates).
-- `d`: delete a session, or every session of a directory. With Claude Code on Linux, open ones are closed first.
+- `d`: delete or hide a session, or every session of a directory; `Esc` cancels. Hiding only takes it out of this list: nothing is deleted, and `d` among the hidden ones shows it again. With Claude Code on Linux, open ones are closed first.
 - `x`: close a session open in another window (Claude Code on Linux).
 - `/`: filter; `Esc`: clear the filter.
-- `t`: change the tool shown.
+- `t`: change the tool shown; the last one is the hidden sessions, if there are any.
 - `s`: sort by activity or A–Z.
 - `a`: edit the arguments for the tool.
 - `r`: reload. It also reloads by itself when the window gets the focus back, and for a minute after opening a session.
@@ -61,7 +61,7 @@ Keys in the form:
 Options:
 
 - `-l`, `--list`: print every session, tab-separated: tool, id, directory, messages, size, date, title.
-- `-l json`, `--list=json`: the same as a JSON array, with the first and last prompt.
+- `-l json`, `--list=json`: the same as a JSON array, with the first and last prompt, and whether it is hidden (`-l` lists those too).
 - `-d`, `--delete ID|DIR...`: delete sessions by id, by the start of it, or all those of a directory (`.`, `~` or with a `/`; not the ones inside it); if several match, it lists them first. Shows each one and asks; `--yes` does not ask, and needs the whole id, never a directory. Prints the ids deleted; exits with 1 if any was not.
 - `-h`, `--help`: help.
 - `-V`, `--version`: version and license.

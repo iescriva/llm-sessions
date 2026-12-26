@@ -115,7 +115,22 @@ static void register_tool_example(void)
 | `.order` | place in menus: 10, 20… 60 are taken | 0, before all the others |
 | `.home_var` | variable that replaces `~/<home>` | none |
 | `.message` | option that takes the first message and stays in the chat, with its `=`: `"--prompt="` | the message goes last, after `--` |
+| `.own_delete` | 1 if `delete` runs a command of the client: `d` starts on Delete | `d` starts on Hide |
+| `.older` | what changed between versions, below | the same for every version |
 | `.find_open` | see below | `x` and closing before deleting are not offered |
+
+## Versions
+
+If a client changes a command, keep the new one in the usual place and the old one in `.older`, oldest first:
+
+```c
+	.older = (const older[]){
+		{ "1.24", .no_delete = 1, .resume = resume_123 },  /* before 1.24 */
+		{ "1.46", .resume = resume_145 },                  /* 1.24 to 1.45 */
+		{0} },
+```
+
+With 1.40 installed the second one is used, and with 1.50 none. Each entry stands alone; what it leaves out is as in the newest. `scan` has to read every format, telling them apart by the file: old sessions are still there after an update.
 
 ## Functions
 
