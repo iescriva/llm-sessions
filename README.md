@@ -18,7 +18,7 @@ To build only some clients: `make TOOLS="claude codex gemini" install`. Without 
 
 Releases also carry ready-made binaries: static ones for Linux (x86_64 and ARM, aarch64), and one for macOS (Apple silicon) that needs the same Homebrew packages.
 
-Windows: not supported natively; use the Linux binary inside WSL (it sees the sessions of the clients installed in WSL).
+Windows: not supported natively; use the Linux binary inside WSL (it sees the sessions of the clients installed in WSL). To install WSL: `wsl --install -d <distro>`, with any from `wsl --list --online`. If it does not install the system, make sure the virtualization instructions (Intel VT-x, AMD-V or SVM) are enabled in the BIOS.
 
 Keys:
 
