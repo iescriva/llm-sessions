@@ -42,7 +42,7 @@ Last run: 2026-12-27.
 | Paths to delete | refused: empty, `/`, `.`, `..`, `../a`, `/a/`, and `.` or `..` inside; a link in a tree is not followed | ok |
 | Preferred option of `d` | typed: marked and Esc; marked twice; marked with Delete, then `d` Enter; marked with Hide | not kept; not kept; kept for that tool, and Enter deletes; back to Hide |
 | `PWD` in this terminal | a session of another directory, opened from the list | the session's directory |
-| Running a client | exits 3 leaving `sleep 4` behind; 2000 lines; no output; a missing program | does not wait for what is left; the last line is the reason |
+| Running a client | exits 3 leaving `sleep 4` behind; 2000 lines; no output; a missing program; `--version` leaving `sleep 4` behind; with input, output, errors or all closed | does not wait for what is left; the last line is the reason; runs all the same |
 | Splitting typed arguments | `"a\nb"`, `"C:\dir"`, `"\"\\\$\`"`, `a\ b\n`, `'a\nb'` | as the shell |
 | The list without a terminal | `</dev/null`, a pipe, stdin closed; the terminal goes away with SIGHUP ignored | refused; ends within 2 s |
 | Titles aligned | an agy and a claude session in the same directory | same column |

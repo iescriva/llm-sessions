@@ -20,6 +20,7 @@ A CLI with one `<id>.jsonl` per session in `~/.example/sessions`:
 #include "../llm-sessions.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -71,7 +72,7 @@ static void scan(sessions *out)
 
 static int delete(const session *s, char *err, size_t errlen)
 {
-	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); return -1; }
+	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %s", s->path, strerror(errno)); return -1; }
 	return 0;
 }
 

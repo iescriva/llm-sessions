@@ -2,6 +2,7 @@
 #include "llm-sessions.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -205,6 +206,8 @@ static const char *our_option(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
+	/* with 0, 1 or 2 closed, the next file opened would take its place, and get what is printed */
+	for (int fd; (fd = open("/dev/null", O_RDWR)) >= 0;) if (fd > 2) { close(fd); break; }
 	setlocale(LC_ALL, "");
 	if (MB_CUR_MAX == 1) setlocale(LC_CTYPE, "C.UTF-8");  /* LC_ALL=C: names and our own texts are UTF-8 all the same */
 	char *ldir = locale_dir();

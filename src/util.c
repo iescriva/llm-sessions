@@ -167,19 +167,22 @@ int mkdirs(const char *path)
 	return r;
 }
 
-/* Run argv with stdin from /dev/null; on failure, err gets the last line it printed.
-   The output goes to a file: a pipe would stay open for as long as anything left in the background. */
-int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen)
+/* Run argv with stdin from /dev/null; what it prints, to be closed, and in *rc how it ended. NULL if it could not start.
+   To a file: a pipe would stay open for as long as anything left in the background. */
+FILE *capture(char *const argv[], const char *cwd, const char *envset, int with_errors, int *rc)
 {
 	FILE *out = tmpfile();
-	if (!out) { snprintf(err, errlen, "%s", strerror(errno)); return -1; }
-	int fd = fileno(out);
-	pid_t pid = fork();
-	if (pid < 0) { snprintf(err, errlen, "%s", strerror(errno)); fclose(out); return -1; }
+	pid_t pid = out ? fork() : -1;
+	if (pid < 0) {
+		int e = errno;
+		if (out) fclose(out);
+		errno = e;
+		return NULL;
+	}
 	if (pid == 0) {
-		int dn = open("/dev/null", O_RDONLY);
-		dup2(dn, 0); dup2(fd, 1); dup2(fd, 2);
-		if (fd > 2) close(fd);
+		int dn = open("/dev/null", O_RDWR), fd = fileno(out);
+		dup2(dn, 0); dup2(fd, 1); dup2(with_errors ? fd : dn, 2);
+		close(dn); close(fd);
 		if (cwd && chdir(cwd)) { dprintf(2, "%s: %s\n", cwd, strerror(errno)); _exit(126); }
 		if (envset) putenv((char *)envset);
 		execvp(argv[0], argv);
@@ -188,7 +191,18 @@ int run(char *const argv[], const char *cwd, const char *envset, char *err, size
 	}
 	int st;
 	while (waitpid(pid, &st, 0) < 0 && errno == EINTR) ;
-	int rc = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+	*rc = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+	rewind(out);
+	return out;
+}
+
+/* run argv; on failure, err gets the last line it printed */
+int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen)
+{
+	int rc;
+	FILE *out = capture(argv, cwd, envset, 1, &rc);
+	if (!out) { snprintf(err, errlen, "%s", strerror(errno)); return -1; }
+	int fd = fileno(out);
 	if (rc) {
 		char buf[4096];
 		struct stat sb;

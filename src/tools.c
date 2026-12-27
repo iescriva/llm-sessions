@@ -63,17 +63,18 @@ char *tool_titles(int closable)
 /* the first number with a dot in what `name --version` prints, or NULL */
 static char *client_version(const tool *t)
 {
-	char *cmd = xasprintf("%s --version 2>/dev/null </dev/null", t->name), *line = NULL, *v = NULL;  /* name is a C identifier */
+	char *argv[] = { (char *)t->name, "--version", NULL }, *line = NULL, *v = NULL;
 	size_t cap = 0;
-	FILE *f = popen(cmd, "r");
+	int rc;
+	FILE *f = capture(argv, NULL, NULL, 0, &rc);
 	while (f && getline(&line, &cap, f) > 0)
 		for (char *p = line; !v && *p; ) {
 			size_t n = strspn(p, "0123456789.");
 			if (n && isdigit((unsigned char)*p) && memchr(p, '.', n)) v = strndup(p, n);
 			p += n ? n : 1;
 		}
-	if (f) pclose(f);
-	free(cmd); free(line);
+	if (f) fclose(f);
+	free(line);
 	return v;
 }
 

@@ -212,6 +212,13 @@ static void versions(const char *dir)
 		int rc = session_delete(s, err, sizeof err);
 		OK((rc ? 0 : deletes ? 2 : 1) == v[i].deletes, "version '%s': deleting returned %d, %d by the newest", v[i].says, rc, deletes);
 	}
+	/* something it leaves in the background is not waited for */
+	FILE *f = fopen(prog, "w");
+	fprintf(f, "#!/bin/sh\nsleep 4 &\necho 2.0\n");
+	fclose(f);
+	time_t start = time(NULL);
+	deletes = 0;
+	OK(!session_delete(s, err, sizeof err) && deletes == 1 && time(NULL) - start < 3, "version: waited for the background");
 	session_free(s);
 	free(path); free(prog);
 }

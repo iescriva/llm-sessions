@@ -423,6 +423,14 @@ if has Codex; then
 	cli 0.140.0
 	ok "codex 0.140.0: deletes" run -d cx1 --yes >/dev/null
 	ok "codex 0.140.0: its own command" [ "$(cat "$T/codex.out")" = "delete --force cx1" ]
+	# with a closed descriptor, the file for its output took the place; SQLite fills them, so a HOME without databases
+	mkdir "$T/cx"; cp -r "$HOME/.codex" "$T/cx"
+	printf '#!/bin/sh\n[ "$1" = --version ] && echo 0.140.0 && exit\nread -r x && exit 6; echo out && echo err >&2 || exit 5\n' > "$T/bin/codex"
+	ok "closed input" env HOME="$T/cx" sh -c '"$1" -d cx1 --yes >/dev/null <&-' - "$bin"
+	ok "closed output" env HOME="$T/cx" sh -c '"$1" -d cx1 --yes >&- </dev/null' - "$bin"
+	ok "closed errors" env HOME="$T/cx" sh -c '"$1" -d cx1 --yes >/dev/null 2>&- </dev/null' - "$bin"
+	ok "all closed" env HOME="$T/cx" sh -c '"$1" -d cx1 --yes <&- >&- 2>&-' - "$bin"
+	cli 0.140.0
 	# d starts on Delete, as codex does it itself
 	rm "$T/codex.out"
 	mkdir -p "$HOME/x"

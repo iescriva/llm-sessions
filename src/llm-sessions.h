@@ -14,6 +14,7 @@
 
 #include <jansson.h>
 #include <libintl.h>
+#include <stdio.h>
 #include <stddef.h>
 #include <sys/types.h>
 #include <wchar.h>
@@ -114,6 +115,7 @@ int plain_path(const char *p);
 int rm_rf(const char *path);
 int mkdirs(const char *path);
 int json_save(json_t *o, const char *path, size_t flags);
+FILE *capture(char *const argv[], const char *cwd, const char *envset, int with_errors, int *rc);
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen);
 char **argv_new(const char *first, ...);
 int is_space(char c);
