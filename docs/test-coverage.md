@@ -51,9 +51,9 @@ What CI cannot see. Update the version when repeating them.
 
 | Check | Last done |
 |---|---|
-| Delete a session with the real Codex, `agy` and opencode | 2026.12.22 |
 | Resume a session and start a new one, in a real window | 2026.12.25.2 |
 | The list reloads when its window gets the focus | 2026.12.25.2 |
+| Delete a session with the real Codex, `agy` and opencode | 2026.12.27 |
 
 The automatic table is in alphabetical order; the others, from the oldest version to the newest.
 
@@ -106,15 +106,15 @@ The sections below were also tested by hand. "Tested in" is the first release wi
 
 | Scenario | How | Result | Tested in |
 |---|---|---|---|
-| Delete a Codex session | a real one (a one-message test session) | rollout, `session_index.jsonl` line and `state_5.sqlite` row removed | 2026.12.22 |
 | Delete a whole directory (Codex, Gemini CLI, agy, opencode) | same sandbox, `d` on the directory holding the 4 | asks "Delete the 4 sessions of …"; all 4 gone from the list; Gemini chat and log removed. Codex fails without credentials in the copy | 2026.12.22 |
-| Delete an agy conversation | same sandbox | conversation and index entry removed; `brain/<id>/` kept (agy does that) | 2026.12.22 |
-| Delete an opencode session | sandbox HOME, credentials removed, opencode with `--standalone` | session and its messages removed | 2026.12.22 |
 | Delete an open session | real Claude Code, idle, and again renamed (by hand, Konsole); directory with 3 sessions, one idle, one busy, one ignoring SIGTERM | closed, then deleted, and the real one does not come back; the ones ignoring SIGTERM are kept, with an error | 2026.12.24.5 |
 | Delete a Copilot session, simulated | 70 tables with `session_id` and `sessions`; two sidebar lists, mode 640, one with the id; read-only sidebar directory | all rows of that session gone, the others kept; only that list rewritten, same mode, no temporary left; an unwritable list stays whole | 2026.12.24.7 |
 | Delete a directory, some fail | 3 sessions, 2 in a read-only folder; 1 alone read-only; 2 fine | says how many were deleted, how many not and the first error | 2026.12.24.9 |
 | Delete a Gemini session with subagents, simulated | two sessions sharing the first 8 digits, each with a UUID subagent and another named `agente-…`, `..jsonl`, `nota.txt`; `tool-outputs/` read-only, and again once writable | nothing left of it, the other whole; on failure the chat stays and it can be retried | 2026.12.24.12 |
 | Delete a Gemini session, real | Gemini CLI 0.73.0, one of two in the same project, without subagents (by hand, 2026.12.24.12) | gone, the other one still there; its prompts stay in `logs.json` | 2026.12.25 |
+| Delete a Codex session | a real one (a one-message test session); again by hand, the real one, 2026.12.27 | rollout, `session_index.jsonl` line and `state_5.sqlite` row removed | 2026.12.27 |
+| Delete an agy conversation | same sandbox; again by hand, the real one, 2026.12.27 | conversation and index entry removed; `brain/<id>/` kept (agy does that) | 2026.12.27 |
+| Delete an opencode session | sandbox HOME, credentials removed, opencode with `--standalone`; again by hand, the real one, 2026.12.27 | session and its messages removed | 2026.12.27 |
 
 ## Command line
 
