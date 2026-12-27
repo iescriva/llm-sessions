@@ -53,9 +53,10 @@ What CI cannot see. Repeat them when something they cover changes, and update th
 
 | Check | Last done |
 |---|---|
-| Resume a session and start a new one, in a real window | 2026.12.25.2 |
 | The list reloads when its window gets the focus | 2026.12.25.2 |
+| A new session appears in the list by itself after opening its window | 2026.12.27 |
 | Delete a session with the real Codex, `agy` and opencode | 2026.12.27 |
+| Resume a session and start a new one, in a real window | 2026.12.27 |
 
 The automatic table is in alphabetical order; the others, from the oldest version to the newest.
 
