@@ -11,13 +11,33 @@
 
 static const tool tool_claude;
 
-/* what the person typed. Old versions do not say who wrote each message: leave out the known rest */
+/* what the person typed, "" if it has no text, or NULL if nobody did. Old versions do not say who wrote each message: leave out the known rest */
 static const char *typed(json_t *d)
 {
 	const char *kind = json_str(json_object_get(d, "origin"), "kind"), *text = text_of(json_object_get(json_object_get(d, "message"), "content"));
+	if (!text) text = "";
 	if (kind) return strcmp(kind, "human") ? NULL : text;
 	if (json_is_true(json_object_get(d, "isMeta")) || json_is_true(json_object_get(d, "isCompactSummary"))) return NULL;
-	return text && *text != '<' && strncmp(text, "[Request interrupted", 20) ? text : NULL;
+	return *text != '<' && strncmp(text, "[Request interrupted", 20) ? text : NULL;
+}
+
+/* the last of the summaries about a message of f: old versions also kept there those of other sessions */
+static char *own_summary(json_t *all, FILE *f)
+{
+	char *line = NULL;
+	size_t cap = 0, i, best = 0;
+	json_t *o;
+	rewind(f);
+	while (json_array_size(all) && getline(&line, &cap, f) > 0) {
+		if (!strstr(line, "\"uuid\":\"")) continue;
+		json_t *d = json_loads(line, 0, NULL);
+		const char *id = json_str(d, "uuid"), *leaf;
+		json_array_foreach(all, i, o)
+			if (id && i >= best && (leaf = json_str(o, "leafUuid")) && !strcmp(leaf, id)) best = i + 1;
+		json_decref(d);
+	}
+	free(line);
+	return best ? xstrdup(json_str(json_array_get(all, best - 1), "summary")) : NULL;
 }
 
 static session *read_one(const char *path, const char *proj)
@@ -30,14 +50,14 @@ static session *read_one(const char *path, const char *proj)
 	session *s = session_new(&tool_claude, id, path, NULL, st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
 	free(id);
 	s->proj = xstrdup(proj);
-	char *ai = NULL, *sum = NULL, *line = NULL;
+	char *ai = NULL, *line = NULL;
+	json_t *sums = json_array();
 	size_t cap = 0;
 	while (getline(&line, &cap, f) > 0) {
 		/* cheap prefilter: only parse the few record types we use */
 		if (strstr(line, "\"type\":\"user\"")) {
-			/* tool results and notices of background tasks are "user" records too */
-			if (!strstr(line, "\"type\":\"tool_result\"") && !strstr(line, "\"kind\":\"task-notification\"")) s->msgs++;
-			if (nz(s->cwd) && nz(s->first)) continue;
+			/* tool results are "user" records too, and the longest */
+			if (nz(s->cwd) && strstr(line, "\"type\":\"tool_result\"")) continue;
 		} else if (!strstr(line, "\"custom-title\"") && !strstr(line, "\"ai-title\"") && !strstr(line, "\"last-prompt\"") && !strstr(line, "\"type\":\"summary\"")) {
 			continue;
 		}
@@ -46,22 +66,26 @@ static session *read_one(const char *path, const char *proj)
 		if (!t) { json_decref(d); continue; }
 		if (!strcmp(t, "user")) {
 			if (!nz(s->cwd)) set_str(&s->cwd, json_str(d, "cwd"));
-			if (!nz(s->first) && (v = typed(d))) set_str(&s->first, v);
+			if (!strstr(line, "\"type\":\"tool_result\"") && (v = typed(d))) {
+				s->msgs++;
+				if (!nz(s->first)) set_str(&s->first, v);
+			}
 		} else if (!strcmp(t, "custom-title") && nz(v = json_str(d, "customTitle"))) {
 			set_str(&s->title, v);
 		} else if (!strcmp(t, "ai-title") && nz(v = json_str(d, "aiTitle"))) {
 			set_str(&ai, v);
 		} else if (!strcmp(t, "summary") && nz(v = json_str(d, "summary"))) {  /* the title in old versions */
-			set_str(&sum, v);
+			json_array_append(sums, d);
 		} else if (!strcmp(t, "last-prompt") && nz(v = json_str(d, "lastPrompt"))) {
 			set_str(&s->last, v);
 		}
 		json_decref(d);
 	}
 	free(line);
+	if (!nz(s->title)) { free(s->title); s->title = ai ? ai : own_summary(sums, f); ai = NULL; }
 	fclose(f);
-	if (!nz(s->title)) { free(s->title); s->title = ai ? ai : sum; *(ai ? &ai : &sum) = NULL; }
-	free(ai); free(sum);
+	json_decref(sums);
+	free(ai);
 	if (!nz(s->cwd)) { free(s->cwd); s->cwd = xasprintf("?/%s", proj); }
 	session_named(s);
 	return s;
@@ -152,19 +176,19 @@ static int find_open(const session *s, client *c)
 	char *d = tool_path(&tool_claude, "sessions");
 	DIR *h = opendir(d);
 	int r = h ? 0 : -1;
-	for (struct dirent *e; h && r != 1 && (e = readdir(h));) {
+	for (struct dirent *e; h && r != 2 && (e = readdir(h));) {
 		size_t l = strlen(e->d_name);
 		if (l < 6 || strcmp(e->d_name + l - 5, ".json")) continue;
 		char *p = path_join(d, e->d_name);
 		json_t *o = json_load_file(p, 0, NULL);
 		free(p);
 		const char *id = json_str(o, "sessionId"), *start = json_str(o, "procStart"), *status = json_str(o, "status"), *kind = json_str(o, "kind");
-		if (!id) r = -1;
+		if (!id) r = r ? r : -1;
 		else if (!strcmp(id, s->id)) {
-			*c = (client){ (pid_t)json_integer_value(json_object_get(o, "pid")), start ? strtoull(start, NULL, 10) : 0, !status || strcmp(status, "idle") };
-			int alive = client_alive(c);
-			if (alive < 0 || (alive && (!kind || strcmp(kind, "interactive")))) r = -1;  /* only a window is ours to close */
-			else if (alive) r = 1;
+			client k = { (pid_t)json_integer_value(json_object_get(o, "pid")), start ? strtoull(start, NULL, 10) : 0, !status || strcmp(status, "idle") };
+			int alive = client_alive(&k);
+			if (alive < 0) r = r ? r : -1;
+			else if (alive) { r = kind && !strcmp(kind, "interactive") ? 1 : 2; *c = k; }  /* only a window is ours to close */
 		}
 		json_decref(o);
 	}

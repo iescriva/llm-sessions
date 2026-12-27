@@ -11,7 +11,7 @@ on:
       version:
         description: Released version to build the Linux ARM binary of (empty = this commit)
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     strategy:
@@ -70,8 +70,18 @@ jobs:
         with:
           name: ${{ env.PKG }}
           path: ${{ env.PKG }}.tar.gz*
-      - name: Attach to the release
-        if: env.PKG && github.event_name == 'release'
-        env:
+  # apart, as only this one may write; if a runner is missing, with what there is
+  attach:
+    needs: build
+    if: always() && github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: llm-sessions-*
+          merge-multiple: true
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" "$PKG.tar.gz" "$PKG.tar.gz.sha256" --clobber
+        run: gh release upload "$GITHUB_REF_NAME" llm-sessions-*.tar.gz* --clobber -R "$GITHUB_REPOSITORY"

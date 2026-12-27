@@ -657,7 +657,7 @@ static char *about_dir(const group *g)
 		client c;
 		int open = find_open(g->v[j], &c);
 		known |= open >= 0;
-		nopen += open == 1;
+		nopen += open >= 1;
 		bytes += g->v[j]->size;
 		if (g->v[j]->mtime < first) first = g->v[j]->mtime;
 		if (g->v[j]->mtime > last) last = g->v[j]->mtime;
@@ -680,12 +680,15 @@ static int confirm_session(const char *title, const char *question, const sessio
 	return r;
 }
 
-/* 0 once no known client has s open; a live one would write it back after deleting it */
-int session_close(const session *s)
+/* 0 once no known client has s open, or -1 and why; a live one would write it back after deleting it */
+int session_close(const session *s, char *err, size_t errlen)
 {
 	client c;
-	while (find_open(s, &c) == 1) if (client_close(&c)) return -1;
-	return 0;
+	int open;
+	while ((open = find_open(s, &c)) == 1 && !client_close(&c)) ;
+	if (open <= 0) return 0;
+	snprintf(err, errlen, "%s", open == 2 ? _("Open in the background: end it there first") : _("It did not close"));
+	return -1;
 }
 
 /* hide n sessions, or show them again */
@@ -781,8 +784,7 @@ static void ask_delete(void)
 	char *error = NULL;  /* the first one */
 	for (size_t i = 0; i < n; i++) {
 		char err[256] = "";
-		if (session_close(ss[i])) snprintf(err, sizeof err, "%s", _("It did not close"));
-		else if (session_delete(ss[i], err, sizeof err) == 0) {
+		if (!session_close(ss[i], err, sizeof err) && !session_delete(ss[i], err, sizeof err)) {
 			names_forget(ss[i]);
 			done++;
 			continue;
@@ -878,6 +880,7 @@ static void close_session(const session *s)
 		free(names); free(m);
 	}
 	else if (!open) say(_("This session is not open"), NULL, NULL);
+	else if (open == 2) say(_("Open in the background: end it there first"), NULL, NULL);
 	else if (confirm_session(_("Close session"), c.busy ? _("It is WORKING and would be cut off. Close it?") : _("Close this session, open in another window?"), s)) {
 		draw_message(_("Close session"), _("Closing it…"), NULL, 0, 0, NULL);
 		say(client_close(&c) ? _("It did not close") : _("Session closed"), NULL, NULL);

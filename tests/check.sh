@@ -83,13 +83,14 @@ if has "Claude Code"; then
 	TERM=xterm "$top/tests/unit" --type "$T/nohup" j HANGUP >/dev/null; ok "the terminal goes away: it ends" [ $? -eq 1 ]
 
 	# old versions: no origin, the title in "summary", subagents next to the sessions
-	{ echo '{"type":"summary","summary":"Old title"}'; echo '{"type":"user","isMeta":true,"cwd":"/w","message":{"content":"Caveat: x"}}'
-		echo '{"type":"user","message":{"content":"<command-name>/x</command-name>"}}'; echo '{"type":"user","message":{"content":[{"type":"text","text":"typed"}]}}'; } > "$P/old.jsonl"
+	{ echo '{"type":"summary","summary":"Old title","leafUuid":"u1"}'; echo '{"type":"summary","summary":"Of another","leafUuid":"u9"}'; echo '{"type":"user","isMeta":true,"cwd":"/w","message":{"content":"Caveat: x"}}'
+		echo '{"type":"user","message":{"content":"<command-name>/x</command-name>"}}'; echo '{"type":"user","message":{"content":[{"type":"text","text":"typed"}]},"uuid":"u1"}'; } > "$P/old.jsonl"
 	sed 1d "$P/old.jsonl" > "$P/old2.jsonl"
 	for i in old other; do echo "{\"type\":\"user\",\"isSidechain\":true,\"sessionId\":\"$i\",\"message\":{\"content\":\"sub\"}}" > "$P/agent-$i.jsonl"; done
 	name() { run -l | awk -F'\t' -v i="$1" '$2 == i { print $7 }'; }
 	ok "claude, old: title" [ "$(name old)" = "Old title" ]
-	ok "claude, old: first message" [ "$(name old2)" = typed ]
+	ok "claude, old: only what was typed counts" [ "$(run -l | awk -F'\t' '$2 == "old" { print $4 }')" = 1 ]
+	ok "claude, old: first message, not the title of another" [ "$(name old2)" = typed ]
 	ok "claude, old: subagents are not sessions" no listed agent-old
 	ok "claude, old: deletes" run -d old --yes >/dev/null
 	ok "claude, old: with its subagent" gone "$P/old.jsonl" "$P/agent-old.jsonl"
@@ -109,17 +110,34 @@ if has "Claude Code"; then
 
 	# opened in this terminal, PWD was still the old directory
 	if [ -r /proc/self/environ ]; then
-		printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"where am I"}}\n' "$HOME/w" > "$P/pwd.jsonl"
+		mkdir -p "$HOME/w x"
+		printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"where am I"}}\n' "$HOME/w x" > "$P/pwd.jsonl"
 		touch -t 202001010000 "$P/pwd.jsonl"
 		printf '#!/bin/sh\ntr "\\0" "\\n" < /proc/$$/environ | grep ^PWD= > "%s/pwd"\n' "$T" > "$T/bin/claude.new"; chmod +x "$T/bin/claude.new"
 		mv "$T/bin/claude" "$T/bin/claude.old"; mv "$T/bin/claude.new" "$T/bin/claude"
-		(cd "$T" && TERM=xterm LLM_SESSIONS_TERMINAL='' "$top/tests/unit" --type "$bin" / "where am" "$cr" j "$cr" >/dev/null)
-		ok "PWD is the session's directory" [ "$(cat "$T/pwd" 2>/dev/null)" = "PWD=$HOME/w" ]
+		(cd "$T" && TERM=xterm LLM_SESSIONS_TERMINAL='' "$top/tests/unit" --type "$bin" / "where am" "$cr" j "$cr" >"$T/shown")
+		ok "PWD is the session's directory" [ "$(cat "$T/pwd" 2>/dev/null)" = "PWD=$HOME/w x" ]
+		ok "the command shown can be pasted" grep -qF "cd '$HOME/w x' && claude" "$T/shown"
 		mv "$T/bin/claude.old" "$T/bin/claude"; rm "$P/pwd.jsonl"
 	else skipped "PWD (no /proc)"; fi
 
 	# a filter of more than 1023 bytes was refused, as over 8191
 	ok "a filter of 1500 bytes" sh -c '! "$1" --type "$2" / "$3" "$4" q | grep -q "too long"' - "$top/tests/unit" "$bin" "$(printf '%01500d' 0)" "$cr"
+
+	# in the list and in what -d says, control characters of a path
+	printf '{"type":"user","cwd":"/odd\\u001b[2Jdir","origin":{"kind":"human"},"message":{"content":"odd"}}\n' > "$P/odd.jsonl"
+	ok "list: control characters of a path" sh -c '"$1" --type "$2" q | grep -q "/odd�\[2Jdir"' - "$top/tests/unit" "$bin"
+	printf '#!/bin/sh\nexec "%s" -d odd\n' "$bin" > "$T/bin/odd"; chmod +x "$T/bin/odd"
+	"$top/tests/unit" --type "$T/bin/odd" "n$cr" > "$T/shown"
+	ok "-d: control characters of a path" grep -q "/odd�\[2Jdir" "$T/shown"
+	rm "$P/odd.jsonl"
+
+	# what did not fit in an answer was the answer to the next question
+	for i in 1 2; do printf '{"type":"user","cwd":"/long","message":{"content":"x"}}\n' > "$P/long$i.jsonl"; done
+	printf '#!/bin/sh\nexec "%s" -d /long\n' "$bin" > "$T/bin/long"; chmod +x "$T/bin/long"
+	"$top/tests/unit" --type "$T/bin/long" "$(printf '%063d' 0)y$cr" "$cr" >/dev/null
+	ok "-d: a long answer is only one" here "$P/long1.jsonl" "$P/long2.jsonl"
+	rm "$P/long1.jsonl" "$P/long2.jsonl"
 
 	# d: Delete or Hide, starting on Hide; t: the hidden ones, with Delete or Show, starting on Show
 	keys() { (cd "$HOME/w" && TERM=xterm "$top/tests/unit" --type "$bin" "$@"); }
@@ -193,11 +211,11 @@ if has "Claude Code"; then
 	# an open session is closed before deleting it, or its client writes it back
 	if [ -r /proc/self/stat ]; then
 		mkdir -p "$C/sessions"
-		open() { # id, what it does on SIGTERM
+		open() { # id, what it does on SIGTERM, kind
 			cp "$P/other.jsonl" "$P/$1.jsonl"
 			sh -c "trap '$2' TERM; : > '$T/ready'; while :; do sleep 0.1; done" & pid=$!
 			while [ ! -e "$T/ready" ]; do sleep 0.1; done; rm "$T/ready"
-			printf '{"sessionId":"%s","pid":%d,"procStart":"%s","status":"idle","kind":"interactive"}' "$1" $pid "$(sed 's/.*) //' /proc/$pid/stat | cut -d' ' -f20)" > "$C/sessions/$pid.json"
+			printf '{"sessionId":"%s","pid":%d,"procStart":"%s","status":"idle","kind":"%s"}' "$1" $pid "$(sed 's/.*) //' /proc/$pid/stat | cut -d' ' -f20)" "${3:-interactive}" > "$C/sessions/$pid.json"
 		}
 		open writes "echo back > \"$P/writes.jsonl\"; exit"
 		ok "open session: deleted" run -d writes --yes >/dev/null
@@ -207,6 +225,13 @@ if has "Claude Code"; then
 		ok "open session that does not close: refused" no run -d stays --yes 2>/dev/null
 		ok "open session that does not close: kept" here "$P/stays.jsonl"
 		kill -9 $pid; wait $pid 2>/dev/null
+		# one in the background was taken for not open: deleted, and its client could write it back
+		open back exit background
+		ok "open in the background: refused" sh -c '! "$1" -d back --yes 2>&1 </dev/null | grep -qx back && "$1" -d back --yes 2>&1 </dev/null | grep -q "in the background"' - "$bin"
+		ok "open in the background: kept" here "$P/back.jsonl"
+		ok "open in the background: not closed" kill -0 $pid
+		kill -9 $pid; wait $pid 2>/dev/null
+		ok "ended there: deleted" run -d back --yes >/dev/null
 	else skipped "open sessions (no /proc)"; fi
 fi
 
@@ -251,6 +276,7 @@ if has Antigravity; then
 		# "#", "?" and "%" in the path cut the name of the database
 		ln -s "$HOME" "$T/h#a?b%41"
 		ok "agy: # ? % in HOME" [ "$(HOME="$T/h#a?b%41" run -l agy | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
+		ok "agy: HOME starting with //" [ "$(HOME="/$HOME" run -l agy | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
 		ok "-l agy: only agy" [ "$(run -l agy | cut -f1 | sort -u)" = agy ]
 	mkdir -p "$HOME/z"
 	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"aligned"}}\n' "$HOME/z" > "$HOME/.claude/projects/-w/zz.jsonl"
@@ -270,13 +296,14 @@ if has opencode && command -v sqlite3 >/dev/null; then
 		create table session_message (session_id, data, type, seq); insert into session_v2 values ('ses_1', '/w', 'Open', 1000, null, null);
 		insert into session_message values ('ses_1', '{\"text\":\"hi\"}', 'user', 1);"
 	ok "opencode: # ? % in HOME" [ "$(HOME=$O PATH=$T/obin:$PATH run -l opencode | cut -f2,4,7 | tr '\t' ' ')" = "ses_1 1 Open" ]
+	ok "opencode: HOME starting with //" [ "$(HOME=/$O PATH=$T/obin:$PATH run -l opencode | cut -f2)" = ses_1 ]
 fi
 
 if has "Copilot CLI"; then
 	O=$T/cop; mkdir -p "$O/.copilot/session-state" "$T/obin"; printf '#!/bin/sh\n' > "$T/obin/copilot"; chmod +x "$T/obin/copilot"
 	yaml() { d=$O/.copilot/session-state/$1; mkdir "$d"; echo '{"type":"user.message","data":{"content":"hi"}}' > "$d/events.jsonl"; printf "id: $1\ncwd: /a  b\nname: $2\nuser_named: false\n" > "$d/workspace.yaml"; }
-	yaml a 'Plain'; yaml b '>-\n  Folded\n  in two'; yaml c '|\n  Block'; yaml d 'Long plain\n  goes on'; yaml e "'It''s: one'"; yaml f '"Say \\"x\\"\n  \\u00f1"'
-	ok "copilot: names of every kind" [ "$(HOME=$O PATH=$T/obin:$PATH run -l copilot | sort -k2 | cut -f7 | tr '\n' '|')" = "Plain|Folded in two|Block|Long plain goes on|It's: one|Say \"x\" ñ|" ]
+	yaml a 'Plain'; yaml b '>-\n  Folded\n  in two'; yaml c '|\n  Block'; yaml d 'Long plain\n  goes on'; yaml e "'It''s: one'"; yaml f '"Say \\"x\\"\n  \\u00f1"'; yaml g '"a \\x41 b\\_c"'; yaml h '"odd \\q"'
+	ok "copilot: names of every kind" [ "$(HOME=$O PATH=$T/obin:$PATH run -l copilot | sort -k2 | cut -f7 | tr '\n' '|')" = "Plain|Folded in two|Block|Long plain goes on|It's: one|Say \"x\" ñ|a A b c|odd \\q|" ]
 	ok "copilot: directory as it is" [ "$(HOME=$O PATH=$T/obin:$PATH run -l copilot | cut -f3 | sort -u)" = "/a  b" ]
 fi
 

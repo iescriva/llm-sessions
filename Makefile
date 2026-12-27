@@ -46,6 +46,11 @@ ifneq ($(TOOLS) / $(PKGS),$(shell cat .tools 2>/dev/null))
 $(shell echo '$(TOOLS) / $(PKGS)' > .tools)
 endif
 
+# the same for what is compiled into main.o
+ifneq ($(VERSION) / $(LOCALEDIR),$(shell cat .version 2>/dev/null))
+$(shell echo '$(VERSION) / $(LOCALEDIR)' > .version)
+endif
+
 all: llm-sessions $(MO)
 
 llm-sessions: $(OBJ) .tools
@@ -53,6 +58,7 @@ llm-sessions: $(OBJ) .tools
 
 %.o: %.c src/llm-sessions.h Makefile $(TOOL_MK)
 	$(CC) $(MY_CFLAGS) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
+src/main.o: .version
 
 po/%.mo: po/%.po
 	msgfmt -c -o $@ $<
@@ -80,6 +86,6 @@ static:
 	scripts/build-static.sh
 
 clean:
-	rm -f llm-sessions tests/unit .tools src/*.o src/tools/*.o po/*.mo
+	rm -f llm-sessions tests/unit .tools .version src/*.o src/tools/*.o po/*.mo
 
 .PHONY: all po install check static clean

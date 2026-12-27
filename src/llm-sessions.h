@@ -77,7 +77,7 @@ typedef struct tool {
 	void (*scan)(sessions *out);
 	int (*delete)(const session *s, char *err, size_t errlen);
 	char **(*resume)(const session *s);
-	int (*find_open)(const session *s, client *c);  /* 1 open in c, 0 not open, -1 unknown; NULL if the CLI does not tell */
+	int (*find_open)(const session *s, client *c);  /* 1 open in c, 2 open but not ours to close, 0 not open, -1 unknown; NULL if the CLI does not tell */
 } tool;
 
 /* tools.c */
@@ -116,6 +116,7 @@ int mkdirs(const char *path);
 int json_save(json_t *o, const char *path, size_t flags);
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen);
 char **argv_new(const char *first, ...);
+int is_space(char c);
 char *oneline(const char *s);
 char *clean(const char *s, int control);
 void human(long long n, char *buf, size_t len);
@@ -160,7 +161,7 @@ int is_yes(wint_t c);
 int is_hide(wint_t c);
 void when(double t, char *buf, size_t len);
 char *session_about(const session *s, int more);
-int session_close(const session *s);
+int session_close(const session *s, char *err, size_t errlen);
 /* returns the command to run in this terminal and its directory, or NULL to just quit */
 extern const char version[];
 #define ARGS_MAX 8192  /* bytes of the arguments for the tool, and of a line being edited */

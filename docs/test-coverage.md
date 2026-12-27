@@ -13,10 +13,13 @@ Last run: 2026-12-26.
 | Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file; one whose file history cannot be deleted | only `abcd`; the failed one stays listed and goes on retrying |
 | Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`), 2 tool results and a background task notice | 2 |
 | Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats` | only what was asked |
-| Old Claude Code sessions (made up) | no `origin`; `summary` with and without; a caveat, a slash command; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; subagents not listed, deleted only with their session |
+| Old Claude Code sessions (made up) | no `origin`; `summary` of a message of its own, of another session and none; a caveat, a slash command; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; only what was typed counts; subagents not listed, deleted only with their session |
 | Injected text, Codex | `# AGENTS.md instructions for /w` with `<INSTRUCTIONS>`, `<environment_context>`, and a typed `# AGENTS.md instructions are ignored, why?` | only the last one counts |
-| Copilot's `workspace.yaml` | name plain, `>-`, `\|`, long in two lines, `'It''s: one'`, `"Say \"x\" \u00f1"`; directory with two spaces | whole, in one line; as it is |
-| `#`, `?` and `%41` in `HOME` | agy and opencode | listed |
+| Copilot's `workspace.yaml` | name plain, `>-`, `\|`, long in two lines, `'It''s: one'`, `"Say \"x\" \u00f1"`, `"a \x41 b\_c"`, `"odd \q"`; directory with two spaces | whole, in one line; as it is |
+| `#`, `?` and `%41` in `HOME`, and `HOME` starting with `//` | agy and opencode | listed |
+| A session open in the background (Linux) | simulated client of kind `background`, `-d --yes`; again once it ended | refused, file and process untouched; deleted |
+| Long answer to `-d` | 63 zeros and `y`, with two sessions in the directory | only answers the first; none deleted |
+| Control characters of a path | `/odd` `ESC[2J` `dir`, in the list and in what `-d` says | shown as `�` |
 | Creating directories | inside one without write permission, two levels down; where there is a file, and inside it; twice | `EACCES`, `EEXIST`, `EEXIST`; ok |
 | Long filter | 1500 bytes | accepted |
 | Dates in agy | `10:00:00.83+02:00` with the C and es_ES locales | the same time |
@@ -39,7 +42,7 @@ Last run: 2026-12-26.
 | Titles aligned | an agy and a claude session in the same directory | same column |
 | Languages | es, pt, et, ko, hi, si, ta, ru, ja, zh_CN: `{placeholders}` and ` · ` as in the original; F1, `i`, `d`, `n` and `e` boxes at 80x24; `-h` | translated, no crash |
 
-Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`, and the readers of old Claude Code, `AGENTS.md`, Copilot's long names and `#` in `HOME`, the wrong reason when a directory cannot be created, the 1 KB filter, agy's dates with a decimal comma. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`, and the readers of old Claude Code, `AGENTS.md`, Copilot's long names and `#` in `HOME`, the wrong reason when a directory cannot be created, the 1 KB filter, agy's dates with a decimal comma, and sessions open in the background, long answers and control characters in paths. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
 
 ## By hand before each release
 

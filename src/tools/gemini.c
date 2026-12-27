@@ -2,7 +2,6 @@
 /* Gemini CLI: ~/.gemini/tmp/<project>/chats/session-*.jsonl, the project's directory in tmp/<project>/.project_root */
 #include "../llm-sessions.h"
 
-#include <ctype.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -60,8 +59,8 @@ static void scan(sessions *out)
 		FILE *f = fopen(rootf, "r");
 		if (f && getline(&line, &cap, f) > 0) {
 			char *a = line, *z = line + strlen(line);
-			while (*a && isspace((unsigned char)*a)) a++;
-			while (z > a && isspace((unsigned char)z[-1])) *--z = 0;
+			while (*a && is_space(*a)) a++;
+			while (z > a && is_space(z[-1])) *--z = 0;
 			cwd = xstrdup(a);
 		}
 		if (f) fclose(f);

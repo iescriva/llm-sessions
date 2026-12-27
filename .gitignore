@@ -7,3 +7,4 @@ po/*.mo
 !README.es.md
 dist/
 .tools
+.version

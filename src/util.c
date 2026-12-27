@@ -46,7 +46,7 @@ char *xasprintf(const char *f, ...)
 /* URI to open a SQLite file with options; "#" and "?" in the path would cut it, and "%" is an escape */
 char *db_uri(const char *path, const char *options)
 {
-	char *o = xmalloc(strlen(path) * 3 + strlen(options) + 7), *p = o + sprintf(o, "file:");
+	char *o = xmalloc(strlen(path) * 3 + strlen(options) + 9), *p = o + sprintf(o, *path == '/' ? "file://" : "file:");  /* "file:" and a path starting with "//" would be a server */
 	for (; *path; path++) p += sprintf(p, strchr("%#?", *path) ? "%%%02X" : "%c", *path);
 	sprintf(p, "?%s", options);
 	return o;
@@ -122,7 +122,6 @@ static int rm_cb(const char *p, const struct stat *sb, int flag, struct FTW *f)
 	return remove(p);
 }
 
-/* remove a file or a whole tree; a missing path is fine */
 /* no "." or ".." in it, nor "/" at the end: it could be more than what was meant */
 int plain_path(const char *p)
 {
@@ -134,6 +133,7 @@ int plain_path(const char *p)
 	return 1;
 }
 
+/* remove a file or a whole tree; a missing path is fine */
 int rm_rf(const char *p)
 {
 	struct stat st;
@@ -202,7 +202,7 @@ int run(char *const argv[], const char *cwd, const char *envset, char *err, size
 		snprintf(err, errlen, "%s failed (%d)", argv[0], rc);
 		if (out) {
 			out[len] = 0;
-			while (len && isspace((unsigned char)out[len - 1])) out[--len] = 0;
+			while (len && is_space(out[len - 1])) out[--len] = 0;
 			char *line = strrchr(out, '\n');
 			if (len) snprintf(err, errlen, "%s", line ? line + 1 : out);
 		}
@@ -222,6 +222,9 @@ char **argv_new(const char *first, ...)
 	v[n] = NULL;
 	return v;
 }
+
+/* isspace() takes bytes of UTF-8 letters for spaces on macOS */
+int is_space(char c) { return c && strchr(" \t\n\v\f\r", c); }
 
 /* a control character, also in UTF-8 those of U+0080 to U+009F: a terminal would obey it */
 static int is_control(const char *s)
@@ -254,7 +257,7 @@ char *oneline(const char *s)
 	char *o = xmalloc(strlen(s ? s : "") + 1), *p = o;
 	int sp = 0;
 	for (; s && *s; s++) {
-		if (isspace((unsigned char)*s)) { sp = p != o; continue; }
+		if (is_space(*s)) { sp = p != o; continue; }
 		if (is_control(s)) { s += (unsigned char)*s == 0xc2; continue; }
 		if (sp) *p++ = ' ';
 		sp = 0;
@@ -327,13 +330,16 @@ wchar_t *to_wide(const char *s)
 	return w;
 }
 
+/* curses shows a control character as two cells, "^[" */
+static wchar_t shown(wchar_t c) { return c != L'\n' && iswcntrl(c) ? 0xFFFD : c; }
+
 static int wcell(wchar_t c) { int w = wcwidth(c); return w > 0 ? w : 0; }
 
 int cells(const char *s)
 {
 	wchar_t *w = to_wide(s);
 	int n = 0;
-	for (wchar_t *p = w; *p; p++) n += wcell(*p);
+	for (wchar_t *p = w; *p; p++) n += wcell(shown(*p));
 	free(w);
 	return n;
 }
@@ -347,9 +353,10 @@ wchar_t *fit(const char *s, int width)
 	int n = 0;
 	size_t j = 0;
 	for (size_t i = 0; i < len; i++) {
-		int c = wcell(w[i]);
+		wchar_t k = shown(w[i]);
+		int c = wcell(k);
 		if (n + c > width) break;
-		o[j++] = w[i];
+		o[j++] = k;
 		n += c;
 	}
 	while (n++ < width) o[j++] = L' ';

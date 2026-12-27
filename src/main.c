@@ -21,7 +21,6 @@ const char version[] = VERSION;
 #define LOCALEDIR "/usr/share/locale"
 #endif
 
-/* <dir of the binary>/../share/locale when it exists, so an unpacked tarball finds its translations; else LOCALEDIR (set by the Makefile from PREFIX) */
 static void license(void)
 {
 	fputs("Copyright (C) 2026 Iván Vicente Escrivá Aparisi\n", stdout);
@@ -30,6 +29,7 @@ static void license(void)
 		"There is NO WARRANTY, to the extent permitted by law.\n"), stdout);
 }
 
+/* <dir of the binary>/../share/locale when it exists, so an unpacked tarball finds its translations; else LOCALEDIR (set by the Makefile from PREFIX) */
 static char *locale_dir(void)
 {
 	char exe[4096];
@@ -82,12 +82,12 @@ static int delete_one(session *s, int yes)
 		fflush(stdout);
 		wchar_t a[64];
 		if (!fgetws(a, 64, stdin)) return 1;
+		if (!wcschr(a, L'\n')) for (wint_t k; (k = getwchar()) != WEOF && k != L'\n'; ) ;  /* the rest must not answer the next one */
 		if (!s->hidden && is_hide(a[0])) { hide(&s, 1, 1); return 1; }
 		if (!is_yes(a[0])) return 1;
 	}
 	char err[256] = "";
-	if (session_close(s)) snprintf(err, sizeof err, "%s", _("It did not close"));
-	else if (!session_delete(s, err, sizeof err)) {
+	if (!session_close(s, err, sizeof err) && !session_delete(s, err, sizeof err)) {
 		names_forget(s);
 		printf("%s\n", s->id);
 		return 0;
@@ -344,7 +344,7 @@ int main(int argc, char **argv)
 	setenv("PWD", dir, 1);  /* some clients trust it over getcwd() */
 	int nc = 0;
 	while (cmd[nc]) nc++;
-	char *shown = quote_args(cmd, nc), *where = clean(dir, 1);
+	char *shown = quote_args(cmd, nc), *quoted = quote_args(&dir, 1), *where = clean(quoted, 1);
 	printf("cd %s && %s\n", where, shown);
 	fflush(stdout);
 	execvp(cmd[0], cmd);

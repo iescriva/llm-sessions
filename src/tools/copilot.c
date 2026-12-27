@@ -11,6 +11,22 @@
 
 static const tool tool_copilot;
 
+/* a YAML string in double quotes: as in JSON, but for \\xHH and some spaces and control characters */
+static json_t *json_escapes(const char *s)
+{
+	char *o = xmalloc(strlen(s) * 3 + 1), *p = o;
+	while (*s) {
+		if (*s != '\\' || !s[1]) *p++ = *s++;
+		else if (s[1] == 'x') { p += sprintf(p, "\\u00"); s += 2; }
+		else if (strchr("0aveNLP_ ", s[1])) { *p++ = ' '; s += 2; }
+		else { *p++ = *s++; *p++ = *s++; }
+	}
+	*p = 0;
+	json_t *j = json_loads(o, JSON_DECODE_ANY, NULL);
+	free(o);
+	return j;
+}
+
 /* value of a top-level "key: value" of workspace.yaml, in one line even if it takes several (folded, or a ">-" or "|" block) */
 static char *yaml_get(const char *path, const char *key)
 {
@@ -32,8 +48,9 @@ static char *yaml_get(const char *path, const char *key)
 			size_t n = strlen(v);
 			while (n && strchr(" \r\n", v[n - 1])) v[--n] = 0;
 			if (n > 1 && *v == '"' && v[n - 1] == '"') {
-				json_t *j = json_loads(v, JSON_DECODE_ANY, NULL);  /* the same escapes, but for a few rare ones */
+				json_t *j = json_escapes(v);
 				if (json_is_string(j)) set_str(&v, json_string_value(j));
+				else { v[n - 1] = 0; memmove(v, v + 1, n - 1); }
 				json_decref(j);
 			} else if (n > 1 && *v == '\'' && v[n - 1] == '\'') {
 				char *o = v;
