@@ -11,7 +11,7 @@
 
 static const tool tool_copilot;
 
-/* value of a top-level "key: value" line of workspace.yaml */
+/* value of a top-level "key: value" of workspace.yaml, in one line even if it takes several (folded, or a ">-" or "|" block) */
 static char *yaml_get(const char *path, const char *key)
 {
 	FILE *f = fopen(path, "r");
@@ -19,10 +19,28 @@ static char *yaml_get(const char *path, const char *key)
 	size_t cap = 0, kl = strlen(key);
 	while (f && !v && getline(&line, &cap, f) > 0)
 		if (!strncmp(line, key, kl) && line[kl] == ':' && line[kl + 1] == ' ') {
-			char *a = line + kl + 2, *z = a + strlen(a);
-			while (z > a && (z[-1] == '\n' || z[-1] == '\r' || z[-1] == ' ')) *--z = 0;
-			if (*a == '"' || *a == '\'') { a++; if (z > a) z[-1] = 0; }
-			v = xstrdup(a);
+			int folded = 0;
+			char *all = xstrdup(strchr(">|", line[kl + 2]) ? "" : line + kl + 2);
+			while (getline(&line, &cap, f) > 0 && (*line == ' ' || *line == '\n' || *line == '\r')) {
+				char *more = xasprintf("%s %s", all, line);
+				free(all);
+				all = more;
+				folded = 1;
+			}
+			v = folded ? oneline(all) : xstrdup(all);  /* a path may have two spaces together */
+			free(all);
+			size_t n = strlen(v);
+			while (n && strchr(" \r\n", v[n - 1])) v[--n] = 0;
+			if (n > 1 && *v == '"' && v[n - 1] == '"') {
+				json_t *j = json_loads(v, JSON_DECODE_ANY, NULL);  /* the same escapes, but for a few rare ones */
+				if (json_is_string(j)) set_str(&v, json_string_value(j));
+				json_decref(j);
+			} else if (n > 1 && *v == '\'' && v[n - 1] == '\'') {
+				char *o = v;
+				v[n - 1] = 0;
+				for (char *p = v + 1; *p; p++) { *o++ = *p; if (*p == '\'' && p[1] == '\'') p++; }
+				*o = 0;
+			}
 		}
 	if (f) fclose(f);
 	free(line);

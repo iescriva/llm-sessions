@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-27 12:25+0100\n"
+"POT-Creation-Date: 2026-12-27 12:30+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Estonian\n"
@@ -524,22 +524,22 @@ msgstr "{d} puudub. Kas luua?"
 msgid "New directory"
 msgstr "Uus kataloog"
 
-#: src/util.c:410
+#: src/util.c:419
 msgid "(untitled)"
 msgstr "(pealkirjata)"
 
-#: src/util.c:410
+#: src/util.c:419
 msgid "(empty)"
 msgstr "(tühi)"
 
-#: src/util.c:432
+#: src/util.c:441
 msgid "Can't tell the version of {tool}"
 msgstr "{tool} versiooni ei saa kindlaks teha"
 
-#: src/util.c:433
+#: src/util.c:442
 msgid "Deleting needs {tool} {v} or later"
 msgstr "Kustutamiseks on vaja {tool} {v} või uuemat"
 
-#: src/util.c:463
+#: src/util.c:472
 msgid "Arguments too long: at most {n} bytes"
 msgstr "Argumendid on liiga pikad: kuni {n} baiti"

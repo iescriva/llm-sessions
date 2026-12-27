@@ -82,6 +82,20 @@ if has "Claude Code"; then
 	printf '#!/bin/sh\ntrap "" HUP\nexec "%s"\n' "$bin" > "$T/nohup"; chmod +x "$T/nohup"
 	TERM=xterm "$top/tests/unit" --type "$T/nohup" j HANGUP >/dev/null; ok "the terminal goes away: it ends" [ $? -eq 1 ]
 
+	# old versions: no origin, the title in "summary", subagents next to the sessions
+	{ echo '{"type":"summary","summary":"Old title"}'; echo '{"type":"user","isMeta":true,"cwd":"/w","message":{"content":"Caveat: x"}}'
+		echo '{"type":"user","message":{"content":"<command-name>/x</command-name>"}}'; echo '{"type":"user","message":{"content":[{"type":"text","text":"typed"}]}}'; } > "$P/old.jsonl"
+	sed 1d "$P/old.jsonl" > "$P/old2.jsonl"
+	for i in old other; do echo "{\"type\":\"user\",\"isSidechain\":true,\"sessionId\":\"$i\",\"message\":{\"content\":\"sub\"}}" > "$P/agent-$i.jsonl"; done
+	name() { run -l | awk -F'\t' -v i="$1" '$2 == i { print $7 }'; }
+	ok "claude, old: title" [ "$(name old)" = "Old title" ]
+	ok "claude, old: first message" [ "$(name old2)" = typed ]
+	ok "claude, old: subagents are not sessions" no listed agent-old
+	ok "claude, old: deletes" run -d old --yes >/dev/null
+	ok "claude, old: with its subagent" gone "$P/old.jsonl" "$P/agent-old.jsonl"
+	ok "claude, old: only its own" here "$P/old2.jsonl" "$P/agent-other.jsonl"
+	rm "$P/old2.jsonl" "$P/agent-other.jsonl"
+
 	# HOME without a slash wrote a byte too many (seen with ASan)
 	ok "-d ~ with HOME=home" sh -c 'cd "$1" && HOME=home "$2" -d "~" --yes 2>&1 | grep -qx "No sessions in /home"' - "$T" "$bin"
 
@@ -223,6 +237,9 @@ if has Antigravity; then
 		# the message it was started with is only in the conversation
 		echo '{"conversationId":"two","display":"second"}' > "$A/history.jsonl"
 	ok "agy: first message counted" [ "$(run -l | grep '^agy' | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
+		# "#", "?" and "%" in the path cut the name of the database
+		ln -s "$HOME" "$T/h#a?b%41"
+		ok "agy: # ? % in HOME" [ "$(HOME="$T/h#a?b%41" run -l agy | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
 		ok "-l agy: only agy" [ "$(run -l agy | cut -f1 | sort -u)" = agy ]
 	mkdir -p "$HOME/z"
 	printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"aligned"}}\n' "$HOME/z" > "$HOME/.claude/projects/-w/zz.jsonl"
@@ -235,12 +252,34 @@ if has Antigravity; then
 	else skipped "agy (no sqlite3 command)"; fi
 fi
 
+if has opencode && command -v sqlite3 >/dev/null; then
+	O=$T/o#a?b%41
+	mkdir -p "$O/.local/share/opencode" "$T/obin"; printf '#!/bin/sh\n' > "$T/obin/opencode"; chmod +x "$T/obin/opencode"
+	sqlite3 "$O/.local/share/opencode/opencode.db" "create table session_v2 (id, directory, title, time_updated, parent_id, time_archived);
+		create table session_message (session_id, data, type, seq); insert into session_v2 values ('ses_1', '/w', 'Open', 1000, null, null);
+		insert into session_message values ('ses_1', '{\"text\":\"hi\"}', 'user', 1);"
+	ok "opencode: # ? % in HOME" [ "$(HOME=$O PATH=$T/obin:$PATH run -l opencode | cut -f2,4,7 | tr '\t' ' ')" = "ses_1 1 Open" ]
+fi
+
+if has "Copilot CLI"; then
+	O=$T/cop; mkdir -p "$O/.copilot/session-state" "$T/obin"; printf '#!/bin/sh\n' > "$T/obin/copilot"; chmod +x "$T/obin/copilot"
+	yaml() { d=$O/.copilot/session-state/$1; mkdir "$d"; echo '{"type":"user.message","data":{"content":"hi"}}' > "$d/events.jsonl"; printf "id: $1\ncwd: /a  b\nname: $2\nuser_named: false\n" > "$d/workspace.yaml"; }
+	yaml a 'Plain'; yaml b '>-\n  Folded\n  in two'; yaml c '|\n  Block'; yaml d 'Long plain\n  goes on'; yaml e "'It''s: one'"; yaml f '"Say \\"x\\"\n  \\u00f1"'
+	ok "copilot: names of every kind" [ "$(HOME=$O PATH=$T/obin:$PATH run -l copilot | sort -k2 | cut -f7 | tr '\n' '|')" = "Plain|Folded in two|Block|Long plain goes on|It's: one|Say \"x\" ñ|" ]
+	ok "copilot: directory as it is" [ "$(HOME=$O PATH=$T/obin:$PATH run -l copilot | cut -f3 | sort -u)" = "/a  b" ]
+fi
+
 if has Codex; then
 	X=$HOME/.codex/sessions/2026/12/26
 	mkdir -p "$X"
 	printf '{"type":"session_meta","payload":{"id":"cx1","cwd":"/w"}}\n' > "$X/rollout-1.jsonl"
+	{ cat "$X"/*.jsonl | head -1 | sed 's/cx1/cx2/g'
+		for i in '# AGENTS.md instructions for /w\n\n<INSTRUCTIONS>\nx\n</INSTRUCTIONS>' '<environment_context>' '# AGENTS.md instructions are ignored, why?'; do
+			printf '%s\n' "{\"type\":\"response_item\",\"payload\":{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"$i\"}]}}"; done; } > "$X/rollout-cx2.jsonl"
 	cli() { printf '#!/bin/sh\n[ "$1" = --version ] && echo "codex-cli %s" || echo "$@" > "%s"\n' $1 "$T/codex.out" > "$T/bin/codex"; chmod +x "$T/bin/codex"; }
 	cli 0.139.0
+	ok "codex: AGENTS.md is not a message" [ "$(run -l codex | awk -F'\t' '$2 == "cx2" { print $4, $7 }')" = "1 # AGENTS.md instructions are ignored, why?" ]
+	rm "$X/rollout-cx2.jsonl"
 	ok "codex 0.139.0: says what it needs" sh -c '"$1" -d cx1 --yes 2>&1 | grep -q "needs Codex 0.140.0"' - "$bin"
 	ok "codex 0.139.0: not asked to delete" gone "$T/codex.out"
 	cli 0.140.0

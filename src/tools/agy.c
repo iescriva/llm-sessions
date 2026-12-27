@@ -66,7 +66,7 @@ static void prompts(sessions *out, size_t from)
    immutable leaves no -shm or -wal behind; what a running agy has not saved yet is missed, hence the larger of both */
 static void count_steps(session *s)
 {
-	char *uri = xasprintf("file:%s?immutable=1", s->path);
+	char *uri = db_uri(s->path, "immutable=1");
 	sqlite3 *db = NULL;
 	sqlite3_stmt *st = NULL;
 	if (sqlite3_open_v2(uri, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, NULL) == SQLITE_OK
@@ -80,7 +80,7 @@ static void count_steps(session *s)
 
 static void scan(sessions *out)
 {
-	char *idx = tool_path(&tool_agy, "conversation_summaries.db"), *uri = xasprintf("file:%s?mode=ro", idx), *convs = tool_path(&tool_agy, "conversations");
+	char *idx = tool_path(&tool_agy, "conversation_summaries.db"), *uri = db_uri(idx, "mode=ro"), *convs = tool_path(&tool_agy, "conversations");
 	sqlite3 *db = NULL;
 	sqlite3_stmt *st = NULL;
 	size_t from = out->n;

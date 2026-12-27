@@ -43,6 +43,15 @@ char *xasprintf(const char *f, ...)
 	return s;
 }
 
+/* URI to open a SQLite file with options; "#" and "?" in the path would cut it, and "%" is an escape */
+char *db_uri(const char *path, const char *options)
+{
+	char *o = xmalloc(strlen(path) * 3 + strlen(options) + 7), *p = o + sprintf(o, "file:");
+	for (; *path; path++) p += sprintf(p, strchr("%#?", *path) ? "%%%02X" : "%c", *path);
+	sprintf(p, "?%s", options);
+	return o;
+}
+
 char *path_join(const char *a, const char *b) { return xasprintf("%s/%s", a, b); }
 
 const char *home(void)

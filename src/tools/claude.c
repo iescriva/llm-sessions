@@ -11,6 +11,15 @@
 
 static const tool tool_claude;
 
+/* what the person typed. Old versions do not say who wrote each message: leave out the known rest */
+static const char *typed(json_t *d)
+{
+	const char *kind = json_str(json_object_get(d, "origin"), "kind"), *text = text_of(json_object_get(json_object_get(d, "message"), "content"));
+	if (kind) return strcmp(kind, "human") ? NULL : text;
+	if (json_is_true(json_object_get(d, "isMeta")) || json_is_true(json_object_get(d, "isCompactSummary"))) return NULL;
+	return text && *text != '<' && strncmp(text, "[Request interrupted", 20) ? text : NULL;
+}
+
 static session *read_one(const char *path, const char *proj)
 {
 	struct stat st;
@@ -21,7 +30,7 @@ static session *read_one(const char *path, const char *proj)
 	session *s = session_new(&tool_claude, id, path, NULL, st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
 	free(id);
 	s->proj = xstrdup(proj);
-	char *ai = NULL, *line = NULL;
+	char *ai = NULL, *sum = NULL, *line = NULL;
 	size_t cap = 0;
 	while (getline(&line, &cap, f) > 0) {
 		/* cheap prefilter: only parse the few record types we use */
@@ -29,7 +38,7 @@ static session *read_one(const char *path, const char *proj)
 			/* tool results and notices of background tasks are "user" records too */
 			if (!strstr(line, "\"type\":\"tool_result\"") && !strstr(line, "\"kind\":\"task-notification\"")) s->msgs++;
 			if (nz(s->cwd) && nz(s->first)) continue;
-		} else if (!strstr(line, "\"custom-title\"") && !strstr(line, "\"ai-title\"") && !strstr(line, "\"last-prompt\"")) {
+		} else if (!strstr(line, "\"custom-title\"") && !strstr(line, "\"ai-title\"") && !strstr(line, "\"last-prompt\"") && !strstr(line, "\"type\":\"summary\"")) {
 			continue;
 		}
 		json_t *d = json_loads(line, 0, NULL);
@@ -37,14 +46,13 @@ static session *read_one(const char *path, const char *proj)
 		if (!t) { json_decref(d); continue; }
 		if (!strcmp(t, "user")) {
 			if (!nz(s->cwd)) set_str(&s->cwd, json_str(d, "cwd"));
-			json_t *origin = json_object_get(d, "origin");
-			const char *kind = json_str(origin, "kind");
-			if (!nz(s->first) && kind && !strcmp(kind, "human"))
-				set_str(&s->first, text_of(json_object_get(json_object_get(d, "message"), "content")));
+			if (!nz(s->first) && (v = typed(d))) set_str(&s->first, v);
 		} else if (!strcmp(t, "custom-title") && nz(v = json_str(d, "customTitle"))) {
 			set_str(&s->title, v);
 		} else if (!strcmp(t, "ai-title") && nz(v = json_str(d, "aiTitle"))) {
 			set_str(&ai, v);
+		} else if (!strcmp(t, "summary") && nz(v = json_str(d, "summary"))) {  /* the title in old versions */
+			set_str(&sum, v);
 		} else if (!strcmp(t, "last-prompt") && nz(v = json_str(d, "lastPrompt"))) {
 			set_str(&s->last, v);
 		}
@@ -52,11 +60,29 @@ static session *read_one(const char *path, const char *proj)
 	}
 	free(line);
 	fclose(f);
-	if (!nz(s->title)) { free(s->title); s->title = ai; ai = NULL; }
-	free(ai);
+	if (!nz(s->title)) { free(s->title); s->title = ai ? ai : sum; *(ai ? &ai : &sum) = NULL; }
+	free(ai); free(sum);
 	if (!nz(s->cwd)) { free(s->cwd); s->cwd = xasprintf("?/%s", proj); }
 	session_named(s);
 	return s;
+}
+
+/* old versions kept subagents next to the sessions */
+static int is_agent(const char *name) { return !strncmp(name, "agent-", 6); }
+
+/* whether the subagent in path is of the session id */
+static int agent_of(const char *path, const char *id)
+{
+	FILE *f = fopen(path, "r");
+	char *line = NULL;
+	size_t cap = 0;
+	json_t *d = f && getline(&line, &cap, f) > 0 ? json_loads(line, 0, NULL) : NULL;
+	const char *of = json_str(d, "sessionId");
+	int r = of && !strcmp(of, id);
+	json_decref(d);
+	free(line);
+	if (f) fclose(f);
+	return r;
 }
 
 static void scan(sessions *out)
@@ -70,7 +96,7 @@ static void scan(sessions *out)
 		DIR *d = is_dir(pdir) ? opendir(pdir) : NULL;
 		while (d && (e = readdir(d))) {
 			size_t n = strlen(e->d_name);
-			if (n <= 6 || strcmp(e->d_name + n - 6, ".jsonl")) continue;
+			if (n <= 6 || strcmp(e->d_name + n - 6, ".jsonl") || is_agent(e->d_name)) continue;
 			char *p = path_join(pdir, e->d_name);
 			session *s = read_one(p, pe->d_name);
 			if (s) sessions_push(out, s);
@@ -101,6 +127,14 @@ static int delete(const session *s, char *err, size_t errlen)
 		if (strncmp(e->d_name, s->id, l) || (e->d_name[l] && !strchr("-.", e->d_name[l]))) continue;
 		char *p = path_join(todos, e->d_name);
 		if (rm_rf(p)) { snprintf(err, errlen, "%s: %m", p); rc = -1; }
+		free(p);
+	}
+	if (d) closedir(d);
+	d = opendir(pdir);
+	while (!rc && d && (e = readdir(d))) {
+		if (!is_agent(e->d_name)) continue;
+		char *p = path_join(pdir, e->d_name);
+		if (agent_of(p, s->id) && rm_rf(p)) { snprintf(err, errlen, "%s: %m", p); rc = -1; }
 		free(p);
 	}
 	if (d) closedir(d);

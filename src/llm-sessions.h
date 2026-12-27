@@ -99,6 +99,7 @@ void *xmalloc(size_t n);
 void *xrealloc(void *p, size_t n);
 char *xstrdup(const char *s);
 char *xasprintf(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+char *db_uri(const char *path, const char *options);
 char *path_join(const char *a, const char *b);
 const char *home(void);
 char *env_path(const char *var, const char *rel_home);

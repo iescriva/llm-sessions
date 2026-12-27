@@ -67,7 +67,8 @@ static session *read_one(const char *path)
 			const char *ct = json_str(c, "type");
 			if (ct && !strcmp(ct, "input_text")) { text = json_str(c, "text") ? json_str(c, "text") : ""; break; }
 		}
-		if (text[0] != '<') {  /* '<…>' is context Codex injects, not typed by the person */
+		/* '<…>' and AGENTS.md are context Codex injects, not typed by the person */
+		if (text[0] != '<' && !(!strncmp(text, "# AGENTS.md instructions", 24) && strstr(text, "<INSTRUCTIONS>"))) {
 			s->msgs++;
 			if (!nz(s->first)) set_str(&s->first, text);
 			set_str(&s->last, text);

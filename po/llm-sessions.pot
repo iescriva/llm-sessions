@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-27 12:25+0100\n"
+"POT-Creation-Date: 2026-12-27 12:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -491,22 +491,22 @@ msgstr ""
 msgid "New directory"
 msgstr ""
 
-#: src/util.c:410
+#: src/util.c:419
 msgid "(untitled)"
 msgstr ""
 
-#: src/util.c:410
+#: src/util.c:419
 msgid "(empty)"
 msgstr ""
 
-#: src/util.c:432
+#: src/util.c:441
 msgid "Can't tell the version of {tool}"
 msgstr ""
 
-#: src/util.c:433
+#: src/util.c:442
 msgid "Deleting needs {tool} {v} or later"
 msgstr ""
 
-#: src/util.c:463
+#: src/util.c:472
 msgid "Arguments too long: at most {n} bytes"
 msgstr ""

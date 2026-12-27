@@ -28,7 +28,7 @@ static session *find(sessions *out, size_t from, const char *id)
 
 static void scan(sessions *out)
 {
-	char *p = tool_path(&tool_opencode, tool_opencode.store), *uri = xasprintf("file:%s?mode=ro", p);
+	char *p = tool_path(&tool_opencode, tool_opencode.store), *uri = db_uri(p, "mode=ro");
 	sqlite3 *db = NULL;
 	sqlite3_stmt *st = NULL;
 	size_t from = out->n;

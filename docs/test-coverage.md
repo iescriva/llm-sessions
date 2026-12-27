@@ -13,6 +13,10 @@ Last run: 2026-12-26.
 | Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file; one whose file history cannot be deleted | only `abcd`; the failed one stays listed and goes on retrying |
 | Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`), 2 tool results and a background task notice | 2 |
 | Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats` | only what was asked |
+| Old Claude Code sessions (made up) | no `origin`; `summary` with and without; a caveat, a slash command; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; subagents not listed, deleted only with their session |
+| Injected text, Codex | `# AGENTS.md instructions for /w` with `<INSTRUCTIONS>`, `<environment_context>`, and a typed `# AGENTS.md instructions are ignored, why?` | only the last one counts |
+| Copilot's `workspace.yaml` | name plain, `>-`, `\|`, long in two lines, `'It''s: one'`, `"Say \"x\" \u00f1"`; directory with two spaces | whole, in one line; as it is |
+| `#`, `?` and `%41` in `HOME` | agy and opencode | listed |
 | Control characters and odd bytes | `ESC[31m`, `ESC]0;…BEL`, U+009B, tab and newline, DEL; not UTF-8: `\377`, a cut `ñ`, a surrogate, `\300\200`, a cut emoji; `ñ 日本 👍 ©` | no escape reaches the terminal, `-l` keeps seven columns; replaced, and the session is in `-l json`; untouched |
 | The list without a terminal | `</dev/null`, a pipe, stdin closed; the terminal goes away with SIGHUP ignored | refused; ends within 2 s |
 | `PWD` in this terminal | a session of another directory, opened from the list | the session's directory |
@@ -32,7 +36,7 @@ Last run: 2026-12-26.
 | Titles aligned | an agy and a claude session in the same directory | same column |
 | Languages | es, pt, et, ko, hi, si, ta, ru, ja, zh_CN: `{placeholders}` and ` · ` as in the original; F1, `i`, `d`, `n` and `e` boxes at 80x24; `-h` | translated, no crash |
 
-Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`, and the readers of old Claude Code, `AGENTS.md`, Copilot's long names and `#` in `HOME`. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
 
 ## By hand before each release
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-27 12:25+0100\n"
+"POT-Creation-Date: 2026-12-27 12:30+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Hindi\n"
@@ -518,22 +518,22 @@ msgstr "{d} मौजूद नहीं है। बनाएँ?"
 msgid "New directory"
 msgstr "नई निर्देशिका"
 
-#: src/util.c:410
+#: src/util.c:419
 msgid "(untitled)"
 msgstr "(शीर्षकहीन)"
 
-#: src/util.c:410
+#: src/util.c:419
 msgid "(empty)"
 msgstr "(खाली)"
 
-#: src/util.c:432
+#: src/util.c:441
 msgid "Can't tell the version of {tool}"
 msgstr "{tool} का संस्करण पता नहीं चला"
 
-#: src/util.c:433
+#: src/util.c:442
 msgid "Deleting needs {tool} {v} or later"
 msgstr "हटाने के लिए {tool} {v} या बाद का संस्करण चाहिए"
 
-#: src/util.c:463
+#: src/util.c:472
 msgid "Arguments too long: at most {n} bytes"
 msgstr "आर्ग्युमेंट बहुत लंबे हैं: अधिकतम {n} बाइट"
