@@ -6,7 +6,11 @@ PREFIX     ?= $(HOME)/.local
 LOCALEDIR  ?= $(PREFIX)/share/locale
 PKG_CONFIG ?= pkg-config
 CFLAGS     ?= -O2 -g
-VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//' || echo unknown)
+VERSION    ?= $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//')
+# without git, make install keeps the version given to make
+ifeq ($(strip $(VERSION)),)
+VERSION    := $(or $(shell sed 's, / .*,,' .version 2>/dev/null),unknown)
+endif
 ALL_TOOLS  := $(sort $(basename $(notdir $(wildcard src/tools/*.c))))
 TOOLS      := $(ALL_TOOLS)
 override TOOLS := $(sort $(TOOLS))
