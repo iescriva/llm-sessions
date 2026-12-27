@@ -16,6 +16,7 @@ static const char *typed(json_t *d)
 {
 	const char *kind = json_str(json_object_get(d, "origin"), "kind"), *text = text_of(json_object_get(json_object_get(d, "message"), "content"));
 	if (!text) text = "";
+	if (json_is_true(json_object_get(d, "isSidechain"))) return NULL;  /* a subagent */
 	if (kind) return strcmp(kind, "human") ? NULL : text;
 	if (json_is_true(json_object_get(d, "isMeta")) || json_is_true(json_object_get(d, "isCompactSummary"))) return NULL;
 	return *text != '<' && strncmp(text, "[Request interrupted", 20) ? text : NULL;
@@ -29,9 +30,12 @@ static char *own_summary(json_t *all, FILE *f)
 	json_t *o;
 	rewind(f);
 	while (json_array_size(all) && getline(&line, &cap, f) > 0) {
-		if (!strstr(line, "\"uuid\":\"")) continue;
+		const char *leaf;
+		int named = 0;  /* parse only the lines that name one of them: the file may be large */
+		json_array_foreach(all, i, o) if ((leaf = json_str(o, "leafUuid")) && strstr(line, leaf)) { named = 1; break; }
+		if (!named) continue;
 		json_t *d = json_loads(line, 0, NULL);
-		const char *id = json_str(d, "uuid"), *leaf;
+		const char *id = json_str(d, "uuid");
 		json_array_foreach(all, i, o)
 			if (id && i >= best && (leaf = json_str(o, "leafUuid")) && !strcmp(leaf, id)) best = i + 1;
 		json_decref(d);

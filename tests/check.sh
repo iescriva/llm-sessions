@@ -84,7 +84,8 @@ if has "Claude Code"; then
 
 	# old versions: no origin, the title in "summary", subagents next to the sessions
 	{ echo '{"type":"summary","summary":"Old title","leafUuid":"u1"}'; echo '{"type":"summary","summary":"Of another","leafUuid":"u9"}'; echo '{"type":"user","isMeta":true,"cwd":"/w","message":{"content":"Caveat: x"}}'
-		echo '{"type":"user","message":{"content":"<command-name>/x</command-name>"}}'; echo '{"type":"user","message":{"content":[{"type":"text","text":"typed"}]},"uuid":"u1"}'; } > "$P/old.jsonl"
+		echo '{"type":"user","message":{"content":"<command-name>/x</command-name>"}}'; echo '{"type":"user","message":{"content":[{"type":"text","text":"typed"}]},"uuid":"u1"}'
+		echo '{"type":"user","isSidechain":true,"message":{"content":"sub"}}'; } > "$P/old.jsonl"
 	sed 1d "$P/old.jsonl" > "$P/old2.jsonl"
 	for i in old other; do echo "{\"type\":\"user\",\"isSidechain\":true,\"sessionId\":\"$i\",\"message\":{\"content\":\"sub\"}}" > "$P/agent-$i.jsonl"; done
 	name() { run -l | awk -F'\t' -v i="$1" '$2 == i { print $7 }'; }
@@ -131,6 +132,13 @@ if has "Claude Code"; then
 	"$top/tests/unit" --type "$T/bin/odd" "n$cr" > "$T/shown"
 	ok "-d: control characters of a path" grep -q "/odd�\[2Jdir" "$T/shown"
 	rm "$P/odd.jsonl"
+	# a line break there cut the line
+	printf '{"type":"user","cwd":"/br\\nEAK","message":{"content":"x"}}\n' > "$P/br.jsonl"
+	printf '#!/bin/sh\nexec "%s" -- "x\nMORE"\n' "$bin" > "$T/bin/br"; chmod +x "$T/bin/br"
+	TERM=xterm "$top/tests/unit" --type "$T/bin/br" q > "$T/shown"
+	ok "list: a line break in a path" grep -q "/br�EAK.*1 session" "$T/shown"
+	ok "list: a line break in the arguments" grep -q "x�MORE" "$T/shown"
+	rm "$P/br.jsonl"
 
 	# what did not fit in an answer was the answer to the next question
 	for i in 1 2; do printf '{"type":"user","cwd":"/long","message":{"content":"x"}}\n' > "$P/long$i.jsonl"; done

@@ -330,8 +330,8 @@ wchar_t *to_wide(const char *s)
 	return w;
 }
 
-/* curses shows a control character as two cells, "^[" */
-static wchar_t shown(wchar_t c) { return c != L'\n' && iswcntrl(c) ? 0xFFFD : c; }
+/* curses shows a control character as two cells, "^[", and a line break would lose the rest of the line */
+static wchar_t shown(wchar_t c) { return iswcntrl(c) ? 0xFFFD : c; }
 
 static int wcell(wchar_t c) { int w = wcwidth(c); return w > 0 ? w : 0; }
 

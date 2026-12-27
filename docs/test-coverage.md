@@ -13,12 +13,14 @@ Last run: 2026-12-26.
 | Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file; one whose file history cannot be deleted | only `abcd`; the failed one stays listed and goes on retrying |
 | Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`), 2 tool results and a background task notice | 2 |
 | Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats` | only what was asked |
-| Old Claude Code sessions (made up) | no `origin`; `summary` of a message of its own, of another session and none; a caveat, a slash command; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; only what was typed counts; subagents not listed, deleted only with their session |
+| Old Claude Code sessions (made up) | no `origin`; `summary` of a message of its own, of another session and none; a caveat, a slash command, a subagent message in the same file; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; only what was typed counts; subagents not listed, deleted only with their session |
 | Injected text, Codex | `# AGENTS.md instructions for /w` with `<INSTRUCTIONS>`, `<environment_context>`, and a typed `# AGENTS.md instructions are ignored, why?` | only the last one counts |
 | Copilot's `workspace.yaml` | name plain, `>-`, `\|`, long in two lines, `'It''s: one'`, `"Say \"x\" \u00f1"`, `"a \x41 b\_c"`, `"odd \q"`; directory with two spaces | whole, in one line; as it is |
 | `#`, `?` and `%41` in `HOME`, and `HOME` starting with `//` | agy and opencode | listed |
 | A session open in the background (Linux) | simulated client of kind `background`, `-d --yes`; again once it ended | refused, file and process untouched; deleted |
 | Long answer to `-d` | 63 zeros and `y`, with two sessions in the directory | only answers the first; none deleted |
+| Line breaks | `/br⏎EAK` as a path, `x⏎MORE` as arguments | shown as `�`, with the rest of the line |
+| Large old session, by hand | 95 MB, with a `summary` and no other title: listing took 1.6 s | 0.09 s |
 | Control characters of a path | `/odd` `ESC[2J` `dir`, in the list and in what `-d` says | shown as `�` |
 | Creating directories | inside one without write permission, two levels down; where there is a file, and inside it; twice | `EACCES`, `EEXIST`, `EEXIST`; ok |
 | Long filter | 1500 bytes | accepted |
