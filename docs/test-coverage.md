@@ -37,7 +37,7 @@ Last run: 2026-12-27.
 | Long filter | 1500 bytes | accepted |
 | Message count, agy | a session with only the message it was started with, and one with another | 1 and 2 |
 | Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`), 2 tool results and a background task notice | 2 |
-| New window and reloading | a fake client that saves its session 1 s after starting, in a fake terminal and in a real `screen`; a session saved meanwhile, with and without the focus notice (`ESC[I`); a directory with a space | opened and resumed in its directory, `--resume <id>`; the new one shows up by itself; reloaded only with the focus |
+| New window and reloading | a fake client that saves its session 1 s after starting, in a fake terminal and in real `tmux` and `screen`, whichever there are; a session saved meanwhile, with and without the focus notice (`ESC[I`); a directory with a space | opened and resumed in its directory, `--resume <id>`; the new one shows up by itself; reloaded only with the focus |
 | Old Claude Code sessions (made up) | no `origin`; `summary` of a message of its own, of another session and none; a caveat, a slash command, a subagent message in the same file; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; only what was typed counts; subagents not listed, deleted only with their session |
 | Paths to delete | refused: empty, `/`, `.`, `..`, `../a`, `/a/`, and `.` or `..` inside; a link in a tree is not followed | ok |
 | Preferred option of `d` | typed: marked and Esc; marked twice; marked with Delete, then `d` Enter; marked with Hide | not kept; not kept; kept for that tool, and Enter deletes; back to Hide |

@@ -254,7 +254,7 @@ windows() {
 	printf '#!/bin/sh\n"$@" &\n' > "$W/bin/term"
 	cat > "$W/bin/claude" <<-EOF
 		#!/bin/sh
-		{ echo "\$PWD"; printf '<%s>' "\$@"; } > "$W/\${1:-new}"; echo "\$WINDOW" > "$W/window"
+		{ echo "\$PWD"; printf '<%s>' "\$@"; } > "$W/\${1:-new}"; echo "\$TMUX_PANE\$WINDOW" > "$W/window"
 		[ -n "\$1" ] || { sleep 1; sed 's/before/ZQXJ/' "$D/old.jsonl" > "$D/new.jsonl"; }
 	EOF
 	chmod +x "$W/bin/term" "$W/bin/claude"
@@ -274,18 +274,25 @@ windows() {
 	keys "$late" "$focus" SEE:VKWY q > "$T/win.out"
 	ok "reloads when it gets the focus" [ $? = 0 ]
 
-	# a real one: screen, itself in the terminal of the test
-	if command -v screen >/dev/null; then
-		rm "$W/new" "$W/window" "$D/late.jsonl"
-		SCREENDIR=$(mktemp -d); export SCREENDIR
-		printf 'deflogin off\nstartup_message off\n' > "$W/screenrc"
-		printf '#!/bin/sh\nunset LLM_SESSIONS_TERMINAL STY\nexec screen -U -c "%s" -S llm%s "%s"\n' "$W/screenrc" $$ "$bin" > "$W/bin/inside"; chmod +x "$W/bin/inside"
-		(bin=$W/bin/inside; keys SEE:before "$late" "$focus" SEE:VKWY n "$cr" "SH:for i in 1 2 3 4 5 6 7 8 9; do [ -s '$W/window' ] && exit; sleep .3; done; exit 1" q > "$T/win.out")
-		ok "screen: reloaded with the focus, and a window opened" [ $? = 0 ]
-		ok "screen: it is another window" [ "$(cat "$W/window")" = 1 ]
-		ok "screen: in its directory" [ "$(head -1 "$W/new")" = "$W/d d" ]
-		screen -S "llm$$" -X quit >/dev/null 2>&1; rm -rf "$SCREENDIR"
-	else skipped "a real window (no screen)"; fi
+	# real ones: tmux and screen, whichever there are, in the terminal of the test
+	real=
+	SCREENDIR=$(mktemp -d); export SCREENDIR  # the path of a socket must be short
+	printf 'deflogin off\nstartup_message off\n' > "$W/screenrc"
+	echo 'set -g focus-events on' > "$W/tmux.conf"
+	for m in tmux screen; do
+		command -v $m >/dev/null || continue
+		real=1; rm -f "$W/new" "$W/window" "$D/late.jsonl" "$D/new.jsonl"
+		if [ $m = tmux ]; then set -- tmux -u -f "$W/tmux.conf" -S "$SCREENDIR/tmux" new-session; second=%1
+		else set -- screen -U -c "$W/screenrc" -S "llm$$"; second=1; fi
+		{ printf '#!/bin/sh\nunset LLM_SESSIONS_TERMINAL STY TMUX TMUX_PANE WINDOW\nexec'; printf ' "%s"' "$@" "$bin"; echo; } > "$W/bin/inside"; chmod +x "$W/bin/inside"
+		(bin=$W/bin/inside; keys SEE:before "$late" "$(printf '\033[O')" "$focus" SEE:VKWY n "$cr" SEE:ZQXJ q > "$T/win.out")
+		ok "$m: reloaded with the focus, and back in the list after the window" [ $? = 0 ]
+		ok "$m: it is another window" [ "$(cat "$W/window")" = $second ]
+		ok "$m: in its directory" [ "$(head -1 "$W/new")" = "$W/d d" ]
+		if [ $m = tmux ]; then tmux -S "$SCREENDIR/tmux" kill-server; else screen -S "llm$$" -X quit; fi >/dev/null 2>&1
+	done
+	rm -rf "$SCREENDIR"
+	[ -n "$real" ] || skipped "a real window (no tmux nor screen)"
 	echo "$n $bad" > "$T/windows"
 }
 win=; if has "Claude Code"; then windows & win=$!; fi
