@@ -116,6 +116,7 @@ int json_save(json_t *o, const char *path, size_t flags);
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen);
 char **argv_new(const char *first, ...);
 char *oneline(const char *s);
+char *clean(const char *s, int control);
 void human(long long n, char *buf, size_t len);
 char *fmt(const char *tmpl, ...);
 wchar_t *to_wide(const char *s);

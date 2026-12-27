@@ -64,6 +64,24 @@ if has "Claude Code"; then
 	ok "claude: retried" run -d stuck --yes >/dev/null
 	ok "claude: all gone" gone "$P/stuck.jsonl" "$C/file-history/stuck" "$C/todos/stuck"
 
+	# prompts reached the terminal with their escape sequences
+	printf '{"type":"user","cwd":"/e\\u001b[2Jx\\ty","origin":{"kind":"human"},"message":{"content":"a\\u001b[31mred"}}\n' > "$P/esc.jsonl"
+	ok "-l: no escape sequences" sh -c '"$1" -l | grep -q "red$" && ! "$1" -l | grep -q "$(printf "\\033")"' - "$bin"
+	ok "-l: seven columns" [ "$(run -l | awk -F'\t' 'NF != 7' | wc -l)" -eq 0 ]
+	rm "$P/esc.jsonl"
+	# a path that is not UTF-8 left the session out of the JSON
+	mkdir "$C/projects/-$(printf '\377')" 2>/dev/null && {  # macOS refuses it
+		echo '{"type":"user","message":{"content":"x"}}' > "$C/projects/-$(printf '\377')/latin.jsonl"
+		ok "-l json: a path that is not UTF-8" sh -c '"$1" -l json | grep -q "\"id\": \"latin\""' - "$bin"
+		rm -r "$C/projects/-$(printf '\377')"
+	}
+	# without a terminal, or when it went away, the list ran for ever at full speed
+	for i in 'cat /dev/null | "$1"' '"$1" </dev/null' '"$1" <&-'; do
+		ok "no terminal: $i" [ "$(TERM=xterm timeout 5 sh -c "$i >/dev/null 2>&1; echo \$?" - "$bin")" = 2 ]
+	done
+	printf '#!/bin/sh\ntrap "" HUP\nexec "%s"\n' "$bin" > "$T/nohup"; chmod +x "$T/nohup"
+	TERM=xterm "$top/tests/unit" --type "$T/nohup" j HANGUP >/dev/null; ok "the terminal goes away: it ends" [ $? -eq 1 ]
+
 	# HOME without a slash wrote a byte too many (seen with ASan)
 	ok "-d ~ with HOME=home" sh -c 'cd "$1" && HOME=home "$2" -d "~" --yes 2>&1 | grep -qx "No sessions in /home"' - "$T" "$bin"
 
@@ -74,6 +92,17 @@ if has "Claude Code"; then
 	long=$(printf '%03000d' 0) cr=$(printf '\r')
 	(cd "$HOME/w" && TERM=xterm LLM_SESSIONS_TERMINAL='' OUT=$T/out "$top/tests/unit" --type "$bin" a "$long" "$cr" j "$cr" >/dev/null)
 	ok "3000 bytes of arguments arrive whole" [ "$(cat "$T/out" 2>/dev/null)" = "$(printf -- '--resume\ntyped\n%s' "$long")" ]
+
+	# opened in this terminal, PWD was still the old directory
+	if [ -r /proc/self/environ ]; then
+		printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"where am I"}}\n' "$HOME/w" > "$P/pwd.jsonl"
+		touch -t 202001010000 "$P/pwd.jsonl"
+		printf '#!/bin/sh\ntr "\\0" "\\n" < /proc/$$/environ | grep ^PWD= > "%s/pwd"\n' "$T" > "$T/bin/claude.new"; chmod +x "$T/bin/claude.new"
+		mv "$T/bin/claude" "$T/bin/claude.old"; mv "$T/bin/claude.new" "$T/bin/claude"
+		(cd "$T" && TERM=xterm LLM_SESSIONS_TERMINAL='' "$top/tests/unit" --type "$bin" / "where am" "$cr" j "$cr" >/dev/null)
+		ok "PWD is the session's directory" [ "$(cat "$T/pwd" 2>/dev/null)" = "PWD=$HOME/w" ]
+		mv "$T/bin/claude.old" "$T/bin/claude"; rm "$P/pwd.jsonl"
+	else skipped "PWD (no /proc)"; fi
 
 	# d: Delete or Hide, starting on Hide; t: the hidden ones, with Delete or Show, starting on Show
 	keys() { (cd "$HOME/w" && TERM=xterm "$top/tests/unit" --type "$bin" "$@"); }

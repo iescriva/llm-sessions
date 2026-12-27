@@ -201,13 +201,39 @@ char **argv_new(const char *first, ...)
 	return v;
 }
 
-/* whitespace runs become one space */
+/* a control character, also in UTF-8 those of U+0080 to U+009F: a terminal would obey it */
+static int is_control(const char *s)
+{
+	unsigned char c = *s, d = c ? s[1] : 0;
+	return (c && c < 0x20) || c == 0x7f || (c == 0xc2 && d >= 0x80 && d < 0xa0);
+}
+
+/* copy with what is not UTF-8, and if asked the control characters, as U+FFFD */
+char *clean(const char *s, int control)
+{
+	char *o = xmalloc(strlen(s) * 3 + 1), *p = o;
+	while (*s) {
+		unsigned char c = *s;
+		size_t l = c < 0x80 ? 1 : c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4;
+		json_t *j = strnlen(s, l) == l ? json_stringn(s, l) : NULL;  /* NULL if it is not UTF-8 */
+		if (!j) l = 1;
+		if (j && !(control && is_control(s))) { memcpy(p, s, l); p += l; }
+		else { memcpy(p, "\xef\xbf\xbd", 3); p += 3; }
+		json_decref(j);
+		s += l;
+	}
+	*p = 0;
+	return o;
+}
+
+/* whitespace runs become one space, and control characters are left out */
 char *oneline(const char *s)
 {
 	char *o = xmalloc(strlen(s ? s : "") + 1), *p = o;
 	int sp = 0;
 	for (; s && *s; s++) {
 		if (isspace((unsigned char)*s)) { sp = p != o; continue; }
+		if (is_control(s)) { s += (unsigned char)*s == 0xc2; continue; }
 		if (sp) *p++ = ' ';
 		sp = 0;
 		*p++ = *s;

@@ -7,6 +7,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <locale.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -189,10 +190,12 @@ static void focus_start(void)
 	focus_reports(1);
 }
 
-/* get_wch(), with a change of focus as ERR */
+/* get_wch(), with a change of focus as ERR. Ends if the terminal is gone: it would be ERR for ever */
 static int get_key(wint_t *k)
 {
 	int r = get_wch(k);
+	struct pollfd in = { 0, POLLIN, 0 };
+	if (r == ERR && poll(&in, 1, 0) > 0 && (in.revents & (POLLHUP | POLLERR))) { endwin(); exit(1); }
 	if (r != KEY_CODE_YES || (*k != K_FOCUS_IN && *k != K_FOCUS_OUT)) return r;
 	if (*k == K_FOCUS_IN) stale = 1;
 	return ERR;
@@ -629,7 +632,7 @@ char *session_about(const session *s, int more)
 	when(s->mtime, w, sizeof w);
 	human(s->size, size, sizeof size);
 	const char *labels[] = { _("Name:"), _("Original:"), _("Client:"), _("Directory:"), _("Id:"), _("Activity:"), _("State:"), _("First:"), _("Last:") };
-	char *values[] = { shorten(s->name, 100), more && s->orig ? shorten(s->orig, 100) : NULL, xstrdup(s->tool->name), xstrdup(s->cwd), xstrdup(s->id),
+	char *values[] = { shorten(s->name, 100), more && s->orig ? shorten(s->orig, 100) : NULL, xstrdup(s->tool->name), clean(s->cwd, 1), xstrdup(s->id),
 		xasprintf("%s · %ld %s · %s%s", w, s->msgs, ngettext("msg", "msgs", s->msgs), size, time(NULL) - s->mtime < ACTIVE_SECS ? _(" (ACTIVE <2 min ago)") : ""),
 		state, more && nz(s->first) ? shorten(s->first, 100) : NULL, more && nz(s->last) ? shorten(s->last, 100) : NULL };
 	return table(labels, values, sizeof labels / sizeof *labels);

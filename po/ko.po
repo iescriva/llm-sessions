@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-26 21:25+0100\n"
+"POT-Creation-Date: 2026-12-27 12:25+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Korean\n"
@@ -42,42 +42,42 @@ msgstr ""
 "이것은 자유 소프트웨어입니다: 자유롭게 수정하고 재배포할 수 있습니다.\n"
 "법이 허용하는 범위에서 어떠한 보증도 없습니다.\n"
 
-#: src/main.c:73 src/ui.c:744
+#: src/main.c:73 src/ui.c:747
 msgid "Open in another window, will be closed: {n}"
 msgstr "다른 창에 열려 있어 닫힙니다: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:77 src/ui.c:556
+#: src/main.c:77 src/ui.c:559
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:77 src/ui.c:578
+#: src/main.c:77 src/ui.c:581
 msgid "nN"
 msgstr "nN"
 
 #. TRANSLATORS: the keys to hide a session instead of deleting it, both cases; not those for yes or no
-#: src/main.c:77 src/ui.c:559
+#: src/main.c:77 src/ui.c:562
 msgid "hH"
 msgstr "hH"
 
-#: src/main.c:78 src/ui.c:730
+#: src/main.c:78 src/ui.c:733
 msgid "Delete this session and its data?"
 msgstr "이 세션과 관련 데이터를 삭제할까요?"
 
-#: src/main.c:78 src/ui.c:585
+#: src/main.c:78 src/ui.c:588
 msgid "Yes"
 msgstr "예"
 
-#: src/main.c:78 src/ui.c:585
+#: src/main.c:78 src/ui.c:588
 msgid "No"
 msgstr "아니요"
 
-#: src/main.c:79 src/ui.c:766
+#: src/main.c:79 src/ui.c:769
 msgid "Hide"
 msgstr "숨기기"
 
-#: src/main.c:89 src/ui.c:781 src/ui.c:880
+#: src/main.c:89 src/ui.c:784 src/ui.c:883
 msgid "It did not close"
 msgstr "닫히지 않았습니다"
 
@@ -188,7 +188,11 @@ msgstr ""
 msgid "Unknown format: {f} ({all})"
 msgstr "알 수 없는 형식: {f} ({all})"
 
-#: src/ui.c:244
+#: src/main.c:326
+msgid "The list needs a terminal: use -l to print the sessions"
+msgstr "목록에는 터미널이 필요합니다: 세션을 출력하려면 -l을 사용하세요"
+
+#: src/ui.c:247
 msgid ""
 "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
 "rename · i info · d delete · x close session · / filter · t tool · s sort · "
@@ -198,333 +202,333 @@ msgstr ""
 "름 바꾸기 · i 정보 · d 삭제 · x 세션 닫기 · / 필터 · t 도구 · s 정렬 · a 인"
 "수 · r 새로고침 · Esc 상자 닫기 · q 종료"
 
-#: src/ui.c:252 src/ui.c:254
+#: src/ui.c:255 src/ui.c:257
 msgid "?/F1 keys"
 msgstr "?/F1 키 목록"
 
-#: src/ui.c:291 src/ui.c:311
+#: src/ui.c:294 src/ui.c:314
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n}개 세션"
 
-#: src/ui.c:291
+#: src/ui.c:294
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n}개 디렉터리"
 
-#: src/ui.c:294
+#: src/ui.c:297
 msgid "tool: {t}"
 msgstr "도구: {t}"
 
-#: src/ui.c:294
+#: src/ui.c:297
 msgid "hidden"
 msgstr "숨김"
 
-#: src/ui.c:295
+#: src/ui.c:298
 msgid "order: A–Z"
 msgstr "정렬: 이름순"
 
-#: src/ui.c:295
+#: src/ui.c:298
 msgid "order: activity"
 msgstr "정렬: 최근 활동순"
 
-#: src/ui.c:296
+#: src/ui.c:299
 msgid "args: {a}"
 msgstr "인수: {a}"
 
-#: src/ui.c:297
+#: src/ui.c:300
 msgid "filter: {f}"
 msgstr "필터: {f}"
 
-#: src/ui.c:324 src/ui.c:633
+#: src/ui.c:327 src/ui.c:636
 msgid "msg"
 msgid_plural "msgs"
 msgstr[0] "메시지"
 
-#: src/ui.c:334
+#: src/ui.c:337
 msgid "last"
 msgstr "마지막"
 
-#: src/ui.c:473
+#: src/ui.c:476
 msgid "Arguments for the tool: "
 msgstr "도구에 넘길 인수: "
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "not open"
 msgstr "열려 있지 않음"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "open, working"
 msgstr "열림, 작업 중"
 
-#: src/ui.c:628
+#: src/ui.c:631
 msgid "open"
 msgstr "열림"
 
-#: src/ui.c:631 src/ui.c:898 src/ui.c:899
+#: src/ui.c:634 src/ui.c:901 src/ui.c:902
 msgid "Name:"
 msgstr "이름:"
 
-#: src/ui.c:631
+#: src/ui.c:634
 msgid "Original:"
 msgstr "원래 이름:"
 
-#: src/ui.c:631 src/ui.c:1054
+#: src/ui.c:634 src/ui.c:1057
 msgid "Client:"
 msgstr "클라이언트:"
 
-#: src/ui.c:631 src/ui.c:665 src/ui.c:1054
+#: src/ui.c:634 src/ui.c:668 src/ui.c:1057
 msgid "Directory:"
 msgstr "디렉터리:"
 
-#: src/ui.c:631
+#: src/ui.c:634
 msgid "Id:"
 msgstr "ID:"
 
-#: src/ui.c:631 src/ui.c:665
+#: src/ui.c:634 src/ui.c:668
 msgid "Activity:"
 msgstr "활동:"
 
-#: src/ui.c:631
+#: src/ui.c:634
 msgid "State:"
 msgstr "상태:"
 
-#: src/ui.c:631
+#: src/ui.c:634
 msgid "First:"
 msgstr "처음:"
 
-#: src/ui.c:631
+#: src/ui.c:634
 msgid "Last:"
 msgstr "마지막:"
 
-#: src/ui.c:633
+#: src/ui.c:636
 msgid " (ACTIVE <2 min ago)"
 msgstr " (활성, 2분 이내)"
 
-#: src/ui.c:665
+#: src/ui.c:668
 msgid "Sessions:"
 msgstr "세션:"
 
-#: src/ui.c:665
+#: src/ui.c:668
 msgid "Open:"
 msgstr "열림:"
 
-#: src/ui.c:665
+#: src/ui.c:668
 msgid "Size:"
 msgstr "크기:"
 
-#: src/ui.c:666
+#: src/ui.c:669
 msgid " (no longer exists)"
 msgstr " (더 이상 없음)"
 
-#: src/ui.c:693
+#: src/ui.c:696
 msgid "Hidden: {n} (press t to see them)"
 msgstr "숨김: {n} (t를 누르면 볼 수 있음)"
 
-#: src/ui.c:693
+#: src/ui.c:696
 msgid "Shown again: {n}"
 msgstr "다시 표시: {n}"
 
-#: src/ui.c:720
+#: src/ui.c:723
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", 활성 {n}개"
 
-#: src/ui.c:722
+#: src/ui.c:725
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d}의 필터된 세션 {n}개{w}"
 
-#: src/ui.c:723
+#: src/ui.c:726
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d}의 세션 {n}개{w}"
 
-#: src/ui.c:725
+#: src/ui.c:728
 msgid "Delete {what} and its data?"
 msgstr "{what}와(과) 관련 데이터를 삭제할까요?"
 
-#: src/ui.c:744
+#: src/ui.c:747
 msgid "WORKING, will be cut off: {n}"
 msgstr "작업 중이며 중단됩니다: {n}"
 
-#: src/ui.c:764
+#: src/ui.c:767
 msgid "Space: remember the choice for {tools}"
 msgstr "스페이스: 선택 기억 ({tools})"
 
-#: src/ui.c:766 src/ui.c:776
+#: src/ui.c:769 src/ui.c:779
 msgid "Delete"
 msgstr "삭제"
 
-#: src/ui.c:766
+#: src/ui.c:769
 msgid "Show"
 msgstr "보이기"
 
-#: src/ui.c:766
+#: src/ui.c:769
 msgid "←→ change · Enter accept · Esc cancel"
 msgstr "←→ 변경 · Enter 확인 · Esc 취소"
 
-#: src/ui.c:776 src/ui.c:879
+#: src/ui.c:779 src/ui.c:882
 msgid "Closing it…"
 msgstr "닫는 중…"
 
-#: src/ui.c:787
+#: src/ui.c:790
 msgid " Error in {id}: {e}"
 msgstr " {id} 오류: {e}"
 
-#: src/ui.c:790
+#: src/ui.c:793
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " {n}개 삭제됨"
 
-#: src/ui.c:792
+#: src/ui.c:795
 msgid "Not deleted: {n}"
 msgstr "삭제되지 않음: {n}"
 
-#: src/ui.c:834 src/ui.c:836 src/ui.c:843
+#: src/ui.c:837 src/ui.c:839 src/ui.c:846
 msgid "Session already open"
 msgstr "이미 열린 세션"
 
-#: src/ui.c:834
+#: src/ui.c:837
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "작업 중이며 중단됩니다. 닫고 여기로 가져올까요?"
 
-#: src/ui.c:835
+#: src/ui.c:838
 msgid "This session is already open. Close it and bring it here?"
 msgstr "이 세션은 이미 열려 있습니다. 닫고 여기로 가져올까요?"
 
-#: src/ui.c:836
+#: src/ui.c:839
 msgid "Closing the other one…"
 msgstr "다른 쪽을 닫는 중…"
 
-#: src/ui.c:837
+#: src/ui.c:840
 msgid "It did not close, so nothing was opened"
 msgstr "닫히지 않아 아무것도 열지 않았습니다"
 
-#: src/ui.c:843
+#: src/ui.c:846
 msgid "This session seems to be open already. Open it again?"
 msgstr "이 세션은 이미 열려 있는 것 같습니다. 다시 열까요?"
 
-#: src/ui.c:849
+#: src/ui.c:852
 msgid "The session's directory no longer exists: {d}"
 msgstr "세션 디렉터리가 더 이상 없습니다: {d}"
 
-#: src/ui.c:856
+#: src/ui.c:859
 msgid "Could not open a window: {e}"
 msgstr "창을 열 수 없습니다: {e}"
 
-#: src/ui.c:858
+#: src/ui.c:861
 msgid "Opened in a new window: {d}"
 msgstr "새 창에서 열었습니다: {d}"
 
-#: src/ui.c:872
+#: src/ui.c:875
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "여기서는 Linux의 {tools} 세션만 닫을 수 있습니다"
 
-#: src/ui.c:873
+#: src/ui.c:876
 msgid "This client does not tell whether a session is open"
 msgstr "이 클라이언트는 세션이 열려 있는지 알려 주지 않습니다"
 
-#: src/ui.c:877
+#: src/ui.c:880
 msgid "This session is not open"
 msgstr "이 세션은 열려 있지 않습니다"
 
-#: src/ui.c:878 src/ui.c:879
+#: src/ui.c:881 src/ui.c:882
 msgid "Close session"
 msgstr "세션 닫기"
 
-#: src/ui.c:878
+#: src/ui.c:881
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "작업 중이며 중단됩니다. 닫을까요?"
 
-#: src/ui.c:878
+#: src/ui.c:881
 msgid "Close this session, open in another window?"
 msgstr "다른 창에 열려 있는 이 세션을 닫을까요?"
 
-#: src/ui.c:880
+#: src/ui.c:883
 msgid "Session closed"
 msgstr "세션을 닫았습니다"
 
-#: src/ui.c:895
+#: src/ui.c:898
 msgid "Rename session"
 msgstr "세션 이름 바꾸기"
 
-#: src/ui.c:895
+#: src/ui.c:898
 msgid "Enter done · Esc undo"
 msgstr "Enter 완료 · Esc 되돌리기"
 
-#: src/ui.c:914
+#: src/ui.c:917
 msgid "Could not save the name: {e}"
 msgstr "이름을 저장할 수 없습니다: {e}"
 
-#: src/ui.c:960 src/ui.c:961
+#: src/ui.c:963 src/ui.c:964
 msgid "Keys"
 msgstr "키 목록"
 
-#: src/ui.c:978
+#: src/ui.c:981
 msgid "Information"
 msgstr "정보"
 
-#: src/ui.c:1029 src/ui.c:1105
+#: src/ui.c:1032 src/ui.c:1108
 msgid "no such directory"
 msgstr "해당 디렉터리가 없습니다"
 
-#: src/ui.c:1054
+#: src/ui.c:1057
 msgid "Message:"
 msgstr "메시지:"
 
-#: src/ui.c:1054
+#: src/ui.c:1057
 msgid "Arguments:"
 msgstr "인수:"
 
-#: src/ui.c:1054
+#: src/ui.c:1057
 msgid "Open in:"
 msgstr "여는 곳:"
 
-#: src/ui.c:1056
+#: src/ui.c:1059
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab 자동 완성 · Enter 완료 · Esc 되돌리기"
 
-#: src/ui.c:1056
+#: src/ui.c:1059
 msgid "Tab next · Enter done · Esc undo"
 msgstr "Tab 다음 · Enter 완료 · Esc 되돌리기"
 
-#: src/ui.c:1057
+#: src/ui.c:1060
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab 이동 · Enter 편집 · Esc 취소"
 
-#: src/ui.c:1058
+#: src/ui.c:1061
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab 이동 · ←→ 변경 · Enter 열기 · Esc 취소"
 
-#: src/ui.c:1062
+#: src/ui.c:1065
 msgid "New session"
 msgstr "새 세션"
 
-#: src/ui.c:1106
+#: src/ui.c:1109
 msgid "{d} does not exist. Create it?"
 msgstr "{d} 디렉터리가 없습니다. 만들까요?"
 
-#: src/ui.c:1107
+#: src/ui.c:1110
 msgid "New directory"
 msgstr "새 디렉터리"
 
-#: src/util.c:384
+#: src/util.c:410
 msgid "(untitled)"
 msgstr "(제목 없음)"
 
-#: src/util.c:384
+#: src/util.c:410
 msgid "(empty)"
 msgstr "(비어 있음)"
 
-#: src/util.c:406
+#: src/util.c:432
 msgid "Can't tell the version of {tool}"
 msgstr "{tool}의 버전을 알 수 없음"
 
-#: src/util.c:407
+#: src/util.c:433
 msgid "Deleting needs {tool} {v} or later"
 msgstr "삭제하려면 {tool} {v} 이상이 필요함"
 
-#: src/util.c:437
+#: src/util.c:463
 msgid "Arguments too long: at most {n} bytes"
 msgstr "인수가 너무 깁니다: 최대 {n}바이트"

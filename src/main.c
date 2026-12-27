@@ -164,10 +164,10 @@ static int act_on(int what, const sessions *ss, char **ids, int n)
 		if (nf > 1 && (what == DELETE || !dir)) {
 			complain(dir ? _("Sessions in {id}") : _("Several sessions have an id starting with {id}"), dir ? dir : id, ":");
 			for (size_t j = 0; j < nf; j++) {
-				char w[32], *name = oneline(found[j]->name);
+				char w[32], *name = oneline(found[j]->name), *cwd = clean(found[j]->cwd, 1);
 				when(found[j]->mtime, w, sizeof w);
-				fprintf(stderr, "  %s  %s  [%s] %s · %s\n", found[j]->id, w, found[j]->tool->name, found[j]->cwd, name);
-				free(name);
+				fprintf(stderr, "  %s  %s  [%s] %s · %s\n", found[j]->id, w, found[j]->tool->name, cwd, name);
+				free(name); free(cwd);
 			}
 		}
 		int is_dir_arg = dir != NULL;
@@ -300,15 +300,19 @@ int main(int argc, char **argv)
 		for (size_t i = 0; i < ss.n; i++) {
 			session *x = ss.v[i];
 			if (x->hidden != hidden) continue;
-			char *nm = oneline(x->name);
-			if (json)
+			if (json) {
+				/* json_pack() refuses what is not UTF-8, such as an odd path */
+				char *cwd = clean(x->cwd, 0), *title = clean(nz(x->title) ? x->title : "", 0), *first = clean(nz(x->first) ? x->first : "", 0), *last = clean(nz(x->last) ? x->last : "", 0);
 				json_array_append_new(arr, json_pack("{s:s, s:s, s:s, s:s?, s:s?, s:s?, s:I, s:I, s:f, s:b}",
-					"tool", x->tool->name, "id", x->id, "directory", x->cwd, "title", nz(x->title),
-					"first", nz(x->first), "last", nz(x->last), "messages", (json_int_t)x->msgs,
+					"tool", x->tool->name, "id", x->id, "directory", cwd, "title", nz(title),
+					"first", nz(first), "last", nz(last), "messages", (json_int_t)x->msgs,
 					"size", (json_int_t)x->size, "modified", x->mtime, "hidden", x->hidden));
-			else
-				printf("%s\t%s\t%s\t%ld\t%lld\t%.0f\t%s\n", x->tool->name, x->id, x->cwd, x->msgs, x->size, x->mtime, nm);
-			free(nm);
+				free(cwd); free(title); free(first); free(last);
+			} else {
+				char *cwd = clean(x->cwd, 1), *nm = oneline(x->name);
+				printf("%s\t%s\t%s\t%ld\t%lld\t%.0f\t%s\n", x->tool->name, x->id, cwd, x->msgs, x->size, x->mtime, nm);
+				free(cwd); free(nm);
+			}
 		}
 		if (json) {
 			char *out = json_dumps(arr, JSON_INDENT(2) | JSON_PRESERVE_ORDER);
@@ -319,6 +323,7 @@ int main(int argc, char **argv)
 		sessions_clear(&ss);
 		return 0;
 	}
+	if (!isatty(0) || !isatty(1)) { fprintf(stderr, "%s\n", _("The list needs a terminal: use -l to print the sessions")); return 2; }
 	const char *pwd = getenv("PWD");  /* the path as typed, symlinks kept; getcwd() resolves them */
 	char *cwd = pwd && *pwd == '/' ? xstrdup(pwd) : getcwd(NULL, 0);
 	char args[ARGS_MAX];
@@ -336,10 +341,11 @@ int main(int argc, char **argv)
 	free(cwd);
 	if (!cmd) return 0;
 	if (chdir(dir)) { perror(dir); return 1; }
+	setenv("PWD", dir, 1);  /* some clients trust it over getcwd() */
 	int nc = 0;
 	while (cmd[nc]) nc++;
-	char *shown = quote_args(cmd, nc);
-	printf("cd %s && %s\n", dir, shown);
+	char *shown = quote_args(cmd, nc), *where = clean(dir, 1);
+	printf("cd %s && %s\n", where, shown);
 	fflush(stdout);
 	execvp(cmd[0], cmd);
 	fprintf(stderr, "%s: %s\n", cmd[0], strerror(errno));

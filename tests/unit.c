@@ -52,6 +52,26 @@ static void paths(const char *dir)
 	free(keep); free(tree); free(sub); free(link); free(up); free(dot);
 }
 
+static void texts(void)
+{
+	static const struct { const char *in, *all, *line; } t[] = {
+		{ "a\033[31mb", "a\ufffd[31mb", "a[31mb" }, { "\033]0;x\007y", "\ufffd]0;x\ufffdy", "]0;xy" }, { "\u009b2J", "\ufffd2J", "2J" },
+		{ "a\tb\n c", "a\ufffdb\ufffd c", "a b c" }, { "\177", "\ufffd", "" }, { "ñ 日本 👍 ©", "ñ 日本 👍 ©", "ñ 日本 👍 ©" }, { "", "", "" },
+	};
+	for (size_t i = 0; i < sizeof t / sizeof *t; i++) {
+		char *a = clean(t[i].in, 1), *b = clean(t[i].in, 0), *c = oneline(t[i].in);
+		OK(!strcmp(a, t[i].all) && !strcmp(b, t[i].in) && !strcmp(c, t[i].line), "text %zu", i);
+		free(a); free(b); free(c);
+	}
+	static const char *const bad[] = { "a\377b", "a\303", "a\355\240\200b", "a\300\200", "\360\237\221" };
+	for (size_t i = 0; i < sizeof bad / sizeof *bad; i++) {
+		char *a = clean(bad[i], 0);
+		json_t *j = json_string(a);
+		OK(j && strstr(a, "\ufffd"), "not UTF-8 %zu", i);
+		json_decref(j); free(a);
+	}
+}
+
 static void ids(void)
 {
 	static const char *const good[] = { "abc", "0f-1", "ses_d53a35", "a.b", "a..b" };
@@ -179,11 +199,20 @@ static int type(char *prog, char **keys)
 	pid_t pid = forkpty(&fd, NULL, NULL, &ws);
 	if (pid < 0) { perror("forkpty"); return 2; }
 	if (!pid) { execl(prog, prog, (char *)NULL); _exit(127); }
-	for (; *keys && (alive = settle(fd, 250)); keys++)
+	for (; *keys && (alive = settle(fd, 250)); keys++) {
+		if (!strcmp(*keys, "HANGUP")) {  /* the terminal goes away; it has 2 s to notice */
+			close(fd);
+			for (int i = 0; i < 20 && !(alive = waitpid(pid, &st, WNOHANG)); i++) usleep(100000);
+			if (alive) return WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+			kill(pid, SIGKILL);
+			waitpid(pid, &st, 0);
+			return 99;
+		}
 		for (const char *k = *keys; *k; k += strnlen(k, 256)) {  /* in pieces: a terminal's input buffer is small */
 			if (write(fd, k, strnlen(k, 256)) < 0) break;
 			settle(fd, 20);
 		}
+	}
 	for (int i = 0; alive && i < 20; i++) alive = settle(fd, 250);
 	if (alive) kill(pid, SIGKILL);
 	waitpid(pid, &st, 0);
@@ -196,6 +225,7 @@ int main(int argc, char **argv)
 	if (argc != 2) return 2;  /* an empty directory */
 	paths(argv[1]);
 	ids();
+	texts();
 	quoting();
 	window(argv[1]);
 	versions(argv[1]);
