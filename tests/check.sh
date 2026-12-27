@@ -245,6 +245,51 @@ if has "Claude Code"; then
 	else skipped "open sessions (no /proc)"; fi
 fi
 
+# windows and reloading: a fake terminal and a fake client that saves its session a while after starting; apart, as it waits
+windows() {
+	n=0 bad=0
+	W=$T/win D=$T/win/.claude/projects/-d; mkdir -p "$D" "$W/bin" "$W/d d"
+	said() { printf '{"type":"user","cwd":"%s","origin":{"kind":"human"},"message":{"content":"%s"}}\n' "$W/d d" "$2" > "$D/$1.jsonl"; }
+	said old before; touch -t 202601010000 "$D/old.jsonl"  # a recent one could be open: it would ask
+	printf '#!/bin/sh\n"$@" &\n' > "$W/bin/term"
+	cat > "$W/bin/claude" <<-EOF
+		#!/bin/sh
+		{ echo "\$PWD"; printf '<%s>' "\$@"; } > "$W/\${1:-new}"; echo "\$WINDOW" > "$W/window"
+		[ -n "\$1" ] || { sleep 1; sed 's/before/ZQXJ/' "$D/old.jsonl" > "$D/new.jsonl"; }
+	EOF
+	chmod +x "$W/bin/term" "$W/bin/claude"
+	cr=$(printf '\r') focus=$(printf '\033[I')
+	keys() { (cd "$W/d d" && HOME=$W PATH=$W/bin:$PATH LLM_SESSIONS_TERMINAL=$W/bin/term TERM=xterm "$top/tests/unit" --type "$bin" "$@"); }
+	keys n "$cr" SEE:ZQXJ q > "$T/win.out"
+	ok "new window: the new session shows up by itself" [ $? = 0 ]
+	ok "new window: started in its directory" [ "$(head -1 "$W/new")" = "$W/d d" ]
+	keys j j "$cr" "SH:for i in 1 2 3 4 5 6 7 8 9; do [ -s '$W/--resume' ] && exit; sleep .2; done; exit 1" q > "$T/win.out"
+	ok "new window: resumes" [ $? = 0 ]
+	ok "new window: that session, in its directory" [ "$(cat "$W/--resume")" = "$W/d d
+<--resume><old>" ]
+	late="SH:sed 's/before/VKWY/' '$D/old.jsonl' > '$D/late.jsonl'"
+	keys "$late" j k q > "$T/win.out"
+	ok "without the focus nor a new window, it does not reload" no grep -q VKWY "$T/win.out"
+	rm "$D/late.jsonl"
+	keys "$late" "$focus" SEE:VKWY q > "$T/win.out"
+	ok "reloads when it gets the focus" [ $? = 0 ]
+
+	# a real one: screen, itself in the terminal of the test
+	if command -v screen >/dev/null; then
+		rm "$W/new" "$W/window" "$D/late.jsonl"
+		SCREENDIR=$(mktemp -d); export SCREENDIR
+		printf 'deflogin off\nstartup_message off\n' > "$W/screenrc"
+		printf '#!/bin/sh\nunset LLM_SESSIONS_TERMINAL STY\nexec screen -U -c "%s" -S llm%s "%s"\n' "$W/screenrc" $$ "$bin" > "$W/bin/inside"; chmod +x "$W/bin/inside"
+		(bin=$W/bin/inside; keys SEE:before "$late" "$focus" SEE:VKWY n "$cr" "SH:for i in 1 2 3 4 5 6 7 8 9; do [ -s '$W/window' ] && exit; sleep .3; done; exit 1" q > "$T/win.out")
+		ok "screen: reloaded with the focus, and a window opened" [ $? = 0 ]
+		ok "screen: it is another window" [ "$(cat "$W/window")" = 1 ]
+		ok "screen: in its directory" [ "$(head -1 "$W/new")" = "$W/d d" ]
+		screen -S "llm$$" -X quit >/dev/null 2>&1; rm -rf "$SCREENDIR"
+	else skipped "a real window (no screen)"; fi
+	echo "$n $bad" > "$T/windows"
+}
+win=; if has "Claude Code"; then windows & win=$!; fi
+
 tab=$(printf '\t')
 if has "Gemini CLI"; then
 	G=$HOME/.gemini/tmp/w A=11111111-1111-4111-8111-111111111111 B=22222222-2222-4222-8222-222222222222 S=33333333-3333-4333-8333-333333333333
@@ -308,6 +353,18 @@ if has Antigravity; then
 	ok "titles aligned: claude" grep -qF '[claude] aligned' "$T/aligned"
 	ok "titles aligned: agy" grep -qF '[agy]    aligned' "$T/aligned"
 	ok "-l agy,claude: both" [ "$(run -l agy,claude | cut -f1 | sort -u | tr '\n' ' ')" = "agy claude " ]
+	# a client that deletes as agy does, or fails
+	cat > "$T/bin/agy" <<-EOF
+		#!/bin/sh
+		[ "\$1" != --version ] || { echo 1.5.19; exit; }
+		[ "\$1 \$2 \$3 \$#" = "conversations clean --yes 4" ] || exit 9
+		[ "\$4" != two ] || { echo working; echo "it is busy" >&2; exit 1; }
+		sqlite3 "$A/conversation_summaries.db" "delete from conversation_summaries where conversation_id = '\$4'"; rm "$A/conversations/\$4.db"
+	EOF
+	ok "agy: deletes" [ "$(run -d one --yes)" = one ]
+	ok "agy: gone, and only that" [ "$(run -l agy | cut -f2 | sort | tr '\n' ' ')" = "two zz2 " ]
+	ok "agy: says why it failed" [ "$(run -d two --yes 2>&1)" = "two: it is busy" ]
+	ok "agy: still there" listed two
 	else skipped "agy (no sqlite3 command)"; fi
 fi
 
@@ -319,6 +376,20 @@ if has opencode && command -v sqlite3 >/dev/null; then
 		insert into session_message values ('ses_1', '{\"text\":\"hi\"}', 'user', 1);"
 	ok "opencode: # ? % in HOME" [ "$(HOME=$O PATH=$T/obin:$PATH run -l opencode | cut -f2,4,7 | tr '\t' ' ')" = "ses_1 1 Open" ]
 	ok "opencode: HOME starting with //" [ "$(HOME=/$O PATH=$T/obin:$PATH run -l opencode | cut -f2)" = ses_1 ]
+	db=$O/.local/share/opencode/opencode.db
+	sqlite3 "$db" "insert into session_v2 values ('ses_2', '/w', 'Other', 1000, null, null);"
+	cat > "$T/obin/opencode" <<-EOF
+		#!/bin/sh
+		[ "\$1" != --version ] || { echo 2.6.6; exit; }
+		[ "\$1 \$2 \$#" = "session delete 3" ] && [ "\$TMPDIR" = "$O/.cache/opencode/tmp" ] && [ -d "\$TMPDIR" ] || exit 9
+		[ "\$3" != ses_2 ] || { echo "it is busy"; exit 1; }
+		sqlite3 "$db" "delete from session_v2 where id = '\$3'; delete from session_message where session_id = '\$3'"
+	EOF
+	oc() { HOME=$O PATH=$T/obin:$PATH run "$@"; }
+	ok "opencode: deletes" [ "$(oc -d ses_1 --yes)" = ses_1 ]
+	ok "opencode: gone, and only that" [ "$(oc -l opencode | cut -f2)" = ses_2 ]
+	ok "opencode: says why it failed" [ "$(oc -d ses_2 --yes 2>&1)" = "ses_2: it is busy" ]
+	ok "opencode: still there" [ "$(oc -l opencode | cut -f2)" = ses_2 ]
 fi
 
 if has "Copilot CLI"; then
@@ -385,5 +456,9 @@ if has "Claude Code" && [ -n "$utf8" ]; then
 else skipped "languages (no UTF-8 locale other than C)"; fi
 
 wait $unit || bad=$((bad + 1))
+if [ -n "$win" ]; then
+	wait $win; ok "windows: to the end" [ -s "$T/windows" ]
+	read -r wn wbad < "$T/windows" && n=$((n + wn)) bad=$((bad + wbad))
+fi
 echo "sessions: $n checks, $bad failed"
 [ $bad -eq 0 ]

@@ -216,6 +216,9 @@ static void versions(const char *dir)
 	free(path); free(prog);
 }
 
+static char shown[1 << 16];  /* since the last key */
+static size_t nshown;
+
 /* reads what the terminal shows until ms pass without anything new; 0 if it ended */
 static int settle(int fd, int ms)
 {
@@ -228,6 +231,8 @@ static int settle(int fd, int ms)
 		ssize_t n = r < 0 ? -1 : read(fd, buf, sizeof buf);
 		if (n <= 0) return 0;
 		fwrite(buf, 1, n, stdout);
+		for (ssize_t i = 0; i < n && nshown < sizeof shown - 1; i++) if (buf[i]) shown[nshown++] = buf[i];
+		shown[nshown] = 0;
 	}
 }
 
@@ -248,6 +253,13 @@ static int type(char *prog, char **keys)
 			waitpid(pid, &st, 0);
 			return 99;
 		}
+		if (!strncmp(*keys, "SH:", 3)) { if (system(*keys + 3)) return 97; continue; }  /* something happens meanwhile */
+		if (!strncmp(*keys, "SEE:", 4)) {  /* up to 20 s for it to show up */
+			for (time_t end = time(NULL) + 20; !strstr(shown, *keys + 4);)
+				if (time(NULL) > end || !settle(fd, 250)) { kill(pid, SIGKILL); waitpid(pid, &st, 0); return 98; }
+			continue;
+		}
+		nshown = 0; shown[0] = 0;
 		for (const char *k = *keys; *k; k += strnlen(k, 256)) {  /* in pieces: a terminal's input buffer is small */
 			if (write(fd, k, strnlen(k, 256)) < 0) break;
 			settle(fd, 20);

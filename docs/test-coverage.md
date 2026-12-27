@@ -20,6 +20,7 @@ Last run: 2026-12-27.
 | `-d ~` | `HOME=home`, without a slash | no byte written too many (ASan) |
 | `-d` without asking | no terminal; `--yes` with the start of an id and with a directory | refused |
 | Dates in agy | `10:00:00.83+02:00` with the C and es_ES locales | the same time |
+| Deleting, agy and opencode | fake clients that delete from the database, or say `it is busy` and fail; one of two sessions | the command each expects (opencode with its `TMPDIR`); only that one; the reason is shown and the session stays |
 | Deleting an open session (Linux) | simulated clients: one that writes the session back on SIGTERM, one that ignores it | closed first and deleted; kept |
 | Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file; one whose file history cannot be deleted | only `abcd`; the failed one stays listed and goes on retrying |
 | Deleting, Codex | simulated 0.139.0 and 0.140.0 | says which version it needs; `codex delete --force <id>` |
@@ -36,6 +37,7 @@ Last run: 2026-12-27.
 | Long filter | 1500 bytes | accepted |
 | Message count, agy | a session with only the message it was started with, and one with another | 1 and 2 |
 | Messages, Claude Code | 2 typed (one quoting `"type":"tool_result"`), 2 tool results and a background task notice | 2 |
+| New window and reloading | a fake client that saves its session 1 s after starting, in a fake terminal and in a real `screen`; a session saved meanwhile, with and without the focus notice (`ESC[I`); a directory with a space | opened and resumed in its directory, `--resume <id>`; the new one shows up by itself; reloaded only with the focus |
 | Old Claude Code sessions (made up) | no `origin`; `summary` of a message of its own, of another session and none; a caveat, a slash command, a subagent message in the same file; `agent-old.jsonl` and `agent-other.jsonl` next to them | title from the summary, or the first typed message; only what was typed counts; subagents not listed, deleted only with their session |
 | Paths to delete | refused: empty, `/`, `.`, `..`, `../a`, `/a/`, and `.` or `..` inside; a link in a tree is not followed | ok |
 | Preferred option of `d` | typed: marked and Esc; marked twice; marked with Delete, then `d` Enter; marked with Hide | not kept; not kept; kept for that tool, and Enter deletes; back to Hide |
@@ -45,18 +47,16 @@ Last run: 2026-12-27.
 | The list without a terminal | `</dev/null`, a pipe, stdin closed; the terminal goes away with SIGHUP ignored | refused; ends within 2 s |
 | Titles aligned | an agy and a claude session in the same directory | same column |
 
-Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`, and the readers of old Claude Code, `AGENTS.md`, Copilot's long names and `#` in `HOME`, the wrong reason when a directory cannot be created, the 1 KB filter, agy's dates with a decimal comma, and sessions open in the background, long answers and control characters in paths. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in opencode, agy and Copilot.
+Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`, and the readers of old Claude Code, `AGENTS.md`, Copilot's long names and `#` in `HOME`, the wrong reason when a directory cannot be created, the 1 KB filter, agy's dates with a decimal comma, and sessions open in the background, long answers and control characters in paths. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in Copilot.
 
 ## By hand, to repeat
 
-What CI cannot see. Repeat them when something they cover changes, and update the version.
+What CI cannot see, as it uses fake clients: that the real ones still take those commands, and graphical terminals. Repeat them when something they cover changes, and update the version.
 
 | Check | Last done |
 |---|---|
-| A new session appears in the list by itself after opening its window | 2026.12.27 |
 | Delete a session with the real Codex, `agy` and opencode | 2026.12.27 |
 | Resume a session and start a new one, in a real window | 2026.12.27 |
-| The list reloads when its window gets the focus | 2026.12.27 |
 
 The automatic table is in alphabetical order; the others, from the oldest version to the newest.
 
