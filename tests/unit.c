@@ -64,7 +64,7 @@ static void paths(const char *dir)
 static void texts(void)
 {
 	static const struct { const char *in, *all, *line; } t[] = {
-		{ "a\033[31mb", "a\ufffd[31mb", "a[31mb" }, { "\033]0;x\007y", "\ufffd]0;x\ufffdy", "]0;xy" }, { "\u009b2J", "\ufffd2J", "2J" },
+		{ "a\033[31mb", "a\ufffd[31mb", "a[31mb" }, { "\033]0;x\007y", "\ufffd]0;x\ufffdy", "]0;xy" }, { "\302\2332J", "\ufffd2J", "2J" },
 		{ "a\tb\n c", "a\ufffdb\ufffd c", "a b c" }, { "\177", "\ufffd", "" }, { "ñ 日本 👍 ©", "ñ 日本 👍 ©", "ñ 日本 👍 ©" }, { "", "", "" },
 	};
 	for (size_t i = 0; i < sizeof t / sizeof *t; i++) {
