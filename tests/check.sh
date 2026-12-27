@@ -126,7 +126,7 @@ if has "Claude Code"; then
 
 	# in the list and in what -d says, control characters of a path
 	printf '{"type":"user","cwd":"/odd\\u001b[2Jdir","origin":{"kind":"human"},"message":{"content":"odd"}}\n' > "$P/odd.jsonl"
-	ok "list: control characters of a path" sh -c '"$1" --type "$2" q | grep -q "/odd�\[2Jdir"' - "$top/tests/unit" "$bin"
+	ok "list: control characters of a path" sh -c 'TERM=xterm "$1" --type "$2" q | grep -q "/odd�\[2Jdir"' - "$top/tests/unit" "$bin"
 	printf '#!/bin/sh\nexec "%s" -d odd\n' "$bin" > "$T/bin/odd"; chmod +x "$T/bin/odd"
 	"$top/tests/unit" --type "$T/bin/odd" "n$cr" > "$T/shown"
 	ok "-d: control characters of a path" grep -q "/odd�\[2Jdir" "$T/shown"
