@@ -3,6 +3,7 @@
 #include "../llm-sessions.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -145,7 +146,7 @@ static int delete(const session *s, char *err, size_t errlen)
 	char *paths[] = { path_join(pdir, s->id), path_join(fh, s->id), path_join(se, s->id) };
 	int rc = 0;
 	for (size_t i = 0; i < sizeof paths / sizeof *paths; i++) {
-		if (!rc && rm_rf(paths[i])) { snprintf(err, errlen, "%s: %m", paths[i]); rc = -1; }
+		if (!rc && rm_rf(paths[i])) { snprintf(err, errlen, "%s: %s", paths[i], strerror(errno)); rc = -1; }
 		free(paths[i]);
 	}
 	DIR *d = opendir(todos);
@@ -154,7 +155,7 @@ static int delete(const session *s, char *err, size_t errlen)
 		size_t l = strlen(s->id);
 		if (strncmp(e->d_name, s->id, l) || (e->d_name[l] && !strchr("-.", e->d_name[l]))) continue;
 		char *p = path_join(todos, e->d_name);
-		if (rm_rf(p)) { snprintf(err, errlen, "%s: %m", p); rc = -1; }
+		if (rm_rf(p)) { snprintf(err, errlen, "%s: %s", p, strerror(errno)); rc = -1; }
 		free(p);
 	}
 	if (d) closedir(d);
@@ -162,11 +163,11 @@ static int delete(const session *s, char *err, size_t errlen)
 	while (!rc && d && (e = readdir(d))) {
 		if (!is_agent(e->d_name)) continue;
 		char *p = path_join(pdir, e->d_name);
-		if (agent_of(p, s->id) && rm_rf(p)) { snprintf(err, errlen, "%s: %m", p); rc = -1; }
+		if (agent_of(p, s->id) && rm_rf(p)) { snprintf(err, errlen, "%s: %s", p, strerror(errno)); rc = -1; }
 		free(p);
 	}
 	if (d) closedir(d);
-	if (!rc && rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); rc = -1; }
+	if (!rc && rm_rf(s->path)) { snprintf(err, errlen, "%s: %s", s->path, strerror(errno)); rc = -1; }
 	if (!rc) rmdir(pdir);  /* only if it was its last session */
 	free(projects); free(pdir); free(fh); free(se); free(todos);
 	return rc;

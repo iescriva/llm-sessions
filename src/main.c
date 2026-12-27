@@ -57,7 +57,7 @@ static int hide(session *const *v, size_t n, int on)
 {
 	char err[256];
 	if (hidden_set(v, n, on, err, sizeof err)) { fprintf(stderr, "%s\n", err); return 1; }
-	for (size_t i = 0; i < n; i++) if (v[i]->hidden != on) printf("%s\n", v[i]->id);
+	for (size_t i = 0; i < n; i++) if (v[i]->hidden != on) { v[i]->hidden = on; printf("%s\n", v[i]->id); }
 	return 0;
 }
 
@@ -158,7 +158,7 @@ static int act_on(int what, const sessions *ss, char **ids, int n)
 			if (dir ? !same_dir(ss->v[j]->cwd, dir) : exact ? strcmp(ss->v[j]->id, id) : strncmp(ss->v[j]->id, id, strlen(id))) continue;
 			matches++;
 			if (!seen[j]) found[nf++] = ss->v[j];
-			if (!yes || exact) seen[j] = 1;
+			if (what == DELETE && (!yes || exact)) seen[j] = 1;
 		}
 		if (!matches) complain(dir ? _("No sessions in {id}") : _("No session with id {id}"), dir ? dir : id, "");
 		if (nf > 1 && (what == DELETE || !dir)) {

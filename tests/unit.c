@@ -72,6 +72,9 @@ static void texts(void)
 		OK(!strcmp(a, t[i].all) && !strcmp(b, t[i].in) && !strcmp(c, t[i].line), "text %zu", i);
 		free(a); free(b); free(c);
 	}
+	char *cut = oneline("a\302\033\2332J \302 \302");  /* what is left must not make U+009B */
+	OK(!strstr(cut, "\302"), "a control character made of the rest");
+	free(cut);
 	static const char *const bad[] = { "a\377b", "a\303", "a\355\240\200b", "a\300\200", "\360\237\221" };
 	for (size_t i = 0; i < sizeof bad / sizeof *bad; i++) {
 		char *a = clean(bad[i], 0);
@@ -108,6 +111,34 @@ static void quoting(void)
 	OK(n == NODD, "%zu arguments became %zu", NODD, n);
 	for (size_t i = 0; i < n && i < NODD; i++) OK(!strcmp(v[i], odd[i]), "'%s' became '%s'", odd[i], v[i]);
 	argv_free(v); free(q);
+}
+
+/* typed by hand: as the shell splits it */
+static void splitting(void)
+{
+	static const struct { const char *in, *out; } t[] = {
+		{ "\"a\\nb\"", "a\\nb" }, { "\"C:\\dir\"", "C:\\dir" }, { "\"\\\"\\\\\\$\\`\"", "\"\\$`" }, { "a\\ b\\n", "a bn" }, { "'a\\nb'", "a\\nb" }, { "\"a\\", "a\\" },
+	};
+	for (size_t i = 0; i < sizeof t / sizeof *t; i++) {
+		char **v = split_args(t[i].in);
+		OK(v[0] && !v[1] && !strcmp(v[0], t[i].out), "<%s> became <%s>", t[i].in, v[0] ? v[0] : "");
+		argv_free(v);
+	}
+}
+
+static void running(void)
+{
+	char err[64] = "";
+	struct timespec a, b;
+	clock_gettime(CLOCK_MONOTONIC, &a);
+	int rc = run((char *[]){ "sh", "-c", "sleep 4 & echo one; echo two >&2; exit 3", NULL }, NULL, NULL, err, sizeof err);
+	clock_gettime(CLOCK_MONOTONIC, &b);
+	OK(rc == 3 && !strcmp(err, "two"), "returned %d, '%s'", rc, err);
+	OK(b.tv_sec - a.tv_sec < 3, "waited for the background");
+	rc = run((char *[]){ "sh", "-c", "i=0; while [ $i -lt 2000 ]; do echo line $i; i=$((i+1)); done; exit 1", NULL }, NULL, NULL, err, sizeof err);
+	OK(rc == 1 && !strcmp(err, "line 1999"), "returned %d, '%s'", rc, err);
+	OK(run((char *[]){ "false", NULL }, NULL, NULL, err, sizeof err) == 1 && !strcmp(err, "false failed (1)"), "'%s'", err);
+	OK(run((char *[]){ "/nonexistent", NULL }, NULL, NULL, err, sizeof err) == 127 && strstr(err, "No such"), "'%s'", err);
 }
 
 /* the arguments must reach the program as they are through sh, and no $ may be in sight of the terminal */
@@ -236,6 +267,8 @@ int main(int argc, char **argv)
 	ids();
 	texts();
 	quoting();
+	splitting();
+	running();
 	window(argv[1]);
 	versions(argv[1]);
 	printf("unit: %d checks, %d failed\n", done, failed);

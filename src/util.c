@@ -167,47 +167,41 @@ int mkdirs(const char *path)
 	return r;
 }
 
-/* run argv with stdin from /dev/null; on failure, err gets the last line it printed */
+/* Run argv with stdin from /dev/null; on failure, err gets the last line it printed.
+   The output goes to a file: a pipe would stay open for as long as anything left in the background. */
 int run(char *const argv[], const char *cwd, const char *envset, char *err, size_t errlen)
 {
-	int pfd[2];
-	if (pipe(pfd)) { snprintf(err, errlen, "%s", strerror(errno)); return -1; }
+	FILE *out = tmpfile();
+	if (!out) { snprintf(err, errlen, "%s", strerror(errno)); return -1; }
+	int fd = fileno(out);
 	pid_t pid = fork();
-	if (pid < 0) { snprintf(err, errlen, "%s", strerror(errno)); close(pfd[0]); close(pfd[1]); return -1; }
+	if (pid < 0) { snprintf(err, errlen, "%s", strerror(errno)); fclose(out); return -1; }
 	if (pid == 0) {
 		int dn = open("/dev/null", O_RDONLY);
-		close(pfd[0]);
-		dup2(dn, 0); dup2(pfd[1], 1); dup2(pfd[1], 2);
+		dup2(dn, 0); dup2(fd, 1); dup2(fd, 2);
+		if (fd > 2) close(fd);
 		if (cwd && chdir(cwd)) { dprintf(2, "%s: %s\n", cwd, strerror(errno)); _exit(126); }
 		if (envset) putenv((char *)envset);
 		execvp(argv[0], argv);
 		dprintf(2, "%s: %s\n", argv[0], strerror(errno));
 		_exit(127);
 	}
-	close(pfd[1]);
-	char *out = NULL;
-	size_t len = 0;
-	char buf[4096];
-	ssize_t r;
-	while ((r = read(pfd[0], buf, sizeof buf)) > 0) {
-		out = xrealloc(out, len + r + 1);
-		memcpy(out + len, buf, r);
-		len += r;
-	}
-	close(pfd[0]);
 	int st;
 	while (waitpid(pid, &st, 0) < 0 && errno == EINTR) ;
 	int rc = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
 	if (rc) {
-		snprintf(err, errlen, "%s failed (%d)", argv[0], rc);
-		if (out) {
-			out[len] = 0;
-			while (len && is_space(out[len - 1])) out[--len] = 0;
-			char *line = strrchr(out, '\n');
-			if (len) snprintf(err, errlen, "%s", line ? line + 1 : out);
-		}
+		char buf[4096];
+		struct stat sb;
+		off_t from = !fstat(fd, &sb) && sb.st_size > (off_t)sizeof buf - 1 ? sb.st_size - (off_t)sizeof buf + 1 : 0;
+		ssize_t len = pread(fd, buf, sizeof buf - 1, from);
+		if (len < 0) len = 0;
+		buf[len] = 0;
+		while (len && is_space(buf[len - 1])) buf[--len] = 0;
+		char *line = strrchr(buf, '\n');
+		if (len) snprintf(err, errlen, "%s", line ? line + 1 : buf);
+		else snprintf(err, errlen, "%s failed (%d)", argv[0], rc);
 	}
-	free(out);
+	fclose(out);
 	return rc;
 }
 
@@ -259,6 +253,7 @@ char *oneline(const char *s)
 	for (; s && *s; s++) {
 		if (is_space(*s)) { sp = p != o; continue; }
 		if (is_control(s)) { s += (unsigned char)*s == 0xc2; continue; }
+		if ((unsigned char)*s == 0xc2 && ((unsigned char)s[1] & 0xc0) != 0x80) continue;  /* cut: it could make one with what comes later */
 		if (sp) *p++ = ' ';
 		sp = 0;
 		*p++ = *s;
@@ -513,7 +508,7 @@ char *quote_args(char **argv, int argc)
 	return o;
 }
 
-/* split like the shell does for words: spaces separate, '…' and "…" group, \ escapes */
+/* split like the shell does for words: spaces separate, '…' and "…" group, \ escapes (within "…", only $ ` " and \) */
 char **split_args(const char *s)
 {
 	size_t n = 0, cap = 8;
@@ -526,7 +521,7 @@ char **split_args(const char *s)
 		char q = 0;
 		for (; *s && (q || (*s != ' ' && *s != '\t')); s++) {
 			if (q == '\'') { if (*s == '\'') q = 0; else w[l++] = *s; }
-			else if (*s == '\\' && s[1] && q != '\'') w[l++] = *++s;
+			else if (*s == '\\' && s[1] && (!q || strchr("$`\"\\", s[1]))) w[l++] = *++s;
 			else if (q == '"') { if (*s == '"') q = 0; else w[l++] = *s; }
 			else if (*s == '\'' || *s == '"') q = *s;
 			else w[l++] = *s;

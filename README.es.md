@@ -55,7 +55,7 @@ Teclas del formulario:
 
 - `↑` `↓` o `Tab`: moverse entre los campos.
 - `←` `→`: cambiar el cliente o dónde abrirla.
-- `Enter`: editar el directorio o los argumentos; en los demás campos, abrir la sesión.
+- `Enter`: editar el directorio, los argumentos o el mensaje; en los demás campos, abrir la sesión.
 - `1`, `2`…: abrirla directamente con ese cliente.
 - `Esc`: cancelar.
 - Mientras editas un texto, `Enter` termina y `Esc` deshace; en el mensaje y los argumentos, `Tab` también termina y pasa al campo siguiente.

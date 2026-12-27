@@ -55,7 +55,7 @@ Keys in the form:
 
 - `↑` `↓` or `Tab`: move between fields.
 - `←` `→`: change the client or where to open it.
-- `Enter`: edit the directory or the arguments; on the other fields, open the session.
+- `Enter`: edit the directory, the arguments or the message; on the other fields, open the session.
 - `1`, `2`…: open it with that client right away.
 - `Esc`: cancel.
 - While editing a text, `Enter` finishes and `Esc` undoes; in the message and the arguments, `Tab` finishes too and goes to the next field.

@@ -4,6 +4,7 @@
 
 #include <dirent.h>
 #include <sqlite3.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -182,7 +183,7 @@ static int delete(const session *s, char *err, size_t errlen)
 	char *name = xasprintf("session-state/.session-operation-locks/%s.lock", s->id), *lock = tool_path(&tool_copilot, name);
 	remove(lock);
 	free(lock); free(name);
-	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %m", s->path); return -1; }
+	if (rm_rf(s->path)) { snprintf(err, errlen, "%s: %s", s->path, strerror(errno)); return -1; }
 	return 0;
 }
 

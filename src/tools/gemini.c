@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/* Gemini CLI: ~/.gemini/tmp/<project>/chats/session-*.jsonl, the project's directory in tmp/<project>/.project_root */
+/* Gemini CLI: ~/.gemini/tmp/<project>/chats/session-*.jsonl (.json before 0.39), the project's directory in tmp/<project>/.project_root */
 #include "../llm-sessions.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,40 +11,73 @@
 
 static const tool tool_gemini;
 
-static session *read_one(const char *path, const char *cwd)
+static session *from_meta(json_t *meta, const char *path, const char *cwd)
 {
 	struct stat st;
-	FILE *f;
-	if (stat(path, &st) || !(f = fopen(path, "r"))) return NULL;
+	const char *id = json_str(meta, "sessionId"), *kind = json_str(meta, "kind");
+	/* subagent chats resume through their parent */
+	if (!nz(id) || (json_object_get(meta, "kind") && !(kind && !strcmp(kind, "main"))) || stat(path, &st)) return NULL;
+	session *s = session_new(&tool_gemini, id, path, cwd, st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
+	set_str(&s->title, json_str(meta, "summary"));
+	return s;
+}
+
+static void add_message(session *s, json_t *d)
+{
+	const char *t = json_str(d, "type"), *text = text_of(json_object_get(d, "content"));
+	if (!t || strcmp(t, "user")) return;
+	if (!text) text = "";
+	if (text[0] == '<' || text[0] == '/') return;  /* injected context, slash commands */
+	s->msgs++;
+	if (!nz(s->first)) set_str(&s->first, text);
+	set_str(&s->last, text);
+}
+
+/* before 0.39: a single object with everything */
+static session *read_old(const char *path, const char *cwd)
+{
+	json_t *all = json_load_file(path, 0, NULL), *d;
+	session *s = from_meta(all, path, cwd);
+	size_t i;
+	if (s) json_array_foreach(json_object_get(all, "messages"), i, d) add_message(s, d);
+	json_decref(all);
+	return s;
+}
+
+static session *read_one(const char *path, const char *cwd)
+{
+	FILE *f = fopen(path, "r");
+	if (!f) return NULL;
 	char *line = NULL;
 	size_t cap = 0;
-	session *s = NULL;
 	json_t *meta = getline(&line, &cap, f) > 0 ? json_loads(line, 0, NULL) : NULL;
-	const char *id = json_str(meta, "sessionId"), *kind = json_str(meta, "kind");
-	if (nz(id) && (!json_object_get(meta, "kind") || (kind && !strcmp(kind, "main")))) {  /* subagent chats resume through their parent */
-		s = session_new(&tool_gemini, id, path, cwd, st.st_mtim.tv_sec + st.st_mtim.tv_nsec / 1e9, st.st_size);
-		set_str(&s->title, json_str(meta, "summary"));
-	}
+	session *s = from_meta(meta, path, cwd);
 	json_decref(meta);
 	while (s && getline(&line, &cap, f) > 0) {
 		if (!strstr(line, "\"summary\"") && !strstr(line, "\"type\":\"user\"")) continue;
 		json_t *d = json_loads(line, 0, NULL);
-		const char *sum = json_str(json_object_get(d, "$set"), "summary"), *t = json_str(d, "type");
+		const char *sum = json_str(json_object_get(d, "$set"), "summary");
 		if (nz(sum)) set_str(&s->title, sum);
-		if (t && !strcmp(t, "user")) {
-			const char *text = text_of(json_object_get(d, "content"));
-			if (!text) text = "";
-			if (text[0] != '<' && text[0] != '/') {  /* injected context, slash commands */
-				s->msgs++;
-				if (!nz(s->first)) set_str(&s->first, text);
-				set_str(&s->last, text);
-			}
-		}
+		add_message(s, d);
 		json_decref(d);
 	}
 	free(line);
 	fclose(f);
 	return s;
+}
+
+/* On resuming x.json, Gemini goes on in x.jsonl and leaves the old one. The other of the two, if it is the same session, or NULL. */
+static char *twin(const session *s)
+{
+	size_t n = strlen(s->path);
+	int old = s->path[n - 1] == 'n';
+	char *p = old ? xasprintf("%sl", s->path) : xstrdup(s->path);
+	if (!old) p[n - 1] = 0;
+	session *o = !is_file(p) ? NULL : old ? read_one(p, "") : read_old(p, "");
+	int same = o && !strcmp(o->id, s->id);
+	session_free(o);
+	if (!same) { free(p); p = NULL; }
+	return p;
 }
 
 static void scan(sessions *out)
@@ -68,12 +102,14 @@ static void scan(sessions *out)
 		if (!cwd) cwd = xasprintf("?/%s", pe->d_name);
 		DIR *d = is_dir(chats) ? opendir(chats) : NULL;
 		while (d && (e = readdir(d))) {
-			size_t n = strlen(e->d_name);
-			if (strncmp(e->d_name, "session-", 8) || n < 6 || strcmp(e->d_name + n - 6, ".jsonl")) continue;
-			char *p = path_join(chats, e->d_name);
-			session *s = read_one(p, cwd);
-			if (s) { session_named(s); sessions_push(out, s); }
-			free(p);
+			const char *ext = strrchr(e->d_name, '.');
+			int old = ext && !strcmp(ext, ".json");
+			if (strncmp(e->d_name, "session-", 8) || !ext || (!old && strcmp(ext, ".jsonl"))) continue;
+			char *p = path_join(chats, e->d_name), *newer = NULL;
+			session *s = old ? read_old(p, cwd) : read_one(p, cwd);
+			if (s && old && (newer = twin(s))) session_free(s);
+			else if (s) { session_named(s); sessions_push(out, s); }
+			free(p); free(newer);
 		}
 		if (d) closedir(d);
 		free(pdir); free(chats); free(rootf); free(cwd);
@@ -87,7 +123,7 @@ static int is_uuid(const char *s) { return strlen(s) == 36 && strspn(s, "0123456
 static int forget(char *path, char *err, size_t errlen)
 {
 	int rc = rm_rf(path);
-	if (rc) snprintf(err, errlen, "%s: %m", path);
+	if (rc) snprintf(err, errlen, "%s: %s", path, strerror(errno));
 	free(path);
 	return rc;
 }
@@ -122,6 +158,8 @@ static int delete(const session *s, char *err, size_t errlen)
 		closedir(d);
 		if (!rc) rc = forget(xstrdup(subs), err, errlen);
 	}
+	char *other = rc ? NULL : twin(s);
+	if (other) rc = forget(other, err, errlen);
 	if (!rc) rc = forget(xstrdup(s->path), err, errlen);
 	free(chats); free(tmp); free(subs);
 	return rc ? -1 : 0;

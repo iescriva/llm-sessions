@@ -191,6 +191,8 @@ if has "Claude Code"; then
 	ok "--hide: an id" [ "$(run --hide hh1)" = hh1 ]
 	ok "--hide: again, nothing changes" [ -z "$(run --hide hh1)" ]
 	ok "--hide: the start of several, refused" no run --hide hh 2>/dev/null
+	ok "--hide: an id after its start, refused" [ "$(run --hide hh hh2 2>/dev/null)" = hh2 ]
+	ok "--show: the same id twice" [ "$(run --show hh2 hh2)" = hh2 ]
 	ok "--hide: the start of one" [ "$(run --hide k)" = k1 ]
 	ok "--hide: unknown" no run --hide zzz 2>/dev/null
 	ok "--hide: --yes refused" no run --hide hh2 --yes 2>/dev/null
@@ -243,6 +245,7 @@ if has "Claude Code"; then
 	else skipped "open sessions (no /proc)"; fi
 fi
 
+tab=$(printf '\t')
 if has "Gemini CLI"; then
 	G=$HOME/.gemini/tmp/w A=11111111-1111-4111-8111-111111111111 B=22222222-2222-4222-8222-222222222222 S=33333333-3333-4333-8333-333333333333
 	mkdir -p "$G/chats/$A" "$G/logs" "$G/tool-outputs" "$HOME/victim"
@@ -259,6 +262,17 @@ if has "Gemini CLI"; then
 	ok "gemini: deletes" run -d $A --yes >/dev/null
 	ok "gemini: all of it, and its subagent" gone "$G/chats/session-a.jsonl" "$G/chats/$A" "$G/$A" "$G/$S" "$G/logs/session-$A.jsonl" "$G/logs/session-$S.jsonl" "$G/tool-outputs/session-$A" "$G/tool-outputs/session-$S"
 	ok "gemini: a session called as a folder of the project" run -d chats --yes >/dev/null
+	# .json, before 0.39: alone, resumed (goes on in a .jsonl next to it), and next to the .jsonl of another
+	old() { printf '{\n  "sessionId": "%s",\n  "messages": [\n    { "type": "user", "content": "<session_context>" },\n    { "type": "user", "content": [ { "text": "old one" } ] },\n    { "type": "gemini", "content": "yes" }, { "type": "user", "content": "bye" }\n  ]%s\n}\n' "$1" "$3" > "$G/chats/session-$2.json"; }
+	O1=44444444-4444-4444-8444-444444444444 O2=55555555-5555-4555-8555-555555555555 O3=66666666-6666-4666-8666-666666666666
+	old $O1 o1 ', "kind": "main", "summary": "Old title"'; old $O2 o2; chat $O2 o2; old $O3 b; old $S sub ', "kind": "subagent"'
+	: > "$G/logs/session-$O1.jsonl"; echo '{' > "$G/chats/session-broken.json"
+	ok "gemini, old: messages and title" [ "$(run -l gemini | grep $O1 | cut -f4,7)" = "2${tab}Old title" ]
+	ok "gemini, old: title from the first message" [ "$(run -l gemini | grep $O3 | cut -f7)" = "old one" ]
+	ok "gemini, old: resumed, listed once" [ "$(run -l gemini | grep -c $O2)" = 1 ]
+	ok "gemini, old: no subagents" no listed $S
+	ok "gemini, old: deletes" run -d $O1 $O2 $O3 --yes >/dev/null
+	ok "gemini, old: all of it" gone "$G/chats/session-o1.json" "$G/logs/session-$O1.jsonl" "$G/chats/session-o2.json" "$G/chats/session-o2.jsonl" "$G/chats/session-b.json"
 	ok "gemini: the rest untouched" here "$HOME/victim" "$G/chats/session-b.jsonl" "$G/$B" "$G/logs/session-$B.jsonl" "$G/tool-outputs/session-$B" "$G/.project_root"
 fi
 
