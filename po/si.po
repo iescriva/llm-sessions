@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-27 12:30+0100\n"
+"POT-Creation-Date: 2026-12-27 12:33+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Sinhala\n"
@@ -514,22 +514,22 @@ msgstr "{d} නොපවතී. සාදන්නද?"
 msgid "New directory"
 msgstr "නව නාමාවලිය"
 
-#: src/util.c:419
+#: src/util.c:432
 msgid "(untitled)"
 msgstr "(මාතෘකාවක් නැත)"
 
-#: src/util.c:419
+#: src/util.c:432
 msgid "(empty)"
 msgstr "(හිස්)"
 
-#: src/util.c:441
+#: src/util.c:454
 msgid "Can't tell the version of {tool}"
 msgstr "{tool} අනුවාදය දැනගත නොහැක"
 
-#: src/util.c:442
+#: src/util.c:455
 msgid "Deleting needs {tool} {v} or later"
 msgstr "මැකීමට {tool} {v} හෝ ඊට පසු අනුවාදයක් අවශ්‍යයි"
 
-#: src/util.c:472
+#: src/util.c:485
 msgid "Arguments too long: at most {n} bytes"
 msgstr "තර්ක දිග වැඩියි: උපරිම බයිට {n}"

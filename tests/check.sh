@@ -118,6 +118,9 @@ if has "Claude Code"; then
 		mv "$T/bin/claude.old" "$T/bin/claude"; rm "$P/pwd.jsonl"
 	else skipped "PWD (no /proc)"; fi
 
+	# a filter of more than 1023 bytes was refused, as over 8191
+	ok "a filter of 1500 bytes" sh -c '! "$1" --type "$2" / "$3" "$4" q | grep -q "too long"' - "$top/tests/unit" "$bin" "$(printf '%01500d' 0)" "$cr"
+
 	# d: Delete or Hide, starting on Hide; t: the hidden ones, with Delete or Show, starting on Show
 	keys() { (cd "$HOME/w" && TERM=xterm "$top/tests/unit" --type "$bin" "$@"); }
 	H=$HOME/.local/share/llm-sessions/hidden.json left=$(printf '\033OD') esc=$(printf '\033')
@@ -237,6 +240,14 @@ if has Antigravity; then
 		# the message it was started with is only in the conversation
 		echo '{"conversationId":"two","display":"second"}' > "$A/history.jsonl"
 	ok "agy: first message counted" [ "$(run -l | grep '^agy' | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]
+		# with a decimal comma the time zone was lost
+		comma=; for l in $(locale -a 2>/dev/null | grep -E '^(es|de|fr|it|pt)_' | head -8); do [ "$(LC_ALL=$l locale decimal_point)" = , ] && comma=$l && break; done
+		if [ -n "$comma" ]; then
+			sqlite3 "$A/conversation_summaries.db" "update conversation_summaries set last_modified_time = '2026-12-25 10:00:00.83+02:00' where conversation_id = 'one';"
+			for l in C "$comma"; do
+				ok "agy: time zone in $l" [ "$(LC_ALL=$l "$bin" -l agy </dev/null | awk -F'\t' '$2 == "one" { print $6 }')" = 1798185601 ]
+			done
+		else skipped "decimal comma (no such locale)"; fi
 		# "#", "?" and "%" in the path cut the name of the database
 		ln -s "$HOME" "$T/h#a?b%41"
 		ok "agy: # ? % in HOME" [ "$(HOME="$T/h#a?b%41" run -l agy | cut -f2,4 | sort | tr '\t\n' '  ')" = "one 1 two 2 " ]

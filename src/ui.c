@@ -38,7 +38,7 @@ static int show_hidden;          /* only the hidden ones, of every tool */
 static size_t nshown;
 static int tool_width;           /* of the longest name in the list, to align the titles */
 static int sort_az;              /* directories by name instead of by latest activity */
-static char query[1024];
+static char query[ARGS_MAX];  /* as long as read_line() says */
 static size_t pos, top;
 static char msg[512];
 static char *args;   /* passed to the tool when resuming; edited with a */

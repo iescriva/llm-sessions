@@ -143,14 +143,27 @@ int rm_rf(const char *p)
 	return unlink(p);
 }
 
-/* mkdir -p */
+/* mkdir, fine if it is already there; errno is that of mkdir */
+static int make_dir(const char *p)
+{
+	if (!mkdir(p, 0777)) return 0;
+	int e = errno;
+	if (is_dir(p)) return 0;
+	errno = e;
+	return -1;
+}
+
+/* mkdir -p; stops at the first that fails, for errno to tell why */
 int mkdirs(const char *path)
 {
 	char *p = xstrdup(path);
-	for (char *c = p + 1; *p && *c; c++)
-		if (*c == '/') { *c = 0; mkdir(p, 0777); *c = '/'; }
-	int r = mkdir(p, 0777) && !is_dir(p) ? -1 : 0;
+	int r = 0;
+	for (char *c = p + 1; !r && *p && *c; c++)
+		if (*c == '/') { *c = 0; r = make_dir(p); *c = '/'; }
+	if (!r) r = make_dir(p);
+	int e = errno;
 	free(p);
+	errno = e;
 	return r;
 }
 

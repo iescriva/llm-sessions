@@ -49,6 +49,15 @@ static void paths(const char *dir)
 	OK(!rm_rf(tree) && !is_dir(tree), "tree not deleted");
 	OK(is_dir(keep), "followed a link");
 	OK(!rm_rf(tree), "deleting what is gone is an error");
+	/* mkdirs: why it failed, also if it was not the last one */
+	char *closed = path_join(dir, "closed"), *deep = path_join(closed, "a/b"), *file = path_join(dir, "file"), *under = path_join(file, "a/b");
+	OK(!mkdirs(closed) && !mkdirs(closed) && !chmod(closed, 0555), "can't prepare %s", closed);
+	if (getuid()) OK(mkdirs(deep) && errno == EACCES, "%s: %s", deep, strerror(errno));
+	FILE *f = fopen(file, "w");
+	if (f) fclose(f);
+	OK(mkdirs(file) && errno == EEXIST, "%s: %s", file, strerror(errno));
+	OK(mkdirs(under) && errno == EEXIST, "%s: %s", under, strerror(errno));
+	free(closed); free(deep); free(file); free(under);
 	free(keep); free(tree); free(sub); free(link); free(up); free(dot);
 }
 

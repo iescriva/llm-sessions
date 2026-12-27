@@ -32,7 +32,7 @@ static double parse_time(const char *t)
 	const char *r = t ? strptime(t, "%Y-%m-%d %H:%M:%S", &tm) : NULL;
 	if (!r) return 0;
 	double frac = 0;
-	if (*r == '.') { frac = strtod(r, (char **)&r); }
+	if (*r == '.') for (double f = 0.1; isdigit((unsigned char)*++r); f /= 10) frac += (*r - '0') * f;  /* strtod() wants a comma in some languages */
 	int sign = 0, hh = 0, mm = 0;
 	if ((*r == '+' || *r == '-') && sscanf(r + 1, "%d:%d", &hh, &mm) == 2) sign = *r == '-' ? -1 : 1;
 	return (double)timegm(&tm) + frac - sign * (hh * 3600 + mm * 60);
