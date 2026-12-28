@@ -336,8 +336,8 @@ msgid "It did not close"
 msgstr "Он не закрылся"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "Скрыто: {n} (t — показать их)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "Скрыто: {n} (T — показать их)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

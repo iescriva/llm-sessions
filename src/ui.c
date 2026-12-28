@@ -700,7 +700,7 @@ static void hide(session *const *v, size_t n, int on)
 {
 	char err[256] = "", nb[32];
 	snprintf(nb, sizeof nb, "%zu", n);
-	char *m = hidden_set(v, n, on, err, sizeof err) ? xstrdup(err) : fmt(on ? _("Hidden: {n} (press t to see them)") : _("Shown again: {n}"), "n", nb, NULL);
+	char *m = hidden_set(v, n, on, err, sizeof err) ? xstrdup(err) : fmt(on ? _("Hidden: {n} (press T to see them)") : _("Shown again: {n}"), "n", nb, NULL);
 	snprintf(msg, sizeof msg, " %s", m);
 	free(m);
 }

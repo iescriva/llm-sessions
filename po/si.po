@@ -323,8 +323,8 @@ msgid "It did not close"
 msgstr "එය වැසුණේ නැත"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "සැඟවූ: {n} (බැලීමට t ඔබන්න)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "සැඟවූ: {n} (බැලීමට T ඔබන්න)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

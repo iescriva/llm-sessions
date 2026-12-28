@@ -329,8 +329,8 @@ msgid "It did not close"
 msgstr "閉じませんでした"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "非表示: {n} (t で表示)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "非表示: {n} (T で表示)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

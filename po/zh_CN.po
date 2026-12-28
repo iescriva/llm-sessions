@@ -318,8 +318,8 @@ msgid "It did not close"
 msgstr "它没有关闭"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "已隐藏:{n}(按 t 查看)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "已隐藏:{n}(按 T 查看)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

@@ -326,8 +326,8 @@ msgid "It did not close"
 msgstr "닫히지 않았습니다"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "숨김: {n} (t를 누르면 볼 수 있음)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "숨김: {n} (T를 누르면 볼 수 있음)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

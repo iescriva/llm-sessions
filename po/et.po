@@ -331,8 +331,8 @@ msgid "It did not close"
 msgstr "See ei sulgunud"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "Peidetud: {n} (vaatamiseks vajuta t)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "Peidetud: {n} (vaatamiseks vajuta T)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

@@ -332,8 +332,8 @@ msgid "It did not close"
 msgstr "No se ha cerrado"
 
 #: src/ui.c:703
-msgid "Hidden: {n} (press t to see them)"
-msgstr "Ocultas: {n} (pulsa t para verlas)"
+msgid "Hidden: {n} (press T to see them)"
+msgstr "Ocultas: {n} (pulsa T para verlas)"
 
 #: src/ui.c:703
 msgid "Shown again: {n}"

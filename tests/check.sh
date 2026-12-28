@@ -155,7 +155,8 @@ if has "Claude Code"; then
 	keys j d "$esc" q >/dev/null; keys j d n q >/dev/null
 	ok "d, Esc or n: nothing" gone "$H"
 	ok "listed before hiding" sh -c 'echo "$1" | grep -q "find me"' - "$(keys q)"
-	keys j d "$cr" q >/dev/null
+	keys j d "$cr" q > "$T/hiding"
+	ok "hidden: says how to see them" grep -q "press T to see" "$T/hiding"
 	ok "hidden, not deleted" here "$H" "$P/typed.jsonl" "$P/other.jsonl"
 	ok "hidden: only that one" [ "$(run -l json,hide | tr -d ' \n' | grep -o '"hidden":true' | wc -l)" -eq 1 ]
 	ok "hidden: not in the list" sh -c '! echo "$1" | grep -q "find me"' - "$(keys q)"
