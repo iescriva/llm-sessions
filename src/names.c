@@ -83,17 +83,6 @@ int hidden_set(session *const *v, size_t n, int on, char *err, size_t errlen)
 	return set(hidden, v, n, on ? json_true() : NULL, err, errlen);
 }
 
-int hidden_any(void)
-{
-	char err[256];
-	const char *tool;
-	json_t *o = load(hidden, err, sizeof err), *t;
-	int any = 0;
-	json_object_foreach(o, tool, t) any |= json_object_size(t) > 0;
-	json_decref(o);
-	return any;
-}
-
 /* s was deleted; what fails goes with names_prune */
 void names_forget(session *s)
 {

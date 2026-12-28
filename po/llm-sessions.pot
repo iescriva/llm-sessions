@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-27 12:43+0100\n"
+"POT-Creation-Date: 2026-12-28 09:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,7 +34,7 @@ msgstr ""
 msgid "It ended with an error; press Enter to close"
 msgstr ""
 
-#: src/main.c:27
+#: src/main.c:28
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -42,70 +42,70 @@ msgid ""
 "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr ""
 
-#: src/main.c:73 src/ui.c:750
+#: src/main.c:74 src/ui.c:769
 msgid "Open in another window, will be closed: {n}"
 msgstr ""
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:77 src/ui.c:559
+#: src/main.c:78 src/ui.c:563
 msgid "yY"
 msgstr ""
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:77 src/ui.c:581
+#: src/main.c:78 src/ui.c:585
 msgid "nN"
 msgstr ""
 
 #. TRANSLATORS: the keys to hide a session instead of deleting it, both cases; not those for yes or no
-#: src/main.c:77 src/ui.c:562
+#: src/main.c:78 src/ui.c:566
 msgid "hH"
 msgstr ""
 
-#: src/main.c:78 src/ui.c:736
+#: src/main.c:79 src/ui.c:755
 msgid "Delete this session and its data?"
 msgstr ""
 
-#: src/main.c:78 src/ui.c:588
+#: src/main.c:79 src/ui.c:592
 msgid "Yes"
 msgstr ""
 
-#: src/main.c:78 src/ui.c:588
+#: src/main.c:79 src/ui.c:592
 msgid "No"
 msgstr ""
 
-#: src/main.c:79 src/ui.c:772
+#: src/main.c:80 src/ui.c:791
 msgid "Hide"
 msgstr ""
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr ""
 
-#: src/main.c:163
+#: src/main.c:164
 msgid "No sessions in {id}"
 msgstr ""
 
-#: src/main.c:163
+#: src/main.c:164
 msgid "No session with id {id}"
 msgstr ""
 
-#: src/main.c:165
+#: src/main.c:166
 msgid "Sessions in {id}"
 msgstr ""
 
-#: src/main.c:165
+#: src/main.c:166
 msgid "Several sessions have an id starting with {id}"
 msgstr ""
 
-#: src/main.c:181
+#: src/main.c:182
 msgid "--yes does not work with a directory: give the ids"
 msgstr ""
 
-#: src/main.c:183
+#: src/main.c:184
 msgid "--yes needs the whole id: {id}"
 msgstr ""
 
-#: src/main.c:222
+#: src/main.c:225
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -113,13 +113,13 @@ msgid ""
 "       llm-sessions --hide | --show ID|DIR...\n"
 msgstr ""
 
-#: src/main.c:225
+#: src/main.c:228
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
 msgstr ""
 
-#: src/main.c:230
+#: src/main.c:233
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -142,375 +142,375 @@ msgid ""
 "change them.\n"
 msgstr ""
 
-#: src/main.c:243
+#: src/main.c:246
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr ""
 
-#: src/main.c:254
+#: src/main.c:257
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr ""
 
-#: src/main.c:287
+#: src/main.c:290
 msgid "Unknown format: {f} ({all})"
 msgstr ""
 
-#: src/main.c:326
+#: src/main.c:329
 msgid "The list needs a terminal: use -l to print the sessions"
 msgstr ""
 
-#: src/ui.c:247
+#: src/ui.c:251
 msgid ""
 "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
-"rename · i info · d delete · x close session · / filter · t tool · s sort · "
-"a args · r reload · Esc close box · q quit"
+"rename · i info · d delete · x close session · / filter · t/T tool · s sort "
+"· a args · r reload · Esc close box · q quit"
 msgstr ""
 
-#: src/ui.c:255 src/ui.c:257
+#: src/ui.c:259 src/ui.c:261
 msgid "?/F1 keys"
 msgstr ""
 
-#: src/ui.c:294 src/ui.c:314
+#: src/ui.c:298 src/ui.c:318
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:294
+#: src/ui.c:298
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:297
+#: src/ui.c:301
 msgid "tool: {t}"
 msgstr ""
 
-#: src/ui.c:297
+#: src/ui.c:301
 msgid "hidden"
 msgstr ""
 
-#: src/ui.c:298
+#: src/ui.c:302
 msgid "order: A–Z"
 msgstr ""
 
-#: src/ui.c:298
+#: src/ui.c:302
 msgid "order: activity"
 msgstr ""
 
-#: src/ui.c:299
+#: src/ui.c:303
 msgid "args: {a}"
 msgstr ""
 
-#: src/ui.c:300
+#: src/ui.c:304
 msgid "filter: {f}"
 msgstr ""
 
-#: src/ui.c:327 src/ui.c:636
+#: src/ui.c:331 src/ui.c:640
 msgid "msg"
 msgid_plural "msgs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:337
+#: src/ui.c:341
 msgid "last"
 msgstr ""
 
-#: src/ui.c:476
+#: src/ui.c:480
 msgid "Arguments for the tool: "
 msgstr ""
 
-#: src/ui.c:631
+#: src/ui.c:635
 msgid "not open"
 msgstr ""
 
-#: src/ui.c:631
+#: src/ui.c:635
 msgid "open, working"
 msgstr ""
 
-#: src/ui.c:631
+#: src/ui.c:635
 msgid "open"
 msgstr ""
 
-#: src/ui.c:634 src/ui.c:904 src/ui.c:905
+#: src/ui.c:638 src/ui.c:923 src/ui.c:924
 msgid "Name:"
 msgstr ""
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "Original:"
 msgstr ""
 
-#: src/ui.c:634 src/ui.c:1060
+#: src/ui.c:638 src/ui.c:1079
 msgid "Client:"
 msgstr ""
 
-#: src/ui.c:634 src/ui.c:668 src/ui.c:1060
+#: src/ui.c:638 src/ui.c:672 src/ui.c:1079
 msgid "Directory:"
 msgstr ""
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "Id:"
 msgstr ""
 
-#: src/ui.c:634 src/ui.c:668
+#: src/ui.c:638 src/ui.c:672
 msgid "Activity:"
 msgstr ""
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "State:"
 msgstr ""
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "First:"
 msgstr ""
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "Last:"
 msgstr ""
 
-#: src/ui.c:636
+#: src/ui.c:640
 msgid " (ACTIVE <2 min ago)"
 msgstr ""
 
-#: src/ui.c:668
+#: src/ui.c:672
 msgid "Sessions:"
 msgstr ""
 
-#: src/ui.c:668
+#: src/ui.c:672
 msgid "Open:"
 msgstr ""
 
-#: src/ui.c:668
+#: src/ui.c:672
 msgid "Size:"
 msgstr ""
 
-#: src/ui.c:669
+#: src/ui.c:673
 msgid " (no longer exists)"
 msgstr ""
 
-#: src/ui.c:690 src/ui.c:883
+#: src/ui.c:694 src/ui.c:902
 msgid "Open in the background: end it there first"
 msgstr ""
 
-#: src/ui.c:690 src/ui.c:886
+#: src/ui.c:694 src/ui.c:905
 msgid "It did not close"
 msgstr ""
 
-#: src/ui.c:699
+#: src/ui.c:703
 msgid "Hidden: {n} (press t to see them)"
 msgstr ""
 
-#: src/ui.c:699
+#: src/ui.c:703
 msgid "Shown again: {n}"
 msgstr ""
 
-#: src/ui.c:726
+#: src/ui.c:745
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:728
+#: src/ui.c:747
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:729
+#: src/ui.c:748
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:731
+#: src/ui.c:750
 msgid "Delete {what} and its data?"
 msgstr ""
 
-#: src/ui.c:750
+#: src/ui.c:769
 msgid "WORKING, will be cut off: {n}"
 msgstr ""
 
-#: src/ui.c:770
+#: src/ui.c:789
 msgid "Space: remember the choice for {tools}"
 msgstr ""
 
-#: src/ui.c:772 src/ui.c:782
+#: src/ui.c:791 src/ui.c:801
 msgid "Delete"
 msgstr ""
 
-#: src/ui.c:772
+#: src/ui.c:791
 msgid "Show"
 msgstr ""
 
-#: src/ui.c:772
+#: src/ui.c:791
 msgid "←→ change · Enter accept · Esc cancel"
 msgstr ""
 
-#: src/ui.c:782 src/ui.c:885
+#: src/ui.c:801 src/ui.c:904
 msgid "Closing it…"
 msgstr ""
 
-#: src/ui.c:792
+#: src/ui.c:811
 msgid " Error in {id}: {e}"
 msgstr ""
 
-#: src/ui.c:795
+#: src/ui.c:814
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui.c:797
+#: src/ui.c:816
 msgid "Not deleted: {n}"
 msgstr ""
 
-#: src/ui.c:839 src/ui.c:841 src/ui.c:848
+#: src/ui.c:858 src/ui.c:860 src/ui.c:867
 msgid "Session already open"
 msgstr ""
 
-#: src/ui.c:839
+#: src/ui.c:858
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr ""
 
-#: src/ui.c:840
+#: src/ui.c:859
 msgid "This session is already open. Close it and bring it here?"
 msgstr ""
 
-#: src/ui.c:841
+#: src/ui.c:860
 msgid "Closing the other one…"
 msgstr ""
 
-#: src/ui.c:842
+#: src/ui.c:861
 msgid "It did not close, so nothing was opened"
 msgstr ""
 
-#: src/ui.c:848
+#: src/ui.c:867
 msgid "This session seems to be open already. Open it again?"
 msgstr ""
 
-#: src/ui.c:854
+#: src/ui.c:873
 msgid "The session's directory no longer exists: {d}"
 msgstr ""
 
-#: src/ui.c:861
+#: src/ui.c:880
 msgid "Could not open a window: {e}"
 msgstr ""
 
-#: src/ui.c:863
+#: src/ui.c:882
 msgid "Opened in a new window: {d}"
 msgstr ""
 
-#: src/ui.c:877
+#: src/ui.c:896
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr ""
 
-#: src/ui.c:878
+#: src/ui.c:897
 msgid "This client does not tell whether a session is open"
 msgstr ""
 
-#: src/ui.c:882
+#: src/ui.c:901
 msgid "This session is not open"
 msgstr ""
 
-#: src/ui.c:884 src/ui.c:885
+#: src/ui.c:903 src/ui.c:904
 msgid "Close session"
 msgstr ""
 
-#: src/ui.c:884
+#: src/ui.c:903
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr ""
 
-#: src/ui.c:884
+#: src/ui.c:903
 msgid "Close this session, open in another window?"
 msgstr ""
 
-#: src/ui.c:886
+#: src/ui.c:905
 msgid "Session closed"
 msgstr ""
 
-#: src/ui.c:901
+#: src/ui.c:920
 msgid "Rename session"
 msgstr ""
 
-#: src/ui.c:901
+#: src/ui.c:920
 msgid "Enter done · Esc undo"
 msgstr ""
 
-#: src/ui.c:920
+#: src/ui.c:939
 msgid "Could not save the name: {e}"
 msgstr ""
 
-#: src/ui.c:966 src/ui.c:967
+#: src/ui.c:985 src/ui.c:986
 msgid "Keys"
 msgstr ""
 
-#: src/ui.c:984
+#: src/ui.c:1003
 msgid "Information"
 msgstr ""
 
-#: src/ui.c:1035 src/ui.c:1111
+#: src/ui.c:1054 src/ui.c:1130
 msgid "no such directory"
 msgstr ""
 
-#: src/ui.c:1060
+#: src/ui.c:1079
 msgid "Message:"
 msgstr ""
 
-#: src/ui.c:1060
+#: src/ui.c:1079
 msgid "Arguments:"
 msgstr ""
 
-#: src/ui.c:1060
+#: src/ui.c:1079
 msgid "Open in:"
 msgstr ""
 
-#: src/ui.c:1062
+#: src/ui.c:1081
 msgid "Tab complete · Enter done · Esc undo"
 msgstr ""
 
-#: src/ui.c:1062
+#: src/ui.c:1081
 msgid "Tab next · Enter done · Esc undo"
 msgstr ""
 
-#: src/ui.c:1063
+#: src/ui.c:1082
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr ""
 
-#: src/ui.c:1064
+#: src/ui.c:1083
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr ""
 
-#: src/ui.c:1068
+#: src/ui.c:1087
 msgid "New session"
 msgstr ""
 
-#: src/ui.c:1112
+#: src/ui.c:1131
 msgid "{d} does not exist. Create it?"
 msgstr ""
 
-#: src/ui.c:1113
+#: src/ui.c:1132
 msgid "New directory"
 msgstr ""
 
-#: src/util.c:439
+#: src/util.c:448
 msgid "(untitled)"
 msgstr ""
 
-#: src/util.c:439
+#: src/util.c:448
 msgid "(empty)"
 msgstr ""
 
-#: src/util.c:461
+#: src/util.c:470
 msgid "Can't tell the version of {tool}"
 msgstr ""
 
-#: src/util.c:462
+#: src/util.c:471
 msgid "Deleting needs {tool} {v} or later"
 msgstr ""
 
-#: src/util.c:492
+#: src/util.c:501
 msgid "Arguments too long: at most {n} bytes"
 msgstr ""

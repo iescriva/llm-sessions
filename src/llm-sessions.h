@@ -144,7 +144,6 @@ void names_apply(sessions *ss);
 void names_prune(const sessions *ss);
 int name_set(const session *s, const char *name, char *err, size_t errlen);
 int hidden_set(session *const *v, size_t n, int on, char *err, size_t errlen);
-int hidden_any(void);
 void names_forget(session *s);
 int delete_first(const tool *t);
 int delete_first_set(session *const *v, size_t n, int on, char *err, size_t errlen);

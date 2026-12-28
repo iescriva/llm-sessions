@@ -25,7 +25,7 @@ Last run: 2026-12-27.
 | Deleting, Claude Code | `abcd` next to `abcde` and `other`, each with folder, file history, env and two todos; an empty and a broken file; one whose file history cannot be deleted | only `abcd`; the failed one stays listed and goes on retrying |
 | Deleting, Codex | simulated 0.139.0 and 0.140.0 | says which version it needs; `codex delete --force <id>` |
 | Deleting, Gemini CLI | a session with a subagent next to another; ids `.`, `..`, `../../../victim`, `chats`. `.json` sessions, made up: alone, with its `.jsonl`, next to the `.jsonl` of another, of a subagent, broken | only what was asked; a session in both files is listed once and both are deleted |
-| Hide and show | typed: `d` with Esc, `n`, Enter, left and Enter; `t` to the hidden ones; `-d` on a hidden one | files untouched; one session each time; forgotten when deleted |
+| Hide and show | typed: `d` with Esc, `n`, Enter, left and Enter; `T` to the hidden ones; `-d` on a hidden one | files untouched; one session each time; forgotten when deleted |
 | `--hide`, `--show`, and hiding from `-d` | an id, twice, and twice at once; the start of one, of two, of two and then one of them; unknown; with `--yes`; a directory with one already hidden. Asked by `-d`: Enter, `h`, `h` on a hidden one, `y` | only those named; refused: the start of two, unknown, `--yes`; `h` hides and is not offered twice |
 | Ids | refused: empty, `.`, `..`, `../x`, `../../../victim`, `a/b`, `/a`, `-rf`, `.a`, with a space, newline, `*`, `$` or `ñ`; accepted: `abc`, `0f-1`, `ses_d53a35`, `a.b`, `a..b` | ok |
 | Injected text, Codex | `# AGENTS.md instructions for /w` with `<INSTRUCTIONS>`, `<environment_context>`, and a typed `# AGENTS.md instructions are ignored, why?` | only the last one counts |
@@ -46,6 +46,7 @@ Last run: 2026-12-27.
 | Splitting typed arguments | `"a\nb"`, `"C:\dir"`, `"\"\\\$\`"`, `a\ b\n`, `'a\nb'` | as the shell |
 | The list without a terminal | `</dev/null`, a pipe, stdin closed; the terminal goes away with SIGHUP ignored | refused; ends within 2 s |
 | Titles aligned | an agy and a claude session in the same directory | same column |
+| Tool filter `t`, `T` | Claude Code and Codex with sessions, Gemini CLI without, one hidden: `t` ×1–4, `T` ×1–4, `T` `t`; only Claude Code; hiding the only one of Codex | Enter opens the session of the step expected; Gemini CLI skipped; straight to the hidden one; back to all |
 
 Each of these, put back, makes it fail: no id check, no path check, todos by prefix, Gemini folders without the UUID check, `$` in sight, the short buffer of `-d ~`, arguments cut at 1 KB, deleting without closing, agy without its first message, Claude's `.jsonl` deleted first, tool results or notices counted as messages. Also escape sequences in `-l`, a path that is not UTF-8 in `-l json`, the list without a terminal, the old `PWD`, and the readers of old Claude Code, `AGENTS.md`, Copilot's long names and `#` in `HOME`, the wrong reason when a directory cannot be created, the 1 KB filter, agy's dates with a decimal comma, and sessions open in the background, long answers and control characters in paths. In CI a skipped test is a failure. A fixed bug comes with its test. Not covered: the rest of the interface, and deleting in Copilot.
 

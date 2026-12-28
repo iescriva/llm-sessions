@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-27 12:43+0100\n"
+"POT-Creation-Date: 2026-12-28 09:58+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Chinese (simplified)\n"
@@ -31,7 +31,7 @@ msgstr "screen（此终端内）"
 msgid "It ended with an error; press Enter to close"
 msgstr "出错退出；按 Enter 关闭"
 
-#: src/main.c:27
+#: src/main.c:28
 msgid ""
 "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/"
 "gpl.html>.\n"
@@ -43,70 +43,70 @@ msgstr ""
 "本软件是自由软件: 您可以自由修改和重新发布。\n"
 "在法律允许的范围内，不提供任何担保。\n"
 
-#: src/main.c:73 src/ui.c:750
+#: src/main.c:74 src/ui.c:769
 msgid "Open in another window, will be closed: {n}"
 msgstr "在另一窗口中打开，将被关闭: {n}"
 
 #. TRANSLATORS: the keys for yes, both cases
-#: src/main.c:77 src/ui.c:559
+#: src/main.c:78 src/ui.c:563
 msgid "yY"
 msgstr "yY"
 
 #. TRANSLATORS: the keys for no, both cases
-#: src/main.c:77 src/ui.c:581
+#: src/main.c:78 src/ui.c:585
 msgid "nN"
 msgstr "nN"
 
 #. TRANSLATORS: the keys to hide a session instead of deleting it, both cases; not those for yes or no
-#: src/main.c:77 src/ui.c:562
+#: src/main.c:78 src/ui.c:566
 msgid "hH"
 msgstr "hH"
 
-#: src/main.c:78 src/ui.c:736
+#: src/main.c:79 src/ui.c:755
 msgid "Delete this session and its data?"
 msgstr "删除此会话及其数据?"
 
-#: src/main.c:78 src/ui.c:588
+#: src/main.c:79 src/ui.c:592
 msgid "Yes"
 msgstr "是"
 
-#: src/main.c:78 src/ui.c:588
+#: src/main.c:79 src/ui.c:592
 msgid "No"
 msgstr "否"
 
-#: src/main.c:79 src/ui.c:772
+#: src/main.c:80 src/ui.c:791
 msgid "Hide"
 msgstr "隐藏"
 
-#: src/main.c:146
+#: src/main.c:147
 msgid "Not a terminal: add --yes to delete without asking"
 msgstr "不是终端：加上 --yes 可不询问直接删除"
 
-#: src/main.c:163
+#: src/main.c:164
 msgid "No sessions in {id}"
 msgstr "{id} 中没有会话"
 
-#: src/main.c:163
+#: src/main.c:164
 msgid "No session with id {id}"
 msgstr "没有 id 为 {id} 的会话"
 
-#: src/main.c:165
+#: src/main.c:166
 msgid "Sessions in {id}"
 msgstr "{id} 中的会话"
 
-#: src/main.c:165
+#: src/main.c:166
 msgid "Several sessions have an id starting with {id}"
 msgstr "有多个会话的 id 以 {id} 开头"
 
-#: src/main.c:181
+#: src/main.c:182
 msgid "--yes does not work with a directory: give the ids"
 msgstr "--yes 不能用于目录: 请给出 id"
 
-#: src/main.c:183
+#: src/main.c:184
 msgid "--yes needs the whole id: {id}"
 msgstr "--yes 需要完整的 id: {id}"
 
-#: src/main.c:222
+#: src/main.c:225
 msgid ""
 "Usage: llm-sessions [-l | --list [FORMAT]] [-h | --help] [-V | --version] "
 "[--] [ARGS...]\n"
@@ -118,13 +118,13 @@ msgstr ""
 "       llm-sessions -d | --delete ID|DIR... [--yes]\n"
 "       llm-sessions --hide | --show ID|DIR...\n"
 
-#: src/main.c:225
+#: src/main.c:228
 msgid ""
 "Lists the sessions of the LLM command-line clients it finds ({tools}) by "
 "directory, to resume or delete them."
 msgstr "按目录列出找到的终端 LLM 客户端 ({tools}) 的会话，可以恢复或删除。"
 
-#: src/main.c:230
+#: src/main.c:233
 msgid ""
 "  -l, --list         print every session, tab-separated: tool, id, "
 "directory,\n"
@@ -160,371 +160,371 @@ msgstr ""
 "\n"
 "恢复会话时，ARGS 会传给相应工具；在列表中按 a 可修改。\n"
 
-#: src/main.c:243
+#: src/main.c:246
 msgid ""
 "In the list, n starts a new session in the directory under the cursor and N "
 "in any other.\n"
 msgstr "在列表中，n 在光标所在目录新建会话，N 在其他目录新建会话。\n"
 
-#: src/main.c:254
+#: src/main.c:257
 msgid ""
 "No sessions found. A client is listed if its program is in PATH and it has "
 "sessions in:"
 msgstr "未找到会话。仅列出程序在 PATH 中且在以下位置有会话的客户端:"
 
-#: src/main.c:287
+#: src/main.c:290
 msgid "Unknown format: {f} ({all})"
 msgstr "未知格式: {f} ({all})"
 
-#: src/main.c:326
+#: src/main.c:329
 msgid "The list needs a terminal: use -l to print the sessions"
 msgstr "列表需要终端：请用 -l 输出会话"
 
-#: src/ui.c:247
+#: src/ui.c:251
 msgid ""
 "↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e "
-"rename · i info · d delete · x close session · / filter · t tool · s sort · "
-"a args · r reload · Esc close box · q quit"
+"rename · i info · d delete · x close session · / filter · t/T tool · s sort "
+"· a args · r reload · Esc close box · q quit"
 msgstr ""
 "↑↓ 移动 · →/Enter 展开 · ← 收起 · 在会话上 Enter 恢复 · n/N 新建 · F2/e 重命"
-"名 · i 信息 · d 删除 · x 关闭会话 · / 筛选 · t 工具 · s 排序 · a 参数 · r 刷"
-"新 · Esc 关闭对话框 · q 退出"
+"名 · i 信息 · d 删除 · x 关闭会话 · / 筛选 · t/T 工具 · s 排序 · a 参数 · r "
+"刷新 · Esc 关闭对话框 · q 退出"
 
-#: src/ui.c:255 src/ui.c:257
+#: src/ui.c:259 src/ui.c:261
 msgid "?/F1 keys"
 msgstr "?/F1 按键"
 
-#: src/ui.c:294 src/ui.c:314
+#: src/ui.c:298 src/ui.c:318
 msgid "{n} session"
 msgid_plural "{n} sessions"
 msgstr[0] "{n} 个会话"
 
-#: src/ui.c:294
+#: src/ui.c:298
 msgid "{n} directory"
 msgid_plural "{n} directories"
 msgstr[0] "{n} 个目录"
 
-#: src/ui.c:297
+#: src/ui.c:301
 msgid "tool: {t}"
 msgstr "工具: {t}"
 
-#: src/ui.c:297
+#: src/ui.c:301
 msgid "hidden"
 msgstr "已隐藏"
 
-#: src/ui.c:298
+#: src/ui.c:302
 msgid "order: A–Z"
 msgstr "排序: 按名称"
 
-#: src/ui.c:298
+#: src/ui.c:302
 msgid "order: activity"
 msgstr "排序: 按最近活动"
 
-#: src/ui.c:299
+#: src/ui.c:303
 msgid "args: {a}"
 msgstr "参数: {a}"
 
-#: src/ui.c:300
+#: src/ui.c:304
 msgid "filter: {f}"
 msgstr "筛选: {f}"
 
-#: src/ui.c:327 src/ui.c:636
+#: src/ui.c:331 src/ui.c:640
 msgid "msg"
 msgid_plural "msgs"
 msgstr[0] "条"
 
-#: src/ui.c:337
+#: src/ui.c:341
 msgid "last"
 msgstr "最后"
 
-#: src/ui.c:476
+#: src/ui.c:480
 msgid "Arguments for the tool: "
 msgstr "传给工具的参数: "
 
-#: src/ui.c:631
+#: src/ui.c:635
 msgid "not open"
 msgstr "未打开"
 
-#: src/ui.c:631
+#: src/ui.c:635
 msgid "open, working"
 msgstr "已打开，正在工作"
 
-#: src/ui.c:631
+#: src/ui.c:635
 msgid "open"
 msgstr "已打开"
 
-#: src/ui.c:634 src/ui.c:904 src/ui.c:905
+#: src/ui.c:638 src/ui.c:923 src/ui.c:924
 msgid "Name:"
 msgstr "名称:"
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "Original:"
 msgstr "原名称:"
 
-#: src/ui.c:634 src/ui.c:1060
+#: src/ui.c:638 src/ui.c:1079
 msgid "Client:"
 msgstr "客户端:"
 
-#: src/ui.c:634 src/ui.c:668 src/ui.c:1060
+#: src/ui.c:638 src/ui.c:672 src/ui.c:1079
 msgid "Directory:"
 msgstr "目录:"
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "Id:"
 msgstr "ID:"
 
-#: src/ui.c:634 src/ui.c:668
+#: src/ui.c:638 src/ui.c:672
 msgid "Activity:"
 msgstr "活动:"
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "State:"
 msgstr "状态:"
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "First:"
 msgstr "最初:"
 
-#: src/ui.c:634
+#: src/ui.c:638
 msgid "Last:"
 msgstr "最后:"
 
-#: src/ui.c:636
+#: src/ui.c:640
 msgid " (ACTIVE <2 min ago)"
 msgstr " (活动中，2 分钟内)"
 
-#: src/ui.c:668
+#: src/ui.c:672
 msgid "Sessions:"
 msgstr "会话:"
 
-#: src/ui.c:668
+#: src/ui.c:672
 msgid "Open:"
 msgstr "已打开:"
 
-#: src/ui.c:668
+#: src/ui.c:672
 msgid "Size:"
 msgstr "大小:"
 
-#: src/ui.c:669
+#: src/ui.c:673
 msgid " (no longer exists)"
 msgstr " (已不存在)"
 
-#: src/ui.c:690 src/ui.c:883
+#: src/ui.c:694 src/ui.c:902
 msgid "Open in the background: end it there first"
 msgstr "正在后台打开：请先在那里结束它"
 
-#: src/ui.c:690 src/ui.c:886
+#: src/ui.c:694 src/ui.c:905
 msgid "It did not close"
 msgstr "它没有关闭"
 
-#: src/ui.c:699
+#: src/ui.c:703
 msgid "Hidden: {n} (press t to see them)"
 msgstr "已隐藏:{n}(按 t 查看)"
 
-#: src/ui.c:699
+#: src/ui.c:703
 msgid "Shown again: {n}"
 msgstr "已重新显示:{n}"
 
-#: src/ui.c:726
+#: src/ui.c:745
 msgid ", {n} ACTIVE"
 msgid_plural ", {n} ACTIVE"
 msgstr[0] ", {n} 个活动中"
 
-#: src/ui.c:728
+#: src/ui.c:747
 msgid "the {n} filtered session of {d}{w}"
 msgid_plural "the {n} filtered sessions of {d}{w}"
 msgstr[0] "{d} 中筛选出的 {n} 个会话{w}"
 
-#: src/ui.c:729
+#: src/ui.c:748
 msgid "the {n} session of {d}{w}"
 msgid_plural "the {n} sessions of {d}{w}"
 msgstr[0] "{d} 中的 {n} 个会话{w}"
 
-#: src/ui.c:731
+#: src/ui.c:750
 msgid "Delete {what} and its data?"
 msgstr "删除{what}及其相关数据?"
 
-#: src/ui.c:750
+#: src/ui.c:769
 msgid "WORKING, will be cut off: {n}"
 msgstr "正在工作，将被中断: {n}"
 
-#: src/ui.c:770
+#: src/ui.c:789
 msgid "Space: remember the choice for {tools}"
 msgstr "空格:记住对 {tools} 的选择"
 
-#: src/ui.c:772 src/ui.c:782
+#: src/ui.c:791 src/ui.c:801
 msgid "Delete"
 msgstr "删除"
 
-#: src/ui.c:772
+#: src/ui.c:791
 msgid "Show"
 msgstr "显示"
 
-#: src/ui.c:772
+#: src/ui.c:791
 msgid "←→ change · Enter accept · Esc cancel"
 msgstr "←→ 更改 · Enter 确定 · Esc 取消"
 
-#: src/ui.c:782 src/ui.c:885
+#: src/ui.c:801 src/ui.c:904
 msgid "Closing it…"
 msgstr "正在关闭…"
 
-#: src/ui.c:792
+#: src/ui.c:811
 msgid " Error in {id}: {e}"
 msgstr " {id} 出错: {e}"
 
-#: src/ui.c:795
+#: src/ui.c:814
 msgid " Deleted {n}"
 msgid_plural " Deleted {n}"
 msgstr[0] " 已删除 {n} 个"
 
-#: src/ui.c:797
+#: src/ui.c:816
 msgid "Not deleted: {n}"
 msgstr "未删除：{n}"
 
-#: src/ui.c:839 src/ui.c:841 src/ui.c:848
+#: src/ui.c:858 src/ui.c:860 src/ui.c:867
 msgid "Session already open"
 msgstr "会话已打开"
 
-#: src/ui.c:839
+#: src/ui.c:858
 msgid "It is WORKING and would be cut off. Close it and bring it here?"
 msgstr "它正在工作，会被中断。关闭并移到这里吗?"
 
-#: src/ui.c:840
+#: src/ui.c:859
 msgid "This session is already open. Close it and bring it here?"
 msgstr "此会话已打开。关闭并移到这里吗?"
 
-#: src/ui.c:841
+#: src/ui.c:860
 msgid "Closing the other one…"
 msgstr "正在关闭另一个…"
 
-#: src/ui.c:842
+#: src/ui.c:861
 msgid "It did not close, so nothing was opened"
 msgstr "它没有关闭，因此未打开任何内容"
 
-#: src/ui.c:848
+#: src/ui.c:867
 msgid "This session seems to be open already. Open it again?"
 msgstr "此会话似乎已经打开。要再次打开吗?"
 
-#: src/ui.c:854
+#: src/ui.c:873
 msgid "The session's directory no longer exists: {d}"
 msgstr "会话目录已不存在: {d}"
 
-#: src/ui.c:861
+#: src/ui.c:880
 msgid "Could not open a window: {e}"
 msgstr "无法打开窗口: {e}"
 
-#: src/ui.c:863
+#: src/ui.c:882
 msgid "Opened in a new window: {d}"
 msgstr "已在新窗口中打开: {d}"
 
-#: src/ui.c:877
+#: src/ui.c:896
 msgid "Only sessions of {tools}, and on Linux, can be closed from here"
 msgstr "从这里只能关闭 Linux 上的 {tools} 会话"
 
-#: src/ui.c:878
+#: src/ui.c:897
 msgid "This client does not tell whether a session is open"
 msgstr "此客户端不会告知会话是否已打开"
 
-#: src/ui.c:882
+#: src/ui.c:901
 msgid "This session is not open"
 msgstr "此会话未打开"
 
-#: src/ui.c:884 src/ui.c:885
+#: src/ui.c:903 src/ui.c:904
 msgid "Close session"
 msgstr "关闭会话"
 
-#: src/ui.c:884
+#: src/ui.c:903
 msgid "It is WORKING and would be cut off. Close it?"
 msgstr "它正在工作，会被中断。关闭吗?"
 
-#: src/ui.c:884
+#: src/ui.c:903
 msgid "Close this session, open in another window?"
 msgstr "关闭这个在另一窗口中打开的会话吗?"
 
-#: src/ui.c:886
+#: src/ui.c:905
 msgid "Session closed"
 msgstr "会话已关闭"
 
-#: src/ui.c:901
+#: src/ui.c:920
 msgid "Rename session"
 msgstr "重命名会话"
 
-#: src/ui.c:901
+#: src/ui.c:920
 msgid "Enter done · Esc undo"
 msgstr "Enter 完成 · Esc 撤销"
 
-#: src/ui.c:920
+#: src/ui.c:939
 msgid "Could not save the name: {e}"
 msgstr "无法保存名称: {e}"
 
-#: src/ui.c:966 src/ui.c:967
+#: src/ui.c:985 src/ui.c:986
 msgid "Keys"
 msgstr "按键"
 
-#: src/ui.c:984
+#: src/ui.c:1003
 msgid "Information"
 msgstr "信息"
 
-#: src/ui.c:1035 src/ui.c:1111
+#: src/ui.c:1054 src/ui.c:1130
 msgid "no such directory"
 msgstr "没有该目录"
 
-#: src/ui.c:1060
+#: src/ui.c:1079
 msgid "Message:"
 msgstr "消息:"
 
-#: src/ui.c:1060
+#: src/ui.c:1079
 msgid "Arguments:"
 msgstr "参数:"
 
-#: src/ui.c:1060
+#: src/ui.c:1079
 msgid "Open in:"
 msgstr "打开位置:"
 
-#: src/ui.c:1062
+#: src/ui.c:1081
 msgid "Tab complete · Enter done · Esc undo"
 msgstr "Tab 补全 · Enter 完成 · Esc 撤销"
 
-#: src/ui.c:1062
+#: src/ui.c:1081
 msgid "Tab next · Enter done · Esc undo"
 msgstr "Tab 下一项 · Enter 完成 · Esc 撤销"
 
-#: src/ui.c:1063
+#: src/ui.c:1082
 msgid "↑↓ Tab move · Enter edit · Esc cancel"
 msgstr "↑↓ Tab 移动 · Enter 编辑 · Esc 取消"
 
-#: src/ui.c:1064
+#: src/ui.c:1083
 msgid "↑↓ Tab move · ←→ change · Enter open · Esc cancel"
 msgstr "↑↓ Tab 移动 · ←→ 更改 · Enter 打开 · Esc 取消"
 
-#: src/ui.c:1068
+#: src/ui.c:1087
 msgid "New session"
 msgstr "新建会话"
 
-#: src/ui.c:1112
+#: src/ui.c:1131
 msgid "{d} does not exist. Create it?"
 msgstr "{d} 不存在。要创建吗?"
 
-#: src/ui.c:1113
+#: src/ui.c:1132
 msgid "New directory"
 msgstr "新目录"
 
-#: src/util.c:439
+#: src/util.c:448
 msgid "(untitled)"
 msgstr "(无标题)"
 
-#: src/util.c:439
+#: src/util.c:448
 msgid "(empty)"
 msgstr "(空)"
 
-#: src/util.c:461
+#: src/util.c:470
 msgid "Can't tell the version of {tool}"
 msgstr "无法确定 {tool} 的版本"
 
-#: src/util.c:462
+#: src/util.c:471
 msgid "Deleting needs {tool} {v} or later"
 msgstr "删除需要 {tool} {v} 或更高版本"
 
-#: src/util.c:492
+#: src/util.c:501
 msgid "Arguments too long: at most {n} bytes"
 msgstr "参数过长：最多 {n} 字节"

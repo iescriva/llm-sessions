@@ -34,6 +34,7 @@ static size_t nrows;
 static char **opened;
 static size_t nopened;
 static const char *tool_filter;  /* NULL = every tool */
+static size_t *nvisible, nhidden; /* sessions of each tool, and hidden ones */
 static int show_hidden;          /* only the hidden ones, of every tool */
 static size_t nshown;
 static int tool_width;           /* of the longest name in the list, to align the titles */
@@ -70,16 +71,19 @@ static void free_groups(void)
 static void scan_all(void)
 {
 	free_groups();
-	for (size_t i = 0; i < ntools; i++)
-		if (!tool_filter || !strcmp(tool_filter, tools[i]->name)) tools[i]->scan(&all);
+	for (size_t i = 0; i < ntools; i++) tools[i]->scan(&all);
 	names_apply(&all);
-	nshown = 0;
+	nshown = nhidden = 0;
+	nvisible = xrealloc(nvisible, sizeof *nvisible * (ntools + 1));
+	memset(nvisible, 0, sizeof *nvisible * (ntools + 1));
 	tool_width = 0;
 	if (all.n) qsort(all.v, all.n, sizeof *all.v, by_mtime);
 	for (size_t i = 0; i < all.n; i++) {
 		session *s = all.v[i];
 		size_t g;
-		if (s->hidden != show_hidden) continue;
+		if (s->hidden) nhidden++;
+		else for (size_t t = 0; t < ntools; t++) nvisible[t] += tools[t] == s->tool;
+		if (s->hidden != show_hidden || (tool_filter && strcmp(tool_filter, s->tool->name))) continue;
 		nshown++;
 		if ((int)strlen(s->tool->name) > tool_width) tool_width = strlen(s->tool->name);
 		for (g = 0; g < ngroups && strcmp(groups[g].cwd, s->cwd); g++) ;
@@ -244,7 +248,7 @@ static char *pad_right(const char *s, int width)
 /* every key, separated by " · " */
 static const char *all_keys(void)
 {
-	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t tool · s sort · a args · r reload · Esc close box · q quit");
+	return _("↑↓ move · →/Enter open · ← close · Enter on session resume · n/N new · F2/e rename · i info · d delete · x close session · / filter · t/T tool · s sort · a args · r reload · Esc close box · q quit");
 }
 
 /* the keys that fit in width, and how to see the rest */
@@ -705,7 +709,22 @@ static void hide(session *const *v, size_t n, int on)
 static void after(void)
 {
 	reload();
-	if (show_hidden && !nshown) { show_hidden = 0; reload(); }
+	if ((show_hidden || tool_filter) && !nshown) { show_hidden = 0; tool_filter = NULL; reload(); }
+}
+
+/* t, or T backwards: all → each tool with sessions, if several → hidden, if any → all */
+static void next_tool(int back)
+{
+	size_t at = show_hidden ? ntools + 1 : 0, several = 0;
+	for (size_t i = 0; i < ntools; i++) {
+		several += nvisible[i] > 0;
+		if (tool_filter && !strcmp(tools[i]->name, tool_filter)) at = i + 1;
+	}
+	do at = (at + (back ? ntools + 1 : 1)) % (ntools + 2);
+	while (at && !(at > ntools ? nhidden : several > 1 && nvisible[at - 1]));
+	show_hidden = at > ntools;
+	tool_filter = at && !show_hidden ? tools[at - 1]->name : NULL;
+	reload();
 }
 
 /* d: delete, or only hide; among the hidden, delete or show again */
@@ -1242,14 +1261,7 @@ char **ui_run(const tool **t, size_t n, const char *start, char *a, size_t alen,
 		else if (!fn && k == 'r') reload();
 		else if (!fn && k == 's') { sort_az = !sort_az; reload(); }
 		else if (!fn && k == 'a') ask_args();
-		else if (!fn && k == 't') {  /* cycle: all → each tool, if several → hidden, if any → all */
-			size_t i = 0;
-			if (tool_filter) while (i < ntools && strcmp(tools[i++]->name, tool_filter)) ;
-			if (!tool_filter && ntools == 1) i = 1;
-			tool_filter = !show_hidden && i < ntools ? tools[i]->name : NULL;
-			show_hidden = !show_hidden && !tool_filter && hidden_any();
-			reload();
-		}
+		else if (!fn && (k == 't' || k == 'T')) next_tool(k == 'T');
 		else if ((!fn && k == '?') || (fn && k == KEY_F(1))) show_keys();
 		else if (!fn && (k == 'n' || k == 'N')) cmd = new_session(k == 'N', cwd);
 		else if (!cur) ;

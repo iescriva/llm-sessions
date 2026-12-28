@@ -32,7 +32,7 @@ Keys:
 - `d`: delete or hide a session, or every session of a directory; `Esc` cancels. Hiding only takes it out of this list: nothing is deleted, and `d` among the hidden ones shows it again. The cursor starts on Hide, except with Codex, `agy` and opencode, which delete with their own command: there it starts on Delete, so `d` and `Enter` delete. `Space` marks the box to start on what you choose from then on, for that tool. Deleting needs Codex 0.140.0 or `agy` 1.5.19, or later. With Claude Code on Linux, open ones are closed first.
 - `x`: close a session open in another window (Claude Code on Linux).
 - `/`: filter; `Esc`: clear the filter.
-- `t`: change the tool shown; the last one is the hidden sessions, if there are any.
+- `t`, `T`: change the tool shown, forwards or backwards, among those with sessions; the last one, so the first with `T`, is the hidden sessions, if there are any.
 - `s`: sort by activity or A–Z.
 - `a`: edit the arguments for the tool.
 - `r`: reload. It also reloads by itself when the window gets the focus back, and for a minute after opening a session.

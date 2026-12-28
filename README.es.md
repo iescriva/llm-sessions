@@ -32,7 +32,7 @@ Teclas:
 - `d`: borrar u ocultar una sesión, o todas las de un directorio; `Esc` cancela. Ocultar solo la quita de esta lista: no se borra nada, y con `d` entre las ocultas se vuelve a mostrar. El cursor empieza en Ocultar, salvo con Codex, `agy` y opencode, que borran con su propia orden: ahí empieza en Borrar, así que `d` y `Enter` borra. `Espacio` marca la casilla para empezar desde entonces en lo que elijas, en esa herramienta. Para borrar hace falta Codex 0.140.0 o `agy` 1.5.19, o posterior. Con Claude Code en Linux, las abiertas se cierran antes.
 - `x`: cerrar una sesión abierta en otra ventana (Claude Code en Linux).
 - `/`: filtrar; `Esc`: quitar el filtro.
-- `t`: cambiar la herramienta que se muestra; la última son las sesiones ocultas, si hay.
+- `t`, `T`: cambiar la herramienta que se muestra, hacia delante o hacia atrás, entre las que tienen sesiones; la última, y por tanto la primera con `T`, son las sesiones ocultas, si hay.
 - `s`: ordenar por actividad o A–Z.
 - `a`: editar los argumentos para la herramienta.
 - `r`: recargar. También recarga sola cuando la ventana recupera el foco, y durante un minuto tras abrir una sesión.

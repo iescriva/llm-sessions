@@ -159,10 +159,10 @@ if has "Claude Code"; then
 	ok "hidden, not deleted" here "$H" "$P/typed.jsonl" "$P/other.jsonl"
 	ok "hidden: only that one" [ "$(run -l json,hide | tr -d ' \n' | grep -o '"hidden":true' | wc -l)" -eq 1 ]
 	ok "hidden: not in the list" sh -c '! echo "$1" | grep -q "find me"' - "$(keys q)"
-	ok "hidden: after every tool with t" sh -c 'echo "$1" | grep -q "find me"' - "$(keys t t t t t q)"
-	keys t t t t t j d "$esc" q >/dev/null
+	ok "hidden: with T" sh -c 'echo "$1" | grep -q "find me"' - "$(keys T q)"
+	keys T j d "$esc" q >/dev/null
 	ok "hidden: d, Esc: still there" grep -q typed "$H"
-	keys t t t t t j d "$cr" q >/dev/null
+	keys T j d "$cr" q >/dev/null
 	ok "shown again" sh -c 'echo "$1" | grep -q "find me"' - "$(keys q)"
 	cp "$P/typed.jsonl" "$P/typed2.jsonl"; touch -t 201901010000 "$P/typed2.jsonl"
 	keys j j d "$left" "$cr" q >/dev/null
@@ -437,6 +437,29 @@ if has Codex; then
 	printf '{"type":"session_meta","payload":{"id":"cx2","cwd":"%s"}}\n' "$HOME/x" > "$X/rollout-2.jsonl"
 	(cd "$HOME/x" && TERM=xterm "$top/tests/unit" --type "$bin" j d "$(printf '\r')" q >/dev/null)
 	ok "codex: d, Enter deletes" [ "$(cat "$T/codex.out")" = "delete --force cx2" ]
+fi
+
+# t and T: which session Enter opens tells where the cycle is
+if has "Claude Code" && has Codex && has "Gemini CLI"; then
+	Y=$T/cycle; mkdir -p "$Y/w" "$Y/bin" "$Y/.claude/projects/-w" "$Y/.codex/sessions" "$Y/.gemini/tmp" "$Y/.local/share/llm-sessions"
+	for c in claude codex gemini; do printf '#!/bin/sh\necho "RAN %s $*."\n' $c > "$Y/bin/$c"; chmod +x "$Y/bin/$c"; done
+	for i in seen hid; do printf '{"type":"user","cwd":"%s","message":{"content":"x"}}\n' "$Y/w" > "$Y/.claude/projects/-w/$i.jsonl"; done
+	printf '{"type":"session_meta","payload":{"id":"cx","cwd":"%s"}}\n{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"x"}]}}\n' "$Y/w" > "$Y/.codex/sessions/rollout-cx.jsonl"
+	touch -t 202601010000 "$Y/.claude/projects/-w/"*; touch -t 202601020000 "$Y/.codex/sessions/"*
+	echo '{"claude":{"hid":true}}' > "$Y/.local/share/llm-sessions/hidden.json"
+	cp -rp "$Y" "$T/cycle1"; rm "$T/cycle1/.codex/sessions/"*; cp -rp "$Y" "$T/cycle2"
+	opens() { h=$1; shift; (cd "$Y/w" && HOME=$h PATH=$Y/bin:$PATH LLM_SESSIONS_TERMINAL= TERM=xterm "$top/tests/unit" --type "$bin" "$@" j "$cr" | grep -ao 'RAN [^.]*'); }
+	cr=$(printf '\r'); pids=
+	for k in t 't t' 't t t' 't t t t' T 'T T' 'T T T' 'T T T T' 'T t'; do opens "$Y" $k > "$T/cycle.$k" & pids="$pids $!"; done 2>/dev/null
+	opens "$T/cycle1" t > "$T/cycle.one" & pids="$pids $!"
+	opens "$T/cycle2" T T j d "$(printf '\033OC')" "$cr" k k > "$T/cycle.last" & pids="$pids $!"
+	wait $pids
+	at() { ok "cycle: $1" [ "$(cat "$T/cycle.$1")" = "RAN $2" ]; }
+	at t "claude --resume seen"; at 't t' "codex resume cx"; at 't t t' "claude --resume hid"; at 't t t t' "codex resume cx"
+	at T "claude --resume hid"; at 'T T' "codex resume cx"; at 'T T T' "claude --resume seen"; at 'T T T T' "codex resume cx"; at 'T t' "codex resume cx"
+	at one "claude --resume hid"
+	at last "claude --resume seen"
+	ok "cycle: the last of a tool, hidden" grep -q '"cx"' "$T/cycle2/.local/share/llm-sessions/hidden.json"
 fi
 
 # every language: {placeholders} and " · " kept, and the boxes open; tests/lang.py says which text is wrong
