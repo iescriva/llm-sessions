@@ -9,7 +9,7 @@ T=$(cd "$T" && pwd -P)
 unset CLAUDE_CONFIG_DIR GEMINI_CLI_HOME CODEX_HOME COPILOT_HOME XDG_DATA_HOME XDG_CONFIG_HOME LLM_SESSIONS_TERMINAL
 export LC_ALL=C HOME="$T/home"
 n=0 bad=0
-ok() { n=$((n + 1)); m=$1; shift; "$@" || { bad=$((bad + 1)); echo "FAIL: $m"; }; }
+ok() { n=$((n + 1)); ok_=$1; shift; "$@" || { bad=$((bad + 1)); echo "FAIL: $ok_"; }; }
 no() { ! "$@"; }
 here() { for f; do [ -e "$f" ] || { echo "missing: $f"; return 1; }; done; }
 gone() { for f; do [ ! -e "$f" ] || { echo "still there: $f"; return 1; }; done; }
@@ -276,7 +276,7 @@ windows() {
 
 	# real ones: tmux and screen, whichever there are, in the terminal of the test
 	real=
-	SCREENDIR=$(mktemp -d); export SCREENDIR  # the path of a socket must be short
+	SCREENDIR=$(mktemp -d /tmp/ls.XXXXXX); export SCREENDIR  # the path of a socket must be short
 	printf 'deflogin off\nstartup_message off\n' > "$W/screenrc"
 	echo 'set -g focus-events on' > "$W/tmux.conf"
 	for m in tmux screen; do

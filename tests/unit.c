@@ -272,10 +272,11 @@ static int type(char *prog, char **keys)
 			settle(fd, 20);
 		}
 	}
+	int unseen = !alive && *keys && !strncmp(*keys, "SEE:", 4);  /* it ended before that */
 	for (int i = 0; alive && i < 20; i++) alive = settle(fd, 250);
 	if (alive) kill(pid, SIGKILL);
 	waitpid(pid, &st, 0);
-	return WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
+	return unseen ? 98 : WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);
 }
 
 int main(int argc, char **argv)
