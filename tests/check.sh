@@ -460,6 +460,11 @@ if has "Claude Code" && has Codex && has "Gemini CLI"; then
 	at T "claude --resume hid"; at 'T T' "codex resume cx"; at 'T T T' "claude --resume seen"; at 'T T T T' "codex resume cx"; at 'T t' "codex resume cx"
 	at one "claude --resume hid"
 	at last "claude --resume seen"
+	# the order stays where it was when the tool is shown: written only once
+	for i in 2 3; do cp -p "$Y/.claude/projects/-w/seen.jsonl" "$Y/.claude/projects/-w/seen$i.jsonl"; done
+	(cd "$Y/w" && HOME=$Y PATH=$Y/bin:$PATH TERM=linux "$top/tests/unit" --type "$bin" t q > "$T/header")
+	ok "header: the tool is shown" grep -q "tool: claude" "$T/header"
+	ok "header: nothing before it moves" [ "$(grep -ao "order: " "$T/header" | wc -l)" -eq 1 ]
 	ok "cycle: the last of a tool, hidden" grep -q '"cx"' "$T/cycle2/.local/share/llm-sessions/hidden.json"
 fi
 

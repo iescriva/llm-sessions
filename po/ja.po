@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: llm-sessions\n"
 "Report-Msgid-Bugs-To: https://github.com/iescriva/llm-sessions/issues\n"
-"POT-Creation-Date: 2026-12-28 09:58+0100\n"
+"POT-Creation-Date: 2026-12-29 09:50+0100\n"
 "PO-Revision-Date: 2026-12-23 00:00+0100\n"
 "Last-Translator: Iván Vicente Escrivá Aparisi\n"
 "Language-Team: Japanese\n"
@@ -216,20 +216,20 @@ msgid_plural "{n} directories"
 msgstr[0] "{n} ディレクトリ"
 
 #: src/ui.c:301
-msgid "tool: {t}"
-msgstr "ツール: {t}"
-
-#: src/ui.c:301
-msgid "hidden"
-msgstr "非表示"
-
-#: src/ui.c:302
 msgid "order: A–Z"
 msgstr "並び順: 名前順"
 
-#: src/ui.c:302
+#: src/ui.c:301
 msgid "order: activity"
 msgstr "並び順: 最近の更新順"
+
+#: src/ui.c:302
+msgid "tool: {t}"
+msgstr "ツール: {t}"
+
+#: src/ui.c:302
+msgid "hidden"
+msgstr "非表示"
 
 #: src/ui.c:303
 msgid "args: {a}"

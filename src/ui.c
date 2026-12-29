@@ -298,8 +298,8 @@ static void draw_list(void)
 	char *a = ncount("{n} session", "{n} sessions", nshown), *b = ncount("{n} directory", "{n} directories", ngroups);
 	char *head = xasprintf(" llm-sessions · %s · %s", a, b);
 	free(a); free(b);
-	if (tool_filter || show_hidden) { char *t = fmt(_("tool: {t}"), "t", show_hidden ? _("hidden") : tool_filter, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
 	{ char *h = xasprintf("%s · %s", head, sort_az ? _("order: A–Z") : _("order: activity")); free(head); head = h; }
+	if (tool_filter || show_hidden) { char *t = fmt(_("tool: {t}"), "t", show_hidden ? _("hidden") : tool_filter, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
 	if (args[0]) { char *t = fmt(_("args: {a}"), "a", args, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
 	if (query[0]) { char *t = fmt(_("filter: {f}"), "f", query, NULL), *h = xasprintf("%s · %s", head, t); free(t); free(head); head = h; }
 	put(0, 0, head, A_REVERSE, 0);
